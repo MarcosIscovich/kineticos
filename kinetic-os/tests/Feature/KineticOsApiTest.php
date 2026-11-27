@@ -1,0 +1,119 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class KineticOsApiTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed();
+    }
+    /**
+     * Test landing page / PWA is rendered.
+     */
+    public function test_landing_page_returns_ok(): void
+    {
+        $response = $this->get('/');
+        $response->assertStatus(200);
+        $response->assertSee('EN.MOVIMIENTO');
+    }
+
+    /**
+     * Test tenant API endpoint.
+     */
+    public function test_tenant_api_returns_en_movimiento_data(): void
+    {
+        $response = $this->getJson('/api/v1/tenant?slug=en-movimiento');
+        $response->assertStatus(200);
+        $response->assertJson([
+            'slug' => 'en-movimiento',
+            'brand_name' => 'EN.MOVIMIENTO',
+            'hourly_capacity_max' => 12,
+        ]);
+    }
+
+    /**
+     * Test room live status endpoint.
+     */
+    public function test_room_live_status(): void
+    {
+        $response = $this->getJson('/api/v1/room/live');
+        $response->assertStatus(200);
+        $response->assertJsonStructure([
+            'room',
+            'time_slot',
+            'capacity' => [
+                'current_present',
+                'max_capacity',
+                'available_slots',
+            ],
+            'present_athletes',
+        ]);
+    }
+
+    /**
+     * Test HITL Adaptation logic (Level 2 Contract).
+     */
+    public function test_hitl_adaptation_detects_axial_conflict_and_blocks_routine(): void
+    {
+        $payload = [
+            'gym_id' => 'tenant_calamuchita_01',
+            'alumno_id' => '38450123',
+            'disciplina' => 'Entrenamiento Funcional',
+            'bloque_ejercicios_propuesto' => [
+                [
+                    'nombre' => 'Peso muerto con barra hexagonal',
+                    'carga_kg' => 70,
+                    'series' => 4,
+                    'repeticiones' => 8,
+                    'impacto_axial' => 'Alto',
+                ]
+            ]
+        ];
+
+        $response = $this->postJson('/api/v1/rutinas/evaluar-adaptacion', $payload);
+        $response->assertStatus(200);
+        $response->assertJson([
+            'estado_rutina' => 'BLOQUEADA_POR_RIESGO_CLINICO',
+            'requiere_aprobacion_hitl' => true,
+        ]);
+        $response->assertJsonStructure([
+            'transaccion_id',
+            'propuestas_sustitucion' => [
+                '*' => ['ejercicio_id', 'nombre', 'justificacion']
+            ]
+        ]);
+    }
+
+    /**
+     * Test registration requires legal terms and persists acceptance metadata.
+     */
+    public function test_register_persists_legal_terms_acceptance(): void
+    {
+        $response = $this->postJson('/api/v1/auth/register', [
+            'name' => 'Sofía Test Legal',
+            'dni' => '41999888',
+            'email' => 'sofia.legal@example.com',
+            'phone' => '3546990011',
+            'password' => 'secreto123',
+            'terms_accepted' => true,
+            'terms_version' => 'v1.0-2026',
+        ]);
+
+        $response->assertStatus(201);
+        $response->assertJson([
+            'success' => true,
+            'user' => [
+                'dni' => '41999888',
+                'terms_version' => 'v1.0-2026',
+                'medical_waiver_accepted' => true,
+            ],
+        ]);
+    }
+}

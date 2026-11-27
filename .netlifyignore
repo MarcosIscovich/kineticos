@@ -1,0 +1,7 @@
+node_modules/
+kinetic-os/node_modules/
+vendor/
+kinetic-os/vendor/
+.git/
+.gemini/
+*.log

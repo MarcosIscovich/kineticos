@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+
+class User extends Authenticatable
+{
+    use HasFactory, Notifiable;
+
+    protected $fillable = [
+        'tenant_id',
+        'dni',
+        'name',
+        'nickname',
+        'email',
+        'phone',
+        'emergency_contact_name',
+        'emergency_contact_phone',
+        'role',
+        'status',
+        'terms_accepted_at',
+        'terms_version',
+        'medical_waiver_accepted',
+        'legal_accepted_ip',
+        'birthdate',
+        'password',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'terms_accepted_at' => 'datetime',
+            'medical_waiver_accepted' => 'boolean',
+            'birthdate' => 'date',
+            'password' => 'hashed',
+        ];
+    }
+
+    public function tenant()
+    {
+        return $this->belongsTo(Tenant::class);
+    }
+
+    public function medicalRecord()
+    {
+        return $this->hasOne(MedicalRecord::class);
+    }
+
+    public function routines()
+    {
+        return $this->hasMany(Routine::class, 'athlete_id');
+    }
+
+    public function turnReservations()
+    {
+        return $this->hasMany(TurnReservation::class, 'athlete_id');
+    }
+
+    public function membership()
+    {
+        return $this->hasOne(Membership::class);
+    }
+}

@@ -1,0 +1,28 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../js/**/*.{vue,js,ts}';
+@source '../views/**/*.blade.php';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --color-brand: #FF6B00;
+    --color-brand-hover: #FF8833;
+    --color-brand-dark: #CC5500;
+    --color-brand-bg: #121212;
+    --color-brand-card: #1A1A1A;
+    --color-brand-card-elevated: #242424;
+    --color-brand-border: #2A2A2A;
+}
+
+.neon-glow {
+    box-shadow: 0 0 25px rgba(255, 107, 0, 0.45);
+}
+
+.text-glow {
+    text-shadow: 0 0 15px rgba(255, 107, 0, 0.5);
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
