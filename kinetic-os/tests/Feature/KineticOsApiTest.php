@@ -85,9 +85,29 @@ class KineticOsApiTest extends TestCase
         ]);
         $response->assertJsonStructure([
             'transaccion_id',
+            'adaptation_log_id',
+            'telemetry' => ['provider', 'http_status', 'latency_ms', 'tokens_total'],
             'propuestas_sustitucion' => [
                 '*' => ['ejercicio_id', 'nombre', 'justificacion']
             ]
+        ]);
+
+        $logId = $response->json('adaptation_log_id');
+        $this->assertNotNull($logId);
+
+        $unlock = $this->postJson('/api/v1/kinesiologia/aprobar-sustitucion', [
+            'adaptation_log_id' => $logId,
+            'decision' => 'APROBADA_POR_PROFESIONAL',
+        ]);
+        $unlock->assertStatus(200);
+        $unlock->assertJson([
+            'success' => true,
+            'estado' => 'APROBADA_POR_PROFESIONAL',
+            'rutina_desbloqueada' => true,
+        ]);
+        $this->assertDatabaseHas('hitl_adaptation_logs', [
+            'id' => $logId,
+            'status' => 'APROBADA_POR_PROFESIONAL',
         ]);
     }
 
