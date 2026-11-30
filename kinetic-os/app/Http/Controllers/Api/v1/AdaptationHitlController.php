@@ -378,10 +378,11 @@ class AdaptationHitlController extends Controller
         if (filter_var(env('OLLAMA_ENABLED', false), FILTER_VALIDATE_BOOLEAN)) {
             $t0 = microtime(true);
             try {
-                $resp = Http::timeout(4)->post($ollamaUrl, [
+                $resp = Http::timeout(8)->post($ollamaUrl, [
                     'model' => $ollamaModel,
                     'prompt' => $prompt,
                     'format' => 'json',
+                    'think' => false,
                     'stream' => false,
                 ]);
                 if ($resp->successful()) {
