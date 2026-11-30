@@ -36,10 +36,12 @@ class AuthController extends Controller
 
         // Cargar relación de tenant si existe
         $tenant = $user->tenant_id ? Tenant::find($user->tenant_id) : null;
+        $token = $user->createToken('kineticos-pwa')->plainTextToken;
 
         return response()->json([
             'success' => true,
             'message' => '¡Bienvenido, ' . ($user->nickname ?: $user->name) . '!',
+            'token' => $token,
             'user' => [
                 'id' => $user->id,
                 'name' => $user->name,
@@ -94,9 +96,12 @@ class AuthController extends Controller
             'password' => $validated['password'],
         ]);
 
+        $token = $user->createToken('kineticos-pwa')->plainTextToken;
+
         return response()->json([
             'success' => true,
             'message' => 'Cuenta registrada con consentimiento legal persistido.',
+            'token' => $token,
             'user' => [
                 'id' => $user->id,
                 'name' => $user->name,

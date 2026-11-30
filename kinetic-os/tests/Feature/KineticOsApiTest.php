@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class KineticOsApiTest extends TestCase
@@ -58,10 +60,22 @@ class KineticOsApiTest extends TestCase
     }
 
     /**
+     * Test OWASP API3: protected clinical & admin routes reject unauthenticated access.
+     */
+    public function test_protected_clinical_routes_require_sanctum_token(): void
+    {
+        $this->postJson('/api/v1/rutinas/evaluar-adaptacion', [])->assertStatus(401);
+        $this->getJson('/api/v1/admin/members')->assertStatus(401);
+    }
+
+    /**
      * Test HITL Adaptation logic (Level 2 Contract).
      */
     public function test_hitl_adaptation_detects_axial_conflict_and_blocks_routine(): void
     {
+        $admin = User::where('role', 'admin')->first() ?? User::first();
+        Sanctum::actingAs($admin);
+
         $payload = [
             'gym_id' => 'tenant_calamuchita_01',
             'alumno_id' => '38450123',
