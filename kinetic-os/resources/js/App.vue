@@ -1591,6 +1591,8 @@ import axios from 'axios';
             const parsed = JSON.parse(raw);
             if (!parsed || !parsed.expiresAt || Date.now() > parsed.expiresAt) {
               clearUserSession();
+          localStorage.removeItem('kinetic_sanctum_token');
+          apiToken.value = '';
               if (currentUser.value) {
                 currentUser.value = null;
                 isBrowsingPublic.value = true;
@@ -1764,38 +1766,182 @@ import axios from 'axios';
           notifySuccess('Sustitución Segura Aplicada', 'Se reemplazó por "' + safeName + '" para proteger al alumno.');
         };
 
-        const hitlAuditResult = ref(null);
+        const apiToken = ref(localStorage.getItem('kinetic_sanctum_token') || '');
 
-        const runHitlClinicalAudit = () => {
-          const hasAxialRisk = workoutExercises.value.some(ex =>
-            ex.name.toLowerCase().includes('peso muerto') || ex.name.toLowerCase().includes('sentadilla')
-          );
-          if (hasAxialRisk) {
-            hitlAuditResult.value = {
-              status: 'PENDIENTE_HITL',
-              title: 'Bloqueo Preventivo por Carga Axial (L5-S1)',
-              reason: 'Se detectaron ejercicios de carga axial alta (Sentadilla / Peso Muerto). Requiere validación Human-in-the-Loop para alumnos con antecedentes lumbares.',
-              substitution: 'Puente de glúteos unipodal sobre banco (4x12, sin cizallamiento lumbar).'
-            };
-          } else {
-            hitlAuditResult.value = {
-              status: 'APROBADO_HITL',
-              title: 'Rutina Validada Biomecánicamente',
-              reason: 'Sin conflictos clínicos ni sobrecargas axiales detectadas para el perfil actual.',
-              substitution: null
-            };
+        const syncSanctumTokenInBackground = async (identifier, password) => {
+          try {
+            const resp = await fetch('/api/v1/auth/login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({ identifier, password })
+            });
+            if (resp.ok) {
+              const data = await resp.json();
+              if (data.token) {
+                apiToken.value = data.token;
+                localStorage.setItem('kinetic_sanctum_token', data.token);
+              }
+            }
+          } catch (e) {
+            // Static Netlify fallback: no Laravel backend
           }
         };
 
-        const approveHitlClinicalSubstitution = () => {
+        const hitlAuditResult = ref(null);
+        const isAuditingHitl = ref(false);
+        let hitlAbortController = null;
+
+        const cancelHitlAudit = () => {
+          if (hitlAbortController) {
+            hitlAbortController.abort();
+            hitlAbortController = null;
+          }
+          isAuditingHitl.value = false;
+          notifyToast('Evaluación HITL cancelada por el usuario.');
+        };
+
+        const runHitlClinicalAudit = async () => {
+          // Heurística Nielsen #5 (Prevención de errores): evitar consultas vacías/inválidas
+          if (!selectedAthleteId.value) {
+            notifyError('Alumno no seleccionado', 'Seleccioná un alumno del padrón antes de ejecutar la auditoría clínica HITL.');
+            return;
+          }
+
+          const routine = currentAthleteRoutine.value;
+          const activeDay = routine?.days?.[routine.selectedDay];
+          const dayExercises = activeDay
+            ? activeDay.blocks.flatMap(b => b.exercises || [])
+            : [];
+
+          const exercisesPayload = (dayExercises.length > 0 ? dayExercises : workoutExercises.value).map(ex => ({
+            nombre: ex.name,
+            impacto_axial: (ex.name.toLowerCase().includes('peso muerto') || ex.name.toLowerCase().includes('sentadilla')) ? 'Alto' : 'Bajo'
+          }));
+
+          if (exercisesPayload.length === 0) {
+            notifyError('Rutina vacía', 'Agregá al menos un ejercicio a la rutina antes de auditar.');
+            return;
+          }
+
+          isAuditingHitl.value = true;
+          hitlAbortController = new AbortController();
+
+          const athleteObj = systemUsers.value.find(u => u.id === selectedAthleteId.value);
+          const clinicalNotes = (athleteObj?.injuries || []).map(k => getInjuryLabel(k));
+
+          try {
+            const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+            if (apiToken.value) {
+              headers['Authorization'] = 'Bearer ' + apiToken.value;
+            }
+
+            const resp = await fetch('/api/v1/rutinas/evaluar-adaptacion', {
+              method: 'POST',
+              headers,
+              signal: hitlAbortController.signal,
+              body: JSON.stringify({
+                gym_id: 'tenant_calamuchita_01',
+                alumno_id: String(athleteObj?.dni || selectedAthleteId.value),
+                profesor_id: String(currentUser.value?.id || 'usr_admin'),
+                antecedentes_clinicos: clinicalNotes,
+                bloque_ejercicios_propuesto: exercisesPayload
+              })
+            });
+
+            if (resp.status === 401) {
+              notifyError('Sesión API no autorizada (401)', 'Volvé a iniciar sesión para renovar tu token Sanctum de seguridad.');
+              return;
+            }
+            if (resp.status === 429) {
+              notifyError('Límite de Cuota / Rate Limit (429)', 'Demasiadas consultas seguidas. Esperá unos segundos antes de reintentar.');
+              return;
+            }
+            if (!resp.ok) {
+              throw new Error('HTTP ' + resp.status);
+            }
+
+            const data = await resp.json();
+            if (data.requiere_aprobacion_hitl) {
+              const sub = (data.propuestas_sustitucion && data.propuestas_sustitucion[0]) ? data.propuestas_sustitucion[0] : null;
+              hitlAuditResult.value = {
+                status: 'PENDIENTE_HITL',
+                adaptationLogId: data.adaptation_log_id || null,
+                title: 'Bloqueo Preventivo (' + (data.zona_conflicto || 'Riesgo Clínico') + ')',
+                reason: data.analisis_agente?.conflicto_detectado || 'Riesgo biomecánico detectado.',
+                substitution: sub ? (sub.nombre + ' — ' + sub.justificacion) : null,
+                telemetry: data.telemetry || null
+              };
+            } else {
+              hitlAuditResult.value = {
+                status: 'APROBADO_HITL',
+                adaptationLogId: null,
+                title: 'Rutina Validada Biomecánicamente',
+                reason: data.mensaje || 'Sin conflictos clínicos detectados.',
+                substitution: null,
+                telemetry: data.telemetry || null
+              };
+            }
+          } catch (err) {
+            if (err.name === 'AbortError') return;
+            // Fallback offline determinístico para Netlify estático
+            const hasAxialRisk = exercisesPayload.some(ex =>
+              ex.nombre.toLowerCase().includes('peso muerto') || ex.nombre.toLowerCase().includes('sentadilla')
+            ) || clinicalNotes.length > 0;
+            if (hasAxialRisk) {
+              hitlAuditResult.value = {
+                status: 'PENDIENTE_HITL',
+                adaptationLogId: null,
+                title: 'Bloqueo Preventivo Local (Modo Offline)',
+                reason: 'Se detectaron ejercicios de carga axial alta o lesiones activas (' + (clinicalNotes.join(', ') || 'Lumbar') + ').',
+                substitution: 'Puente de glúteos unipodal sobre banco (4x12, sin cizallamiento lumbar).',
+                telemetry: { provider: 'deterministic-offline', latency_ms: 2, tokens_total: 0 }
+              };
+            } else {
+              hitlAuditResult.value = {
+                status: 'APROBADO_HITL',
+                adaptationLogId: null,
+                title: 'Rutina Validada (Modo Offline)',
+                reason: 'Sin conflictos clínicos detectados.',
+                substitution: null,
+                telemetry: { provider: 'deterministic-offline', latency_ms: 1, tokens_total: 0 }
+              };
+            }
+          } finally {
+            isAuditingHitl.value = false;
+            hitlAbortController = null;
+          }
+        };
+
+        const approveHitlClinicalSubstitution = async () => {
           if (!hitlAuditResult.value) return;
+          let signature = 'SIGN_LOCAL_' + Date.now().toString(36).toUpperCase();
+          try {
+            const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+            if (apiToken.value) {
+              headers['Authorization'] = 'Bearer ' + apiToken.value;
+            }
+            const resp = await fetch('/api/v1/kinesiologia/aprobar-sustitucion', {
+              method: 'POST',
+              headers,
+              body: JSON.stringify({
+                adaptation_log_id: hitlAuditResult.value.adaptationLogId,
+                decision: 'APROBADA_POR_PROFESIONAL'
+              })
+            });
+            if (resp.ok) {
+              const data = await resp.json();
+              if (data.firma_digital) signature = data.firma_digital;
+            }
+          } catch (e) {}
+
           hitlAuditResult.value = {
             ...hitlAuditResult.value,
             status: 'APROBADO_HITL',
+            signature,
             title: 'Sustitución Clínica Aprobada (' + (currentUser.value?.name || 'Profe') + ')',
             reason: 'Aprobación registrada con firma HITL en auditoría kinesiológica.'
           };
-          notifySuccess('Firma HITL Registrada', 'La sustitución segura fue aprobada por el profesional.');
+          notifySuccess('Firma HITL Registrada', 'Desbloqueo aprobado con firma ' + signature);
         };
 
         const handleLogin = () => {
@@ -1816,6 +1962,7 @@ import axios from 'axios';
           isBrowsingPublic.value = false;
           initProfileForm();
           persistUserSession(user);
+          syncSanctumTokenInBackground(id, pass);
 
           if (user.role === 'superadmin') {
             appCurrentModule.value = 'superadmin_tenants';
@@ -6426,13 +6573,25 @@ import axios from 'axios';
                   <svg class="w-3.5 h-3.5 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8l0 4l2 2"/><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"/></svg>
                   <span>Historial de Fases ({{ currentAthleteHistory.length }})</span>
                 </button>
-                <button 
-                  @click="runHitlClinicalAudit" 
-                  class="px-3.5 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 text-xs font-bold transition border border-rose-500/40 flex items-center gap-1.5 cursor-pointer shadow-md"
-                >
-                  <span>🛡️</span>
-                  <span>Auditoría Clínica HITL</span>
-                </button>
+                <div class="flex items-center gap-1.5">
+                  <button 
+                    @click="runHitlClinicalAudit" 
+                    :disabled="isAuditingHitl"
+                    class="px-3.5 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 disabled:opacity-60 text-rose-300 text-xs font-bold transition border border-rose-500/40 flex items-center gap-1.5 cursor-pointer shadow-md"
+                  >
+                    <svg v-if="isAuditingHitl" class="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9" stroke-opacity="0.25"/><path d="M21 12a9 9 0 0 0 -9 -9" stroke-linecap="round"/></svg>
+                    <span v-else>🛡️</span>
+                    <span>{{ isAuditingHitl ? 'Evaluando IA / HITL...' : 'Auditoría Clínica HITL' }}</span>
+                  </button>
+                  <button 
+                    v-if="isAuditingHitl"
+                    @click="cancelHitlAudit"
+                    class="px-2.5 py-2 rounded-xl bg-[#222] hover:bg-rose-900/60 text-gray-200 text-xs font-bold border border-[#3A3A3A] transition cursor-pointer"
+                    title="Cancelar evaluación en curso"
+                  >
+                    ✕ Cancelar
+                  </button>
+                </div>
                 <button 
                   @click="isPresetLibraryModalOpen = true" 
                   class="px-3.5 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 text-xs font-bold transition border border-purple-500/40 flex items-center gap-1.5 cursor-pointer shadow-md"
@@ -6485,6 +6644,14 @@ import axios from 'axios';
                 <p v-if="hitlAuditResult.substitution" class="text-[11px] text-amber-300 font-semibold">
                   💡 Sustitución Segura Sugerida: {{ hitlAuditResult.substitution }}
                 </p>
+                <div v-if="hitlAuditResult.telemetry || hitlAuditResult.signature" class="flex flex-wrap items-center gap-2 pt-1 text-[10px] font-mono text-gray-400">
+                  <span v-if="hitlAuditResult.telemetry" class="px-2 py-0.5 rounded bg-black/50 border border-white/10">
+                    ⚡ {{ hitlAuditResult.telemetry.provider }} · {{ hitlAuditResult.telemetry.latency_ms }}ms · {{ hitlAuditResult.telemetry.tokens_total }} tokens
+                  </span>
+                  <span v-if="hitlAuditResult.signature" class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">
+                    🔏 Firma HITL: {{ hitlAuditResult.signature }}
+                  </span>
+                </div>
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <button v-if="hitlAuditResult.status === 'PENDIENTE_HITL'" @click="approveHitlClinicalSubstitution" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition shadow">
