@@ -10361,8 +10361,6 @@ import axios from 'axios';
       </div>
     </div>
 
-  </div>
-
 
     <!-- ================= MODAL ANATOMÍA MUSCULAR & TÉCNICA VISUAL ================= -->
     <div v-if="anatomyModalExercise" @click.self="anatomyModalExercise = null" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[70] flex items-center justify-center p-4 overflow-y-auto">
@@ -10480,6 +10478,9 @@ import axios from 'axios';
         </div>
       </div>
     </div>
+
+
+  </div>
 </template>
 
 <style scoped>
