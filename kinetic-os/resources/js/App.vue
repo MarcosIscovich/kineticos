@@ -65,7 +65,8 @@ import axios from 'axios';
           plan: '3 Días / Semana',
           customPrice: 35000,
           exceptionReason: '',
-          medicalNotes: ''
+          medicalNotes: '',
+          injuries: []
         });
 
         const openNewSocioModal = () => {
@@ -216,7 +217,8 @@ import axios from 'axios';
             due_day: 10,
             payment_status: 'al_dia',
             emergencyContactName: 'Claudia Martínez',
-            emergencyContactPhone: '3546 889900'
+            emergencyContactPhone: '3546 889900',
+            injuries: []
           },
           {
             id: 'usr_pepe',
@@ -233,7 +235,8 @@ import axios from 'axios';
             custom_price: 50000,
             exception_reason: null,
             due_day: 10,
-            payment_status: 'al_dia'
+            payment_status: 'al_dia',
+            injuries: ['lumbar']
           },
           {
             id: 'usr_luisa',
@@ -565,29 +568,29 @@ import axios from 'axios';
         });
 
         const exerciseCatalogue = ref([
-          { id: 1, name: 'Sentadilla Trasera Barra Alta', muscleGroup: 'Cuádriceps', description: 'Profundidad a paralelo, torso erguido y control excéntrico de 2s.' },
-          { id: 2, name: 'Prensa Inclinada 45°', muscleGroup: 'Cuádriceps', description: 'Pies a ancho biacromial, flexión profunda de cadera y rodillas.' },
-          { id: 3, name: 'Sentadilla Búlgara con Mancuernas', muscleGroup: 'Cuádriceps', description: 'Unilateral, torso ligeramente inclinado hacia adelante para activar glúteo.' },
-          { id: 4, name: 'Sillón de Cuádriceps (Extensión)', muscleGroup: 'Cuádriceps', description: 'Pausa isométrica de 1s en máxima extensión concéntrica.' },
-          { id: 5, name: 'Peso Muerto Rumano con Barra', muscleGroup: 'Isquios / Glúteos', description: 'Bisagra de cadera estricta, barra rozando espinillas, espalda neutra.' },
-          { id: 6, name: 'Hip Thrust con Barra & Pad', muscleGroup: 'Isquios / Glúteos', description: 'Bloqueo pélvico terminal de 1s en horizontal, tibias perpendiculares.' },
-          { id: 7, name: 'Curl Femoral Tumbado en Camilla', muscleGroup: 'Isquios / Glúteos', description: 'Flexión controlada sin balancear zona lumbar.' },
-          { id: 8, name: 'Press de Banca Plano con Barra', muscleGroup: 'Pecho', description: 'Retracción escapular activa, trayectoria en J y contacto esternal suave.' },
-          { id: 9, name: 'Press Inclinado con Mancuernas', muscleGroup: 'Pecho', description: 'Banco a 30°, pronación natural y apertura de codos a 45°.' },
-          { id: 10, name: 'Cruces en Polea Media / Baja', muscleGroup: 'Pecho', description: 'Alineación de fibras pectorales inferiores y cierre en pico de contracción.' },
-          { id: 11, name: 'Dominadas Pronas / Neutras', muscleGroup: 'Espalda', description: 'Depresión escapular previa, pecho a la barra y extensión completa abajo.' },
-          { id: 12, name: 'Remo con Barra T sobre Banco', muscleGroup: 'Espalda', description: 'Codos pegados a los costados, tracción dirigida a la cadera.' },
-          { id: 13, name: 'Jalón al Pecho Agarre Neutro', muscleGroup: 'Espalda', description: 'Torso inclinado 15°, tracción clavicular con parada isométrica.' },
-          { id: 14, name: 'Press Militar de Pie con Barra', muscleGroup: 'Hombros', description: 'Core bloqueado, glúteos activos y bloqueo vertical sobre la cabeza.' },
-          { id: 15, name: 'Elevaciones Laterales en Polea', muscleGroup: 'Hombros', description: 'Polea a la altura de la rodilla, plano escapular anterior 30°.' },
-          { id: 16, name: 'Face Pull con Cuerda en Polea Alta', muscleGroup: 'Hombros', description: 'Rotación externa final con pulgares apuntando hacia atrás.' },
-          { id: 17, name: 'Curl de Bíceps con Barra Z', muscleGroup: 'Brazos', description: 'Codos fijos a las costillas, subida explosiva y bajada en 3s.' },
-          { id: 18, name: 'Extensión de Tríceps en Polea Cuerda', muscleGroup: 'Brazos', description: 'Apertura de cuerda al final del recorrido concéntrico.' },
-          { id: 19, name: 'Pallof Press Antirrotacional', muscleGroup: 'Core', description: 'Lucha isométrica contra el vector horizontal de la polea, 3s de pausa.' },
-          { id: 20, name: 'Hollow Body Hold', muscleGroup: 'Core', description: 'Zona lumbar plana contra el suelo, escápulas y talones despegados.' },
-          { id: 21, name: 'Empuje de Trineo Pesado (Sled Push)', muscleGroup: 'Trineo / Turf', description: 'Pista de césped sintético: brazos trabados, ángulo corporal a 45° y empuje potente.' },
-          { id: 22, name: 'Arrastre Atrás de Trineo (Backward Sled)', muscleGroup: 'Trineo / Turf', description: 'Tracción de cuádriceps en cadena abierta/cerrada para protección del tendón rotuliano.' },
-          { id: 23, name: 'Farmer Walk con Mancuernas Pesadas', muscleGroup: 'Trineo / Turf', description: 'Marcha erguida, hombros atrás y abajo, agarre de fuerza máxima.' }
+          { id: 1, name: 'Sentadilla Trasera Barra Alta', muscleGroup: 'Cuádriceps', description: 'Profundidad a paralelo, torso erguido y control excéntrico de 2s.' , images: ["images/exercises/ex_1_0.jpg", "images/exercises/ex_1_1.jpg"], primaryMuscles: ["Cuádriceps"], secondaryMuscles: ["Gemelos", "Glúteos", "Isquiotibiales", "Lumbar"], primaryKeys: ["quadriceps"], secondaryKeys: ["calves", "glutes", "hamstrings", "lower back"], contraindications: ["lumbar", "rodilla"], contraindicationReason: "Carga axial alta sobre columna lumbar y flexión profunda de rodilla.", safeAlternative: "Prensa Inclinada 45° (rango controlado)" },
+          { id: 2, name: 'Prensa Inclinada 45°', muscleGroup: 'Cuádriceps', description: 'Pies a ancho biacromial, flexión profunda de cadera y rodillas.' , images: ["images/exercises/ex_2_0.jpg", "images/exercises/ex_2_1.jpg"], primaryMuscles: ["Cuádriceps"], secondaryMuscles: ["Gemelos", "Glúteos", "Isquiotibiales"], primaryKeys: ["quadriceps"], secondaryKeys: ["calves", "glutes", "hamstrings"], contraindications: ["rodilla"], contraindicationReason: "Compresión femoropatelar si se excede la flexión de 90°.", safeAlternative: "Hip Thrust con Barra & Pad" },
+          { id: 3, name: 'Sentadilla Búlgara con Mancuernas', muscleGroup: 'Cuádriceps', description: 'Unilateral, torso ligeramente inclinado hacia adelante para activar glúteo.' , images: ["images/exercises/ex_3_0.jpg", "images/exercises/ex_3_1.jpg"], primaryMuscles: ["Isquiotibiales"], secondaryMuscles: ["Gemelos", "Glúteos", "Cuádriceps"], primaryKeys: ["hamstrings"], secondaryKeys: ["calves", "glutes", "quadriceps"], contraindications: ["rodilla", "tobillo"], contraindicationReason: "Alta demanda de estabilidad unilateral en rodilla y tobillo.", safeAlternative: "Hip Thrust con Barra & Pad" },
+          { id: 4, name: 'Sillón de Cuádriceps (Extensión)', muscleGroup: 'Cuádriceps', description: 'Pausa isométrica de 1s en máxima extensión concéntrica.' , images: ["images/exercises/ex_4_0.jpg", "images/exercises/ex_4_1.jpg"], primaryMuscles: ["Cuádriceps"], secondaryMuscles: [], primaryKeys: ["quadriceps"], secondaryKeys: [], contraindications: ["rodilla"], contraindicationReason: "Alto cizallamiento anterior sobre el tendón rotuliano y LCA.", safeAlternative: "Arrastre Atrás de Trineo (Backward Sled)" },
+          { id: 5, name: 'Peso Muerto Rumano con Barra', muscleGroup: 'Isquios / Glúteos', description: 'Bisagra de cadera estricta, barra rozando espinillas, espalda neutra.' , images: ["images/exercises/ex_5_0.jpg", "images/exercises/ex_5_1.jpg"], primaryMuscles: ["Isquiotibiales"], secondaryMuscles: ["Gemelos", "Glúteos", "Lumbar"], primaryKeys: ["hamstrings"], secondaryKeys: ["calves", "glutes", "lower back"], contraindications: ["lumbar"], contraindicationReason: "Momento flexor y cizallamiento alto en zona lumbar (L5-S1).", safeAlternative: "Hip Thrust con Barra & Pad" },
+          { id: 6, name: 'Hip Thrust con Barra & Pad', muscleGroup: 'Isquios / Glúteos', description: 'Bloqueo pélvico terminal de 1s en horizontal, tibias perpendiculares.' , images: ["images/exercises/ex_6_0.jpg", "images/exercises/ex_6_1.jpg"], primaryMuscles: ["Glúteos"], secondaryMuscles: ["Gemelos", "Isquiotibiales"], primaryKeys: ["glutes"], secondaryKeys: ["calves", "hamstrings"], contraindications: [], contraindicationReason: "", safeAlternative: "" },
+          { id: 7, name: 'Curl Femoral Tumbado en Camilla', muscleGroup: 'Isquios / Glúteos', description: 'Flexión controlada sin balancear zona lumbar.' , images: ["images/exercises/ex_7_0.jpg", "images/exercises/ex_7_1.jpg"], primaryMuscles: ["Isquiotibiales"], secondaryMuscles: [], primaryKeys: ["hamstrings"], secondaryKeys: [], contraindications: [], contraindicationReason: "", safeAlternative: "" },
+          { id: 8, name: 'Press de Banca Plano con Barra', muscleGroup: 'Pecho', description: 'Retracción escapular activa, trayectoria en J y contacto esternal suave.' , images: ["images/exercises/ex_8_0.jpg", "images/exercises/ex_8_1.jpg"], primaryMuscles: ["Pectorales"], secondaryMuscles: ["Deltoides / Hombros", "Tríceps"], primaryKeys: ["chest"], secondaryKeys: ["shoulders", "triceps"], contraindications: ["hombro"], contraindicationReason: "Estrés en cápsula anterior del hombro si los codos abren >75°.", safeAlternative: "Cruces en Polea Media / Baja" },
+          { id: 9, name: 'Press Inclinado con Mancuernas', muscleGroup: 'Pecho', description: 'Banco a 30°, pronación natural y apertura de codos a 45°.' , images: ["images/exercises/ex_9_0.jpg", "images/exercises/ex_9_1.jpg"], primaryMuscles: ["Pectorales"], secondaryMuscles: ["Deltoides / Hombros", "Tríceps"], primaryKeys: ["chest"], secondaryKeys: ["shoulders", "triceps"], contraindications: ["hombro"], contraindicationReason: "Mayor implicación del deltoides anterior y manguito rotador.", safeAlternative: "Cruces en Polea Media / Baja" },
+          { id: 10, name: 'Cruces en Polea Media / Baja', muscleGroup: 'Pecho', description: 'Alineación de fibras pectorales inferiores y cierre en pico de contracción.' , images: ["images/exercises/ex_10_0.jpg", "images/exercises/ex_10_1.jpg"], primaryMuscles: ["Pectorales"], secondaryMuscles: ["Deltoides / Hombros"], primaryKeys: ["chest"], secondaryKeys: ["shoulders"], contraindications: [], contraindicationReason: "", safeAlternative: "" },
+          { id: 11, name: 'Dominadas Pronas / Neutras', muscleGroup: 'Espalda', description: 'Depresión escapular previa, pecho a la barra y extensión completa abajo.' , images: ["images/exercises/ex_11_0.jpg", "images/exercises/ex_11_1.jpg"], primaryMuscles: ["Dorsales"], secondaryMuscles: ["Bíceps", "Espalda Media"], primaryKeys: ["lats"], secondaryKeys: ["biceps", "middle back"], contraindications: ["hombro", "muneca_codo"], contraindicationReason: "Tracción vertical máxima sobre manguito rotador y epitróclea.", safeAlternative: "Jalón al Pecho Agarre Neutro" },
+          { id: 12, name: 'Remo con Barra T sobre Banco', muscleGroup: 'Espalda', description: 'Codos pegados a los costados, tracción dirigida a la cadera.' , images: ["images/exercises/ex_12_0.jpg", "images/exercises/ex_12_1.jpg"], primaryMuscles: ["Espalda Media"], secondaryMuscles: ["Bíceps", "Dorsales"], primaryKeys: ["middle back"], secondaryKeys: ["biceps", "lats"], contraindications: ["lumbar"], contraindicationReason: "Posible fatiga isométrica lumbar si se pierde apoyo pectoral.", safeAlternative: "Jalón al Pecho Agarre Neutro" },
+          { id: 13, name: 'Jalón al Pecho Agarre Neutro', muscleGroup: 'Espalda', description: 'Torso inclinado 15°, tracción clavicular con parada isométrica.' , images: ["images/exercises/ex_13_0.jpg", "images/exercises/ex_13_1.jpg"], primaryMuscles: ["Dorsales"], secondaryMuscles: ["Bíceps", "Espalda Media", "Deltoides / Hombros"], primaryKeys: ["lats"], secondaryKeys: ["biceps", "middle back", "shoulders"], contraindications: [], contraindicationReason: "", safeAlternative: "" },
+          { id: 14, name: 'Press Militar de Pie con Barra', muscleGroup: 'Hombros', description: 'Core bloqueado, glúteos activos y bloqueo vertical sobre la cabeza.' , images: ["images/exercises/ex_14_0.jpg", "images/exercises/ex_14_1.jpg"], primaryMuscles: ["Deltoides / Hombros"], secondaryMuscles: ["Tríceps"], primaryKeys: ["shoulders"], secondaryKeys: ["triceps"], contraindications: ["hombro", "cervical", "lumbar"], contraindicationReason: "Compresión subacromial y carga axial vertical sobre raquis.", safeAlternative: "Elevaciones Laterales en Polea" },
+          { id: 15, name: 'Elevaciones Laterales en Polea', muscleGroup: 'Hombros', description: 'Polea a la altura de la rodilla, plano escapular anterior 30°.' , images: ["images/exercises/ex_15_0.jpg", "images/exercises/ex_15_1.jpg"], primaryMuscles: ["Deltoides / Hombros"], secondaryMuscles: [], primaryKeys: ["shoulders"], secondaryKeys: [], contraindications: ["hombro"], contraindicationReason: "Puede generar pinzamiento si se eleva por encima de 90° en rotación interna.", safeAlternative: "Face Pull con Cuerda en Polea Alta" },
+          { id: 16, name: 'Face Pull con Cuerda en Polea Alta', muscleGroup: 'Hombros', description: 'Rotación externa final con pulgares apuntando hacia atrás.' , images: ["images/exercises/ex_16_0.jpg", "images/exercises/ex_16_1.jpg"], primaryMuscles: ["Deltoides / Hombros"], secondaryMuscles: ["Espalda Media"], primaryKeys: ["shoulders"], secondaryKeys: ["middle back"], contraindications: [], contraindicationReason: "", safeAlternative: "" },
+          { id: 17, name: 'Curl de Bíceps con Barra Z', muscleGroup: 'Brazos', description: 'Codos fijos a las costillas, subida explosiva y bajada en 3s.' , images: ["images/exercises/ex_17_0.jpg", "images/exercises/ex_17_1.jpg"], primaryMuscles: ["Bíceps"], secondaryMuscles: [], primaryKeys: ["biceps"], secondaryKeys: [], contraindications: ["muneca_codo"], contraindicationReason: "Tensión en flexores de muñeca y tendón distal del bíceps.", safeAlternative: "Extensión de Tríceps en Polea Cuerda" },
+          { id: 18, name: 'Extensión de Tríceps en Polea Cuerda', muscleGroup: 'Brazos', description: 'Apertura de cuerda al final del recorrido concéntrico.' , images: ["images/exercises/ex_18_0.jpg", "images/exercises/ex_18_1.jpg"], primaryMuscles: ["Tríceps"], secondaryMuscles: [], primaryKeys: ["triceps"], secondaryKeys: [], contraindications: [], contraindicationReason: "", safeAlternative: "" },
+          { id: 19, name: 'Pallof Press Antirrotacional', muscleGroup: 'Core', description: 'Lucha isométrica contra el vector horizontal de la polea, 3s de pausa.' , images: ["images/exercises/ex_19_0.jpg", "images/exercises/ex_19_1.jpg"], primaryMuscles: ["Abdominales / Core"], secondaryMuscles: ["Pectorales", "Deltoides / Hombros", "Tríceps"], primaryKeys: ["abdominals"], secondaryKeys: ["chest", "shoulders", "triceps"], contraindications: [], contraindicationReason: "", safeAlternative: "" },
+          { id: 20, name: 'Hollow Body Hold', muscleGroup: 'Core', description: 'Zona lumbar plana contra el suelo, escápulas y talones despegados.' , images: ["images/exercises/ex_20_0.jpg", "images/exercises/ex_20_1.jpg"], primaryMuscles: ["Abdominales / Core"], secondaryMuscles: [], primaryKeys: ["abdominals"], secondaryKeys: [], contraindications: ["cervical"], contraindicationReason: "Tensión cervical si no se mantiene mentón retraído.", safeAlternative: "Pallof Press Antirrotacional" },
+          { id: 21, name: 'Empuje de Trineo Pesado (Sled Push)', muscleGroup: 'Trineo / Turf', description: 'Pista de césped sintético: brazos trabados, ángulo corporal a 45° y empuje potente.' , images: ["images/exercises/ex_21_0.jpg", "images/exercises/ex_21_1.jpg"], primaryMuscles: ["Cuádriceps"], secondaryMuscles: ["Gemelos", "Pectorales", "Glúteos", "Isquiotibiales", "Tríceps"], primaryKeys: ["quadriceps"], secondaryKeys: ["calves", "chest", "glutes", "hamstrings", "triceps"], contraindications: ["tobillo", "rodilla"], contraindicationReason: "Empuje de alta fuerza contra el suelo exigiendo tendón de Aquiles y rodilla.", safeAlternative: "Farmer Walk con Mancuernas Pesadas" },
+          { id: 22, name: 'Arrastre Atrás de Trineo (Backward Sled)', muscleGroup: 'Trineo / Turf', description: 'Tracción de cuádriceps en cadena abierta/cerrada para protección del tendón rotuliano.' , images: ["images/exercises/ex_22_0.jpg", "images/exercises/ex_22_1.jpg"], primaryMuscles: ["Cuádriceps"], secondaryMuscles: ["Gemelos", "Antebrazos", "Glúteos", "Isquiotibiales", "Lumbar"], primaryKeys: ["quadriceps"], secondaryKeys: ["calves", "forearms", "glutes", "hamstrings", "lower back"], contraindications: [], contraindicationReason: "", safeAlternative: "" },
+          { id: 23, name: 'Farmer Walk con Mancuernas Pesadas', muscleGroup: 'Trineo / Turf', description: 'Marcha erguida, hombros atrás y abajo, agarre de fuerza máxima.' , images: ["images/exercises/ex_23_0.jpg", "images/exercises/ex_23_1.jpg"], primaryMuscles: ["Antebrazos"], secondaryMuscles: ["Abdominales / Core", "Glúteos", "Isquiotibiales", "Lumbar", "Cuádriceps", "Trapecios"], primaryKeys: ["forearms"], secondaryKeys: ["abdominals", "glutes", "hamstrings", "lower back", "quadriceps", "traps"], contraindications: ["lumbar", "muneca_codo"], contraindicationReason: "Demanda alta de agarre y estabilidad lumbar bajo carga pesada.", safeAlternative: "Pallof Press Antirrotacional" }
         ]);
 
         const filteredExerciseCatalog = computed(() => {
@@ -1668,6 +1671,97 @@ import axios from 'axios';
               prevWorkoutStep();
             }
           }
+        };
+
+        // ===================================================
+        // MOTOR DE ANATOMÍA MUSCULAR Y PREVENCIÓN DE LESIONES
+        // ===================================================
+        const injuryCatalog = [
+          { key: 'lumbar', label: 'Lumbar / Hernia L5-S1' },
+          { key: 'rodilla', label: 'Rodilla / Menisco / Tendón' },
+          { key: 'hombro', label: 'Hombro / Manguito Rotador' },
+          { key: 'cervical', label: 'Cervical / Cuello' },
+          { key: 'muneca_codo', label: 'Muñeca / Codo' },
+          { key: 'tobillo', label: 'Tobillo / Aquiles' }
+        ];
+
+        const getInjuryLabel = (key) => {
+          return injuryCatalog.find(i => i.key === key)?.label || key;
+        };
+
+        const anatomyModalExercise = ref(null);
+
+        const openAnatomyModal = (ex) => {
+          if (!ex) return;
+          anatomyModalExercise.value = ex;
+        };
+
+        const getMuscleFill = (keys) => {
+          if (!anatomyModalExercise.value) return '#2B2B2B';
+          const prim = anatomyModalExercise.value.primaryKeys || [];
+          const sec = anatomyModalExercise.value.secondaryKeys || [];
+          if (keys.some(k => prim.includes(k))) return '#FF6B00';
+          if (keys.some(k => sec.includes(k))) return '#F59E0B';
+          return '#2B2B2B';
+        };
+
+        const getExerciseMeta = (exName) => {
+          if (!exName) return {};
+          const norm = exName.toLowerCase();
+          const exact = exerciseCatalogue.value.find(e => e.name.toLowerCase() === norm);
+          if (exact) return exact;
+          // Fuzzy keyword match for routine exercises vs catalogue
+          const fuzzy = exerciseCatalogue.value.find(e => {
+            const words = e.name.toLowerCase().split(' ').filter(w => w.length > 4);
+            return words.some(w => norm.includes(w));
+          });
+          return fuzzy || {};
+        };
+
+        const getExerciseInjuryWarning = (exName, athleteInjuries) => {
+          if (!athleteInjuries || !athleteInjuries.length || !exName) return null;
+          const meta = getExerciseMeta(exName);
+          const contras = meta.contraindications || [];
+          const hit = athleteInjuries.find(inj => contras.includes(inj));
+          if (!hit) return null;
+          return {
+            injuryKey: hit,
+            injuryLabel: getInjuryLabel(hit),
+            reason: meta.contraindicationReason || 'Puede sobrecargar la zona lesionada.',
+            safeAlternative: meta.safeAlternative || ''
+          };
+        };
+
+        const currentAthleteInjuries = computed(() => {
+          if (!selectedAthleteId.value) return [];
+          const u = systemUsers.value.find(x => x.id === selectedAthleteId.value);
+          return u?.injuries || [];
+        });
+
+        const toggleSelectedAthleteInjury = (injKey) => {
+          if (!selectedAthleteId.value) return;
+          const u = systemUsers.value.find(x => x.id === selectedAthleteId.value);
+          if (!u) return;
+          const current = u.injuries || [];
+          if (current.includes(injKey)) {
+            u.injuries = current.filter(k => k !== injKey);
+          } else {
+            u.injuries = [...current, injKey];
+          }
+        };
+
+        const replaceRoutineExerciseWithSafe = (dayKey, blockNum, exIdx, safeName) => {
+          const routine = currentAthleteRoutine.value;
+          if (!routine || !routine.days || !routine.days[dayKey]) return;
+          const block = routine.days[dayKey].blocks.find(b => b.blockNum === blockNum);
+          if (!block || !block.exercises[exIdx]) return;
+          const safeMeta = getExerciseMeta(safeName);
+          block.exercises[exIdx] = {
+            ...block.exercises[exIdx],
+            name: safeName,
+            muscleGroup: safeMeta.muscleGroup || block.exercises[exIdx].muscleGroup
+          };
+          notifySuccess('Sustitución Segura Aplicada', 'Se reemplazó por "' + safeName + '" para proteger al alumno.');
         };
 
         const hitlAuditResult = ref(null);
@@ -6474,6 +6568,33 @@ import axios from 'axios';
             <!-- ESTADO 3: ALUMNO CON RUTINA ACTIVA (EDITOR COMPLETO, CONTROL DE VIGENCIA E HISTORIAL) -->
             <div v-else class="space-y-6">
 
+              <!-- PANEL DE LESIONES ACTIVAS DEL ALUMNO (ALERTA PREVENTIVA) -->
+              <div class="bg-[#161616] p-4 rounded-2xl border border-rose-500/30 space-y-2.5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 text-xs">
+                    <span class="text-base">🩺</span>
+                    <strong class="text-white">Lesiones / Patologías del Alumno:</strong>
+                    <span v-if="!currentAthleteInjuries.length" class="text-emerald-400 font-semibold">Sin lesiones registradas</span>
+                    <span v-else class="text-rose-400 font-bold">{{ currentAthleteInjuries.length }} activa(s) — El sistema alertará ejercicios contraindicados</span>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button 
+                    v-for="inj in injuryCatalog" 
+                    :key="inj.key"
+                    @click="toggleSelectedAthleteInjury(inj.key)"
+                    :class="[
+                      'px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer',
+                      currentAthleteInjuries.includes(inj.key) 
+                        ? 'bg-rose-500/20 border-rose-500 text-rose-300' 
+                        : 'bg-[#1D1D1D] border-[#2C2C2C] text-gray-400 hover:text-white'
+                    ]"
+                  >
+                    {{ currentAthleteInjuries.includes(inj.key) ? '✓ ' : '+ ' }}{{ inj.label }}
+                  </button>
+                </div>
+              </div>
+
               <!-- BANNER DE AUDITORÍA Y TRAZABILIDAD METODOLÓGICA -->
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#161616] px-4 py-2.5 rounded-xl border border-[#2A2A2A] text-xs">
                 <div class="flex items-center gap-2 text-gray-300">
@@ -6707,9 +6828,32 @@ import axios from 'axios';
                       </thead>
                       <tbody class="divide-y divide-[#242424]">
                         <tr v-for="(ex, exIdx) in block.exercises" :key="exIdx" class="hover:bg-[#1E1E1E] transition">
-                          <td class="p-3 font-bold text-white flex items-center gap-2">
-                            <span class="text-xs">⚡</span>
-                            <span>{{ ex.name }}</span>
+                          <td class="p-3 font-bold text-white">
+                            <div class="flex items-center gap-2">
+                              <img v-if="getExerciseMeta(ex.name).images?.length" :src="getExerciseMeta(ex.name).images[0]" class="w-9 h-9 rounded-lg object-cover border border-[#333] shrink-0 cursor-pointer" @click="openAnatomyModal(getExerciseMeta(ex.name))">
+                              <div>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                  <span>{{ ex.name }}</span>
+                                  <span v-if="getExerciseInjuryWarning(ex.name, currentAthleteInjuries)" class="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500 text-rose-300 text-[10px] font-black">
+                                    ⚠️ NO RECOMENDADO ({{ getExerciseInjuryWarning(ex.name, currentAthleteInjuries).injuryLabel }})
+                                  </span>
+                                </div>
+                                <div v-if="getExerciseMeta(ex.name).primaryMuscles?.length" class="text-[10px] text-gray-400 font-normal mt-0.5">
+                                  Activa: <span class="text-[#FF6B00] font-semibold">{{ getExerciseMeta(ex.name).primaryMuscles.join(', ') }}</span>
+                                  <span v-if="getExerciseMeta(ex.name).secondaryMuscles?.length"> · {{ getExerciseMeta(ex.name).secondaryMuscles.slice(0,2).join(', ') }}</span>
+                                </div>
+                                <div v-if="getExerciseInjuryWarning(ex.name, currentAthleteInjuries)" class="mt-1.5 p-2 rounded-lg bg-rose-950/40 border border-rose-500/40 text-[10px] text-rose-200 flex flex-wrap items-center justify-between gap-2">
+                                  <span>{{ getExerciseInjuryWarning(ex.name, currentAthleteInjuries).reason }}</span>
+                                  <button 
+                                    v-if="getExerciseInjuryWarning(ex.name, currentAthleteInjuries).safeAlternative"
+                                    @click="replaceRoutineExerciseWithSafe(currentAthleteRoutine.selectedDay, block.blockNum, exIdx, getExerciseInjuryWarning(ex.name, currentAthleteInjuries).safeAlternative)"
+                                    class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[10px] transition cursor-pointer shrink-0"
+                                  >
+                                    🔄 Usar: {{ getExerciseInjuryWarning(ex.name, currentAthleteInjuries).safeAlternative }}
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
                           </td>
                           <td class="p-3">
                             <span class="px-2 py-0.5 rounded bg-gray-800 text-gray-300 text-[10px] font-semibold">{{ ex.muscleGroup }}</span>
@@ -6866,8 +7010,17 @@ import axios from 'axios';
                       class="border-b border-[#222] hover:bg-[#1E1E1E] transition"
                     >
                       <td class="py-3.5 px-4 font-bold text-white">
-                        <div class="flex items-center gap-2">
-                          <span>{{ ex.name }}</span>
+                        <div class="flex items-center gap-3">
+                          <img 
+                            v-if="ex.images && ex.images.length" 
+                            :src="ex.images[0]" 
+                            :alt="ex.name" 
+                            @click="openAnatomyModal(ex)"
+                            class="w-12 h-12 rounded-xl object-cover border border-[#333] shrink-0 cursor-pointer hover:scale-105 transition"
+                          >
+                          <div>
+                            <div class="flex items-center gap-2">
+                              <span @click="openAnatomyModal(ex)" class="cursor-pointer hover:text-[#FF6B00] transition">{{ ex.name }}</span>
                           <span 
                             v-if="ex.customGym" 
                             class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-[#FF6B00]/20 text-[#FF6B00] border border-[#FF6B00]/40 shrink-0"
@@ -6875,9 +7028,15 @@ import axios from 'axios';
                             Propio Gym
                           </span>
                         </div>
-                        <span class="text-[10px] text-gray-400 font-normal block mt-0.5">
-                          {{ ex.pattern || 'Patrón Biomecánico Estándar' }}
-                        </span>
+                            <span class="text-[10px] text-gray-400 font-normal block mt-0.5">
+                              {{ ex.pattern || 'Patrón Motor Funcional' }}
+                            </span>
+                            <div v-if="ex.primaryMuscles && ex.primaryMuscles.length" class="flex flex-wrap gap-1 mt-1">
+                              <span v-for="m in ex.primaryMuscles" :key="'p_'+m" class="px-1.5 py-0.5 rounded bg-[#FF6B00]/20 text-[#FF6B00] border border-[#FF6B00]/30 text-[9px] font-bold">🔥 {{ m }}</span>
+                              <span v-for="m in (ex.secondaryMuscles || []).slice(0, 2)" :key="'s_'+m" class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/20 text-[9px]">{{ m }}</span>
+                            </div>
+                          </div>
+                        </div>
                       </td>
                       <td class="py-3.5 px-4">
                         <span class="px-2.5 py-1 rounded-full text-[10px] font-bold font-mono" :class="getMuscleBadgeColor(ex.muscleGroup)">
@@ -6897,6 +7056,13 @@ import axios from 'axios';
                       </td>
                       <td class="py-3.5 px-4 text-right">
                         <div class="flex items-center justify-end gap-2">
+                          <button 
+                            @click="openAnatomyModal(ex)" 
+                            class="px-2.5 py-1 rounded-lg bg-[#FF6B00]/15 hover:bg-[#FF6B00] text-[#FF6B00] hover:text-white text-[11px] font-bold transition cursor-pointer border border-[#FF6B00]/40"
+                            title="Ver fotos y músculos activados"
+                          >
+                            👁️ Anatomía
+                          </button>
                           <button 
                             @click="openEditExerciseModal(ex)" 
                             class="px-2.5 py-1 rounded-lg bg-[#222] hover:bg-amber-600 hover:text-white text-gray-300 text-[11px] font-semibold transition cursor-pointer border border-[#333]"
@@ -7485,6 +7651,38 @@ import axios from 'axios';
                     <h3 class="text-2xl font-black text-white leading-tight">
                       {{ currentWorkoutStep.name }}
                     </h3>
+
+                    <!-- Alerta Preventiva si el alumno tiene lesión incompatible -->
+                    <div v-if="getExerciseInjuryWarning(currentWorkoutStep.name, currentUser?.injuries || [])" class="mt-2 p-3 rounded-2xl bg-rose-950/60 border-2 border-rose-500 text-xs text-rose-200 space-y-1">
+                      <strong class="text-rose-300 block font-black">⚠️ PRECAUCIÓN POR TU LESIÓN ({{ getExerciseInjuryWarning(currentWorkoutStep.name, currentUser?.injuries || []).injuryLabel }})</strong>
+                      <p class="text-[11px]">{{ getExerciseInjuryWarning(currentWorkoutStep.name, currentUser?.injuries || []).reason }}</p>
+                      <p v-if="getExerciseInjuryWarning(currentWorkoutStep.name, currentUser?.injuries || []).safeAlternative" class="text-[11px] text-emerald-300 font-bold">
+                        💡 Sugerencia: Consultá al profe para cambiarlo por "{{ getExerciseInjuryWarning(currentWorkoutStep.name, currentUser?.injuries || []).safeAlternative }}".
+                      </p>
+                    </div>
+
+                    <!-- Fotos de Ejecución & Músculos Activados -->
+                    <div v-if="getExerciseMeta(currentWorkoutStep.name).images?.length || getExerciseMeta(currentWorkoutStep.name).primaryMuscles?.length" class="mt-3 bg-[#111] p-3 rounded-2xl border border-[#262626] space-y-2.5">
+                      <div v-if="getExerciseMeta(currentWorkoutStep.name).images?.length" class="grid grid-cols-2 gap-2">
+                        <div class="relative rounded-xl overflow-hidden border border-[#2C2C2C] bg-black">
+                          <img :src="getExerciseMeta(currentWorkoutStep.name).images[0]" class="w-full h-28 object-cover" alt="Inicio">
+                          <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-bold text-gray-200">1. Inicio</span>
+                        </div>
+                        <div v-if="getExerciseMeta(currentWorkoutStep.name).images[1]" class="relative rounded-xl overflow-hidden border border-[#2C2C2C] bg-black">
+                          <img :src="getExerciseMeta(currentWorkoutStep.name).images[1]" class="w-full h-28 object-cover" alt="Ejecución">
+                          <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-bold text-[#FF6B00]">2. Ejecución</span>
+                        </div>
+                      </div>
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap gap-1">
+                          <span v-for="m in getExerciseMeta(currentWorkoutStep.name).primaryMuscles" :key="'mp_'+m" class="px-2 py-0.5 rounded-lg bg-[#FF6B00]/20 text-[#FF6B00] border border-[#FF6B00]/40 text-[10px] font-bold">🔥 {{ m }}</span>
+                          <span v-for="m in (getExerciseMeta(currentWorkoutStep.name).secondaryMuscles || [])" :key="'ms_'+m" class="px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px]">{{ m }}</span>
+                        </div>
+                        <button type="button" @click="openAnatomyModal(getExerciseMeta(currentWorkoutStep.name))" class="text-[10px] font-black text-[#FF6B00] underline">
+                          Ver Mapa Muscular
+                        </button>
+                      </div>
+                    </div>
                   </div>
 
                   <!-- Métricas Series / Reps / Descanso -->
@@ -7705,8 +7903,22 @@ import axios from 'axios';
                 >
                   <div class="space-y-1">
                     <span class="text-[10px] text-gray-400 uppercase font-mono font-bold">{{ ex.pattern }}</span>
-                    <h4 class="text-sm font-bold text-white">{{ ex.name }}</h4>
-                    <p class="text-gray-400 text-[11px]">{{ ex.cue }}</p>
+                    <div class="flex items-start gap-3">
+                      <img v-if="getExerciseMeta(ex.name).images?.length" :src="getExerciseMeta(ex.name).images[0]" @click="openAnatomyModal(getExerciseMeta(ex.name))" class="w-16 h-16 rounded-xl object-cover border border-[#333] shrink-0 cursor-pointer hover:scale-105 transition" title="Ver fotos y anatomía">
+                      <div class="space-y-1">
+                        <h4 class="text-sm font-bold text-white flex items-center gap-2 flex-wrap">
+                          <span>{{ ex.name }}</span>
+                          <span v-if="getExerciseInjuryWarning(ex.name, currentUser?.injuries || [])" class="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500 text-rose-300 text-[10px] font-black">
+                            ⚠️ NO RECOMENDADO ({{ getExerciseInjuryWarning(ex.name, currentUser?.injuries || []).injuryLabel }})
+                          </span>
+                        </h4>
+                        <p class="text-gray-400 text-[11px]">{{ ex.cue }}</p>
+                        <div v-if="getExerciseMeta(ex.name).primaryMuscles?.length" class="flex flex-wrap gap-1 pt-0.5">
+                          <span v-for="m in getExerciseMeta(ex.name).primaryMuscles" :key="'dp_'+m" class="px-1.5 py-0.5 rounded bg-[#FF6B00]/20 text-[#FF6B00] text-[9px] font-bold">🔥 {{ m }}</span>
+                          <span v-for="m in (getExerciseMeta(ex.name).secondaryMuscles || [])" :key="'ds_'+m" class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[9px]">{{ m }}</span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                   <div class="flex items-center gap-4 text-xs font-mono shrink-0">
                     <div><span class="text-gray-500 block text-[9px]">SERIES</span><strong class="text-white">{{ ex.series }}</strong></div>
@@ -8220,6 +8432,17 @@ import axios from 'axios';
                 placeholder="Ej: Descuento familiar"
                 class="w-full bg-[#121212] border border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-400"
               >
+            </div>
+          </div>
+
+          <!-- Lesiones / Patologías Activas (Motor Preventivo) -->
+          <div class="bg-[#151515] p-3.5 rounded-xl border border-[#2A2A2A] space-y-2">
+            <label class="block text-xs font-bold text-rose-400 uppercase">Lesiones o Patologías Activas (Alerta Automática en Rutinas)</label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+              <label v-for="inj in injuryCatalog" :key="inj.key" class="flex items-center gap-2 p-2 rounded-lg bg-[#1C1C1C] border border-[#2E2E2E] cursor-pointer hover:border-rose-500/40">
+                <input type="checkbox" :value="inj.key" v-model="newSocioForm.injuries" class="accent-rose-500 rounded cursor-pointer">
+                <span class="text-gray-200 text-[11px] font-semibold">{{ inj.label }}</span>
+              </label>
             </div>
           </div>
 
@@ -9972,6 +10195,124 @@ import axios from 'axios';
     </div>
 
   </div>
+
+
+    <!-- ================= MODAL ANATOMÍA MUSCULAR & TÉCNICA VISUAL ================= -->
+    <div v-if="anatomyModalExercise" @click.self="anatomyModalExercise = null" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[70] flex items-center justify-center p-4 overflow-y-auto">
+      <div class="bg-[#141414] border border-[#2E2E2E] rounded-3xl max-w-2xl w-full p-5 sm:p-6 space-y-5 shadow-2xl animate-fadeIn my-auto">
+        <div class="flex items-start justify-between gap-3 border-b border-[#252525] pb-3">
+          <div>
+            <span class="text-[10px] font-black uppercase tracking-widest text-[#FF6B00]">Guía Visual & Anatomía Muscular</span>
+            <h3 class="text-lg sm:text-xl font-black text-white mt-0.5">{{ anatomyModalExercise.name }}</h3>
+          </div>
+          <button @click="anatomyModalExercise = null" class="w-8 h-8 rounded-xl bg-[#222] text-gray-400 hover:text-white font-bold">✕</button>
+        </div>
+
+        <!-- Fotos Inicio / Ejecución -->
+        <div v-if="anatomyModalExercise.images && anatomyModalExercise.images.length" class="grid grid-cols-2 gap-3">
+          <div class="relative rounded-2xl overflow-hidden border border-[#2E2E2E] bg-black">
+            <img :src="anatomyModalExercise.images[0]" class="w-full h-40 sm:h-48 object-cover" alt="Inicio">
+            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-black/85 text-[10px] font-bold text-white border border-white/10">1. Posición Inicial</span>
+          </div>
+          <div v-if="anatomyModalExercise.images[1]" class="relative rounded-2xl overflow-hidden border border-[#2E2E2E] bg-black">
+            <img :src="anatomyModalExercise.images[1]" class="w-full h-40 sm:h-48 object-cover" alt="Ejecución">
+            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-black/85 text-[10px] font-bold text-[#FF6B00] border border-[#FF6B00]/40">2. Ejecución</span>
+          </div>
+        </div>
+
+        <!-- Mapa Anatómico SVG Dinámico (Frontal & Posterior) + Lista de Músculos -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#101010] p-4 rounded-2xl border border-[#242424] items-center">
+          <div class="flex items-center justify-center gap-4">
+            <!-- Vista Frontal -->
+            <div class="text-center space-y-1">
+              <svg viewBox="0 0 120 220" class="w-24 h-44 mx-auto">
+                <!-- Cabeza y cuello -->
+                <circle cx="60" cy="20" r="13" fill="#262626" stroke="#444" stroke-width="1.5"/>
+                <rect x="54" y="33" width="12" height="8" rx="3" :fill="getMuscleFill(['neck'])"/>
+                <!-- Hombros (Deltoides) -->
+                <ellipse cx="32" cy="52" rx="11" ry="9" :fill="getMuscleFill(['shoulders'])"/>
+                <ellipse cx="88" cy="52" rx="11" ry="9" :fill="getMuscleFill(['shoulders'])"/>
+                <!-- Pectorales -->
+                <path d="M40 45 Q60 52 80 45 L78 66 Q60 70 42 66 Z" :fill="getMuscleFill(['chest'])"/>
+                <!-- Bíceps -->
+                <rect x="22" y="62" width="10" height="26" rx="5" :fill="getMuscleFill(['biceps'])"/>
+                <rect x="88" y="62" width="10" height="26" rx="5" :fill="getMuscleFill(['biceps'])"/>
+                <!-- Antebrazos -->
+                <rect x="20" y="90" width="9" height="26" rx="4" :fill="getMuscleFill(['forearms'])"/>
+                <rect x="91" y="90" width="9" height="26" rx="4" :fill="getMuscleFill(['forearms'])"/>
+                <!-- Abdominales / Core -->
+                <rect x="46" y="70" width="28" height="42" rx="6" :fill="getMuscleFill(['abdominals'])"/>
+                <!-- Abductores / Aductores -->
+                <rect x="40" y="114" width="16" height="14" rx="4" :fill="getMuscleFill(['abductors', 'adductors'])"/>
+                <rect x="64" y="114" width="16" height="14" rx="4" :fill="getMuscleFill(['abductors', 'adductors'])"/>
+                <!-- Cuádriceps -->
+                <rect x="40" y="128" width="17" height="44" rx="7" :fill="getMuscleFill(['quadriceps'])"/>
+                <rect x="63" y="128" width="17" height="44" rx="7" :fill="getMuscleFill(['quadriceps'])"/>
+                <!-- Pierna inferior -->
+                <rect x="42" y="175" width="13" height="36" rx="5" fill="#262626"/>
+                <rect x="65" y="175" width="13" height="36" rx="5" fill="#262626"/>
+              </svg>
+              <span class="text-[9px] uppercase tracking-wider text-gray-500 font-bold block">Vista Frontal</span>
+            </div>
+
+            <!-- Vista Posterior -->
+            <div class="text-center space-y-1">
+              <svg viewBox="0 0 120 220" class="w-24 h-44 mx-auto">
+                <circle cx="60" cy="20" r="13" fill="#262626" stroke="#444" stroke-width="1.5"/>
+                <!-- Trapecios -->
+                <path d="M44 36 L60 32 L76 36 L70 54 L50 54 Z" :fill="getMuscleFill(['traps'])"/>
+                <!-- Deltoides posterior -->
+                <ellipse cx="32" cy="52" rx="10" ry="8" :fill="getMuscleFill(['shoulders'])"/>
+                <ellipse cx="88" cy="52" rx="10" ry="8" :fill="getMuscleFill(['shoulders'])"/>
+                <!-- Dorsales & Espalda Media -->
+                <path d="M40 50 L80 50 L74 84 L46 84 Z" :fill="getMuscleFill(['lats', 'middle back'])"/>
+                <!-- Lumbar -->
+                <rect x="48" y="86" width="24" height="22" rx="5" :fill="getMuscleFill(['lower back'])"/>
+                <!-- Tríceps -->
+                <rect x="22" y="62" width="10" height="26" rx="5" :fill="getMuscleFill(['triceps'])"/>
+                <rect x="88" y="62" width="10" height="26" rx="5" :fill="getMuscleFill(['triceps'])"/>
+                <!-- Antebrazos -->
+                <rect x="20" y="90" width="9" height="26" rx="4" :fill="getMuscleFill(['forearms'])"/>
+                <rect x="91" y="90" width="9" height="26" rx="4" :fill="getMuscleFill(['forearms'])"/>
+                <!-- Glúteos -->
+                <ellipse cx="50" cy="118" rx="12" ry="11" :fill="getMuscleFill(['glutes'])"/>
+                <ellipse cx="70" cy="118" rx="12" ry="11" :fill="getMuscleFill(['glutes'])"/>
+                <!-- Isquiotibiales -->
+                <rect x="40" y="132" width="17" height="38" rx="7" :fill="getMuscleFill(['hamstrings'])"/>
+                <rect x="63" y="132" width="17" height="38" rx="7" :fill="getMuscleFill(['hamstrings'])"/>
+                <!-- Gemelos -->
+                <ellipse cx="48" cy="188" rx="7" ry="16" :fill="getMuscleFill(['calves'])"/>
+                <ellipse cx="72" cy="188" rx="7" ry="16" :fill="getMuscleFill(['calves'])"/>
+              </svg>
+              <span class="text-[9px] uppercase tracking-wider text-gray-500 font-bold block">Vista Posterior</span>
+            </div>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div>
+              <span class="text-[10px] font-black uppercase tracking-wider text-[#FF6B00] block mb-1">🔥 Músculos Principales</span>
+              <div class="flex flex-wrap gap-1.5">
+                <span v-for="m in (anatomyModalExercise.primaryMuscles || [])" :key="m" class="px-2.5 py-1 rounded-lg bg-[#FF6B00]/20 border border-[#FF6B00] text-[#FF6B00] font-bold text-[11px]">{{ m }}</span>
+              </div>
+            </div>
+            <div v-if="anatomyModalExercise.secondaryMuscles && anatomyModalExercise.secondaryMuscles.length">
+              <span class="text-[10px] font-black uppercase tracking-wider text-amber-400 block mb-1">⚡ Músculos Secundarios</span>
+              <div class="flex flex-wrap gap-1.5">
+                <span v-for="m in anatomyModalExercise.secondaryMuscles" :key="m" class="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 font-semibold text-[11px]">{{ m }}</span>
+              </div>
+            </div>
+            <div v-if="anatomyModalExercise.description" class="text-[11px] text-gray-300 leading-relaxed bg-[#161616] p-2.5 rounded-xl border border-[#262626]">
+              {{ anatomyModalExercise.description }}
+            </div>
+            <div v-if="anatomyModalExercise.contraindications && anatomyModalExercise.contraindications.length" class="p-2.5 rounded-xl bg-rose-950/30 border border-rose-500/40 text-[11px] text-rose-200">
+              <strong class="text-rose-300 block">⚠️ Contraindicaciones Clínicas:</strong>
+              <span>Evitar si hay lesión en: {{ anatomyModalExercise.contraindications.map(c => getInjuryLabel(c)).join(', ') }}.</span>
+              <span v-if="anatomyModalExercise.safeAlternative" class="block text-emerald-300 mt-0.5 font-semibold">Alternativa segura: {{ anatomyModalExercise.safeAlternative }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 </template>
 
 <style scoped>
