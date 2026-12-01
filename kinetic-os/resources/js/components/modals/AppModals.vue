@@ -1866,12 +1866,13 @@ const {
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-gray-300 uppercase mb-1">Pautas Técnicas & Cues Biomecánicos *</label>
+            <label class="block text-xs font-bold text-gray-300 uppercase mb-1">Indicaciones Amigables para el Alumno (Guía simple) *</label>
+            <p class="text-[10px] text-gray-400 mb-1.5">Escribilo en lenguaje claro y cotidiano para que cualquier alumno sin experiencia lo entienda desde su celular.</p>
             <textarea 
               v-model="exerciseForm.description" 
               rows="3" 
               required
-              placeholder="Ej: Posición inicial a 45°, brazos trabados al empujar, activación de cuádriceps y control de respiración en cada metro..."
+              placeholder="Ej: Bajá despacio como si te sentaras en una silla, mantené la espalda recta y las rodillas alineadas con tus pies..."
               class="w-full bg-[#1A1A1A] border border-[#2E2E2E] rounded-xl p-3 text-xs text-white focus:outline-none focus:border-[#FF6B00]"
             ></textarea>
           </div>

@@ -1544,6 +1544,9 @@ import axios from 'axios';
             const parsed = JSON.parse(raw);
             if (!parsed || !parsed.expiresAt || Date.now() > parsed.expiresAt) {
               clearUserSession();
+          if (apiToken.value) {
+            fetch('/api/v1/auth/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + apiToken.value, 'Accept': 'application/json' } }).catch(() => {});
+          }
           localStorage.removeItem('kinetic_sanctum_token');
           apiToken.value = '';
               if (currentUser.value) {
@@ -1921,6 +1924,8 @@ import axios from 'axios';
 
           notifySuccess('¡Bienvenido, ' + greetingName.value + '!', 'Sesión iniciada correctamente.');
         };
+
+        const escapeHtml = (str) => String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
         const showLegalTermsModal = () => {
           Swal.fire({
