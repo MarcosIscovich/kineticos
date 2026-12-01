@@ -9,7 +9,11 @@ import AppModals from './components/modals/AppModals.vue';
 import { INITIAL_EXERCISES_CATALOGUE } from './data/exercisesCatalogue';
 import { INITIAL_MEMBER_REVIEWS } from './data/reviews';
 import { INJURY_CATALOG, DEFAULT_WORKOUT_EXERCISES } from './data/workoutDefaults';
+import { INITIAL_TENANTS, INITIAL_USERS } from './data/initialTenantsAndUsers';
+import { INITIAL_PAYMENTS } from './data/initialPayments';
+import { INITIAL_ROUTINE_TEMPLATES, INITIAL_ATHLETE_ROUTINES } from './data/initialRoutines';
 import { useNotifications } from './composables/useNotifications';
+import { useCalendarSchedule } from './composables/useCalendarSchedule';
 import AnatomyModal from './components/modals/AnatomyModal.vue';
 import axios from 'axios';
 
@@ -109,20 +113,7 @@ import axios from 'axios';
         // BASE DE DATOS LOCAL DE USUARIOS (PRODUCCIÓN REAL)
         
         // GESTIÓN DE TENANTS & GIMNASIOS (KINETICOS MULTI-TENANT)
-        const systemTenants = ref([
-          {
-            id: 'tenant_enmovimiento',
-            name: 'EN.MOVIMIENTO',
-            city: 'Santa Rosa de Calamuchita, Córdoba',
-            address: 'Mariano Moreno 26',
-            owner: 'Lic. Matías Quiroga',
-            ownerDni: '32100456',
-            capacity: 12,
-            plan: 'Pro Multi-Tenant',
-            status: 'Activo',
-            logo: 'images/logoEnMovimientoV2.png'
-          }
-        ]);
+        const systemTenants = ref(INITIAL_TENANTS);
 
         const isNewTenantModalOpen = ref(false);
         const newTenantForm = ref({
@@ -173,151 +164,7 @@ import axios from 'axios';
           notifySuccess('¡Tenant Registrado!', 'El gimnasio "' + newTenant.name + '" fue creado con éxito (' + cuposMsg + ').');
         };
 
-        const systemUsers = ref([
-          {
-            id: 'usr_superadmin',
-            name: 'Marcos Iscovich',
-            nickname: 'Marcos',
-            role: 'superadmin',
-            dni: '32876399',
-            email: 'marcos@kineticos.dev',
-            password: 'admin123',
-            birthDate: '1995-11-10',
-            phone: '+54 9 3546 998877',
-            emergencyContactName: 'Contacto Personal',
-            emergencyContactPhone: '3546 112233'
-          },
-          {
-            id: 'usr_admin',
-            name: 'Lic. Matías Quiroga',
-            nickname: 'Mati',
-            role: 'admin',
-            dni: '32100456',
-            email: 'matias@enmovimiento.com',
-            password: 'admin123',
-            birthDate: '1989-04-15',
-            phone: '+54 9 3546 513159',
-            emergencyContactName: 'Staff EN.MOVIMIENTO',
-            emergencyContactPhone: '3546 513159'
-          },
-          {
-            id: 'usr_staff',
-            name: 'Prof. Ariadna Gómez',
-            nickname: 'Ari',
-            role: 'staff',
-            dni: '35112233',
-            email: 'ariadna@enmovimiento.com',
-            password: 'admin123',
-            birthDate: '1994-06-20',
-            phone: '+54 9 3546 778899'
-          },
-          {
-            id: 'usr_lucas',
-            name: 'Lucas Martínez',
-            nickname: 'Tito',
-            role: 'socio',
-            dni: '38450123',
-            email: 'lucas.martinez@email.com',
-            password: 'admin123',
-            birthDate: '1998-11-10',
-            phone: '+54 9 3546 445566',
-            plan: 'Pase Libre',
-            base_price: 50000,
-            custom_price: 50000,
-            exception_reason: null,
-            due_day: 10,
-            payment_status: 'al_dia',
-            emergencyContactName: 'Claudia Martínez',
-            emergencyContactPhone: '3546 889900',
-            injuries: []
-          },
-          {
-            id: 'usr_pepe',
-            name: 'Pepe Rodríguez',
-            nickname: 'Pepe',
-            role: 'socio',
-            dni: '39112233',
-            email: 'pepe.rodriguez@email.com',
-            password: 'admin123',
-            birthDate: '1993-08-14',
-            phone: '+54 9 3546 112244',
-            plan: 'Pase Libre',
-            base_price: 50000,
-            custom_price: 50000,
-            exception_reason: null,
-            due_day: 10,
-            payment_status: 'al_dia',
-            injuries: ['lumbar']
-          },
-          {
-            id: 'usr_luisa',
-            name: 'Luisa Gómez',
-            nickname: 'Luisa',
-            role: 'socio',
-            dni: '39445566',
-            email: 'luisa.gomez@email.com',
-            password: 'admin123',
-            birthDate: '1996-03-22',
-            phone: '+54 9 3546 334455',
-            plan: 'Pase Libre',
-            base_price: 50000,
-            custom_price: 30000,
-            exception_reason: 'Convenio atleta federado atletismo',
-            due_day: 10,
-            payment_status: 'al_dia'
-          },
-          {
-            id: 'usr_ana',
-            name: 'Ana Suárez',
-            nickname: 'Ani',
-            role: 'socio',
-            dni: '40112244',
-            email: 'ana.suarez@email.com',
-            password: 'admin123',
-            birthDate: '1997-05-18',
-            phone: '+54 9 3546 556677',
-            plan: '3 Días / Semana',
-            base_price: 35000,
-            custom_price: 30000,
-            exception_reason: 'Descuento familiar 3x2',
-            due_day: 10,
-            payment_status: 'al_dia'
-          },
-          {
-            id: 'usr_cintia',
-            name: 'Cintia Suárez',
-            nickname: 'Cin',
-            role: 'socio',
-            dni: '41223344',
-            email: 'cintia.suarez@email.com',
-            password: 'admin123',
-            birthDate: '1994-12-05',
-            phone: '+54 9 3546 667788',
-            plan: '2 Días / Semana',
-            base_price: 30000,
-            custom_price: 25000,
-            exception_reason: 'Convenio readaptación kinesiología',
-            due_day: 10,
-            payment_status: 'al_dia'
-          },
-          {
-            id: 'usr_felipe',
-            name: 'Felipe Rossi',
-            nickname: 'Feli',
-            role: 'socio',
-            dni: '42334455',
-            email: 'felipe.rossi@email.com',
-            password: 'admin123',
-            birthDate: '1999-07-29',
-            phone: '+54 9 3546 778899',
-            plan: 'Pase Libre',
-            base_price: 50000,
-            custom_price: 40000,
-            exception_reason: 'Convenio deportista regional trail',
-            due_day: 10,
-            payment_status: 'al_dia'
-          }
-        ]);
+        const systemUsers = ref(INITIAL_USERS);
 
         const currentUser = ref(null);
         const appCurrentModule = ref('socio_turnos');
@@ -411,74 +258,7 @@ import axios from 'axios';
           due_day: 10
         });
 
-        const paymentHistory = ref([
-          {
-            id: 'pay-1',
-            receipt_number: 'REC-8491',
-            payment_date: '2026-11-02',
-            user_name: 'Felipe Rossi',
-            dni: '42334455',
-            period_covered: 'Noviembre 2026',
-            payment_method: 'Efectivo',
-            amount: 40000,
-            received_by: 'Lic. Matías Quiroga'
-          },
-          {
-            id: 'pay-2',
-            receipt_number: 'REC-8492',
-            payment_date: '2026-11-04',
-            user_name: 'Ana Suárez',
-            dni: '40112244',
-            period_covered: 'Noviembre 2026',
-            payment_method: 'Transferencia',
-            amount: 30000,
-            received_by: 'Prof. Ariadna Gómez'
-          },
-          {
-            id: 'pay-3',
-            receipt_number: 'REC-8493',
-            payment_date: '2026-11-06',
-            user_name: 'Lucas Martínez',
-            dni: '38450123',
-            period_covered: 'Noviembre 2026',
-            payment_method: 'Mercado Pago',
-            amount: 50000,
-            received_by: 'Lic. Matías Quiroga'
-          },
-          {
-            id: 'pay-4',
-            receipt_number: 'REC-8494',
-            payment_date: '2026-11-07',
-            user_name: 'Pepe Rodríguez',
-            dni: '39112233',
-            period_covered: 'Noviembre 2026',
-            payment_method: 'Transferencia',
-            amount: 50000,
-            received_by: 'Lic. Matías Quiroga'
-          },
-          {
-            id: 'pay-5',
-            receipt_number: 'REC-8495',
-            payment_date: '2026-11-09',
-            user_name: 'Luisa Gómez',
-            dni: '39445566',
-            period_covered: 'Noviembre 2026',
-            payment_method: 'Efectivo',
-            amount: 30000,
-            received_by: 'Prof. Ariadna Gómez'
-          },
-          {
-            id: 'pay-6',
-            receipt_number: 'REC-8496',
-            payment_date: '2026-11-10',
-            user_name: 'Cintia Suárez',
-            dni: '41223344',
-            period_covered: 'Noviembre 2026',
-            payment_method: 'Débito',
-            amount: 25000,
-            received_by: 'Lic. Matías Quiroga'
-          }
-        ]);
+        const paymentHistory = ref(INITIAL_PAYMENTS);
 
         const filteredPaymentHistory = computed(() => {
           if (!paymentFilterSearch.value || paymentFilterSearch.value.trim() === '') {
@@ -600,263 +380,10 @@ import axios from 'axios';
         const isPresetLibraryModalOpen = ref(false); // Modal de Biblioteca de Rutinas Preestablecidas
 
         // 1. BIBLIOTECA MAESTRA DE RUTINAS PREESTABLECIDAS (ADMIN MATÍAS QUIROGA)
-        const routineTemplates = ref([
-          {
-            id: 'tpl_principiante',
-            name: 'Rutina Principiante: Adaptación Anatómica (2 Semanas)',
-            author: 'Lic. Matías Quiroga (Admin)',
-            totalWeeks: 2,
-            activeDays: ['1', '2', '3'],
-            description: 'Para alumnos nuevos luego de su evaluación física. 3 días semanales con énfasis en patrones motores básicos y movilidad.',
-            sessions: {
-              '1': {
-                name: 'Día 1 - Patrones Básicos & Core',
-                blocks: [
-                  { blockNum: 1, name: 'Bloque 1: Activación & Movilidad', exercises: [{ name: 'Movilidad de Cadera 90/90', muscleGroup: 'Core', setsCount: 2, reps: '10 c/lado', rir: '0', kilos: '0', rest: '30s' }, { name: 'Hollow Body Hold', muscleGroup: 'Core', setsCount: 3, reps: '20s', rir: '1', kilos: '0', rest: '45s' }] },
-                  { blockNum: 2, name: 'Bloque 2: Fuerza Principal', exercises: [{ name: 'Sentadilla Trasera Barra Alta', muscleGroup: 'Cuádriceps', setsCount: 3, reps: '10', rir: '3', kilos: '40', rest: '90s' }, { name: 'Press de Banca Plano con Barra', muscleGroup: 'Pecho', setsCount: 3, reps: '10', rir: '3', kilos: '35', rest: '90s' }, { name: 'Remo con Barra T sobre Banco', muscleGroup: 'Espalda', setsCount: 3, reps: '10', rir: '3', kilos: '30', rest: '90s' }] },
-                  { blockNum: 3, name: 'Bloque 3: Vuelta a la Calma', exercises: [{ name: 'Descompresión Lumbar en Espaldar', muscleGroup: 'Core', setsCount: 2, reps: '45s', rir: '0', kilos: '0', rest: '30s' }] }
-                ]
-              },
-              '2': {
-                name: 'Día 2 - Cadena Posterior & Estabilidad',
-                blocks: [
-                  { blockNum: 1, name: 'Bloque 1: Activación', exercises: [{ name: 'Pallof Press Antirrotacional', muscleGroup: 'Core', setsCount: 2, reps: '10', rir: '2', kilos: '10', rest: '45s' }] },
-                  { blockNum: 2, name: 'Bloque 2: Fuerza Principal', exercises: [{ name: 'Peso Muerto Rumano con Barra', muscleGroup: 'Isquios / Glúteos', setsCount: 3, reps: '10', rir: '3', kilos: '40', rest: '90s' }, { name: 'Jalón al Pecho Agarre Neutro', muscleGroup: 'Espalda', setsCount: 3, reps: '12', rir: '2', kilos: '35', rest: '60s' }] },
-                  { blockNum: 3, name: 'Bloque 3: Vuelta a la Calma', exercises: [{ name: 'Estiramiento Pectoral en Marco', muscleGroup: 'Pecho', setsCount: 2, reps: '30s', rir: '0', kilos: '0', rest: '30s' }] }
-                ]
-              },
-              '3': {
-                name: 'Día 3 - Capacidad Funcional & Pista',
-                blocks: [
-                  { blockNum: 1, name: 'Bloque 1: Activación', exercises: [{ name: 'Zancadas Dinámicas en Césped', muscleGroup: 'Cuádriceps', setsCount: 2, reps: '15m', rir: '0', kilos: '0', rest: '30s' }] },
-                  { blockNum: 2, name: 'Bloque 2: Fuerza & Pista', exercises: [{ name: 'Empuje de Trineo Pesado (Sled Push)', muscleGroup: 'Trineo / Turf', setsCount: 4, reps: '20m', rir: '2', kilos: '50', rest: '90s' }, { name: 'Farmer Walk con Mancuernas', muscleGroup: 'Trineo / Turf', setsCount: 3, reps: '25m', rir: '2', kilos: '16 c/m', rest: '60s' }] },
-                  { blockNum: 3, name: 'Bloque 3: Vuelta a la Calma', exercises: [{ name: 'Estiramiento Cadena Posterior', muscleGroup: 'Isquios / Glúteos', setsCount: 2, reps: '45s', rir: '0', kilos: '0', rest: '30s' }] }
-                ]
-              }
-            }
-          },
-          {
-            id: 'tpl_fase1_hipertrofia',
-            name: 'Fase 1: Hipertrofia & Volumen Biomecánico (3 Semanas)',
-            author: 'Lic. Matías Quiroga (Admin)',
-            totalWeeks: 3,
-            activeDays: ['1', '2', '3'],
-            description: 'Bloque de 3 semanas con sobrecarga por volumen acumulado. Enfoque en cadencias de 2s excéntricas y RIR 2.',
-            sessions: {
-              '1': {
-                name: 'Día 1 - Tren Superior (Empujes & Tracciones)',
-                blocks: [
-                  { blockNum: 1, name: 'Bloque 1: Activación', exercises: [{ name: 'Face Pull con Cuerda', muscleGroup: 'Hombros', setsCount: 3, reps: '15', rir: '2', kilos: '12', rest: '45s' }] },
-                  { blockNum: 2, name: 'Bloque 2: Fuerza Principal', exercises: [{ name: 'Press de Banca Plano con Barra', muscleGroup: 'Pecho', setsCount: 4, reps: '8-10', rir: '2', kilos: '65', rest: '120s' }, { name: 'Remo con Barra T sobre Banco', muscleGroup: 'Espalda', setsCount: 4, reps: '10', rir: '2', kilos: '50', rest: '90s' }] },
-                  { blockNum: 3, name: 'Bloque 3: Vuelta a la Calma', exercises: [{ name: 'Estiramiento Pectoral', muscleGroup: 'Pecho', setsCount: 2, reps: '40s', rir: '0', kilos: '0', rest: '30s' }] }
-                ]
-              },
-              '2': {
-                name: 'Día 2 - Tren Inferior (Cuádriceps & Cadera)',
-                blocks: [
-                  { blockNum: 1, name: 'Bloque 1: Activación', exercises: [{ name: 'Movilidad de Cadera 90/90', muscleGroup: 'Core', setsCount: 2, reps: '10', rir: '0', kilos: '0', rest: '30s' }] },
-                  { blockNum: 2, name: 'Bloque 2: Fuerza Principal', exercises: [{ name: 'Sentadilla Trasera Barra Alta', muscleGroup: 'Cuádriceps', setsCount: 4, reps: '8-10', rir: '2', kilos: '75', rest: '120s' }, { name: 'Sentadilla Búlgara con Mancuernas', muscleGroup: 'Cuádriceps', setsCount: 3, reps: '10 c/p', rir: '2', kilos: '16', rest: '60s' }] },
-                  { blockNum: 3, name: 'Bloque 3: Vuelta a la Calma', exercises: [{ name: 'Descompresión Lumbar', muscleGroup: 'Core', setsCount: 2, reps: '45s', rir: '0', kilos: '0', rest: '30s' }] }
-                ]
-              },
-              '3': {
-                name: 'Día 3 - Pista de Trineo & Capacidad Anaeróbica',
-                blocks: [
-                  { blockNum: 1, name: 'Bloque 1: Activación', exercises: [{ name: 'Zancadas Dinámicas en Césped', muscleGroup: 'Cuádriceps', setsCount: 2, reps: '15m', rir: '0', kilos: '0', rest: '45s' }] },
-                  { blockNum: 2, name: 'Bloque 2: Fuerza & Pista', exercises: [{ name: 'Empuje de Trineo Pesado (Sled Push)', muscleGroup: 'Trineo / Turf', setsCount: 5, reps: '20m', rir: '1', kilos: '80', rest: '90s' }, { name: 'Farmer Walk Pesado', muscleGroup: 'Trineo / Turf', setsCount: 4, reps: '30m', rir: '2', kilos: '28 c/m', rest: '60s' }] },
-                  { blockNum: 3, name: 'Bloque 3: Vuelta a la Calma', exercises: [{ name: 'Estiramiento Cadena Posterior', muscleGroup: 'Isquios / Glúteos', setsCount: 2, reps: '45s', rir: '0', kilos: '0', rest: '30s' }] }
-                ]
-              }
-            }
-          },
-          {
-            id: 'tpl_fase2_fuerza',
-            name: 'Fase 2: Fuerza Máxima & Intensidad Mecánica (3 Semanas)',
-            author: 'Lic. Matías Quiroga (Admin)',
-            totalWeeks: 3,
-            activeDays: ['1', '2', '3'],
-            description: 'Bloque de 3 semanas que sigue a la Fase 1. Aumento de cargas, series a RIR 1 y mayor pausa entre levantamientos.',
-            sessions: {
-              '1': {
-                name: 'Día 1 - Empujes Pesados & Torso',
-                blocks: [
-                  { blockNum: 1, name: 'Bloque 1: Activación', exercises: [{ name: 'Dislocaciones con Banda', muscleGroup: 'Hombros', setsCount: 2, reps: '15', rir: '0', kilos: '0', rest: '30s' }] },
-                  { blockNum: 2, name: 'Bloque 2: Fuerza Principal', exercises: [{ name: 'Press de Banca Plano con Barra', muscleGroup: 'Pecho', setsCount: 5, reps: '5-6', rir: '1', kilos: '75', rest: '150s' }, { name: 'Press Militar de Pie con Barra', muscleGroup: 'Hombros', setsCount: 4, reps: '6-8', rir: '1', kilos: '42', rest: '120s' }] },
-                  { blockNum: 3, name: 'Bloque 3: Vuelta a la Calma', exercises: [{ name: 'Estiramiento Pectoral', muscleGroup: 'Pecho', setsCount: 2, reps: '45s', rir: '0', kilos: '0', rest: '30s' }] }
-                ]
-              },
-              '2': {
-                name: 'Día 2 - Fuerza Máxima Tren Inferior',
-                blocks: [
-                  { blockNum: 1, name: 'Bloque 1: Activación', exercises: [{ name: 'Movilidad de Tobillo & Cadera', muscleGroup: 'Core', setsCount: 2, reps: '10', rir: '0', kilos: '0', rest: '30s' }] },
-                  { blockNum: 2, name: 'Bloque 2: Fuerza Principal', exercises: [{ name: 'Sentadilla Trasera Barra Alta', muscleGroup: 'Cuádriceps', setsCount: 5, reps: '5', rir: '1', kilos: '90', rest: '180s' }, { name: 'Peso Muerto Rumano con Barra', muscleGroup: 'Isquios / Glúteos', setsCount: 4, reps: '6-8', rir: '1', kilos: '85', rest: '120s' }] },
-                  { blockNum: 3, name: 'Bloque 3: Vuelta a la Calma', exercises: [{ name: 'Descompresión Lumbar en Espaldar', muscleGroup: 'Core', setsCount: 2, reps: '60s', rir: '0', kilos: '0', rest: '30s' }] }
-                ]
-              },
-              '3': {
-                name: 'Día 3 - Trineo de Fuerza & Aceleración',
-                blocks: [
-                  { blockNum: 1, name: 'Bloque 1: Activación', exercises: [{ name: 'Saltos al Cajón con Amortiguación', muscleGroup: 'Cuádriceps', setsCount: 3, reps: '5', rir: '0', kilos: '0', rest: '60s' }] },
-                  { blockNum: 2, name: 'Bloque 2: Fuerza & Pista', exercises: [{ name: 'Empuje de Trineo Pesado (Sled Push)', muscleGroup: 'Trineo / Turf', setsCount: 6, reps: '15m', rir: '1', kilos: '100', rest: '120s' }, { name: 'Arrastre Atrás de Trineo', muscleGroup: 'Trineo / Turf', setsCount: 4, reps: '20m', rir: '1', kilos: '75', rest: '90s' }] },
-                  { blockNum: 3, name: 'Bloque 3: Vuelta a la Calma', exercises: [{ name: 'Estiramiento Cadena Posterior', muscleGroup: 'Isquios / Glúteos', setsCount: 2, reps: '45s', rir: '0', kilos: '0', rest: '30s' }] }
-                ]
-              }
-            }
-          },
-          {
-            id: 'tpl_trail_potencia',
-            name: 'Potencia Atlética & Pista de Trineo (5 Días)',
-            author: 'Lic. Matías Quiroga (Admin)',
-            totalWeeks: 6,
-            activeDays: ['1', '2', '3', '4', '5'],
-            description: 'Plan avanzado de 5 días para corredores y atletas federados con rotación de empujes, tracciones y pista.',
-            sessions: {
-              '1': { name: 'Día 1 - Potencia & Trineo en Pista', blocks: [{ blockNum: 1, name: 'Activación', exercises: [] }, { blockNum: 2, name: 'Fuerza', exercises: [] }, { blockNum: 3, name: 'Estiramiento', exercises: [] }] },
-              '2': { name: 'Día 2 - Fuerza Máxima Tren Inferior', blocks: [{ blockNum: 1, name: 'Activación', exercises: [] }, { blockNum: 2, name: 'Fuerza', exercises: [] }, { blockNum: 3, name: 'Estiramiento', exercises: [] }] },
-              '3': { name: 'Día 3 - Torso & Estabilidad Escapular', blocks: [{ blockNum: 1, name: 'Activación', exercises: [] }, { blockNum: 2, name: 'Fuerza', exercises: [] }, { blockNum: 3, name: 'Estiramiento', exercises: [] }] },
-              '4': { name: 'Día 4 - Cadena Posterior & Isquios', blocks: [{ blockNum: 1, name: 'Activación', exercises: [] }, { blockNum: 2, name: 'Fuerza', exercises: [] }, { blockNum: 3, name: 'Estiramiento', exercises: [] }] },
-              '5': { name: 'Día 5 - Readaptación & Movilidad Funcional', blocks: [{ blockNum: 1, name: 'Activación', exercises: [] }, { blockNum: 2, name: 'Fuerza', exercises: [] }, { blockNum: 3, name: 'Estiramiento', exercises: [] }] }
-            }
-          }
-        ]);
+        const routineTemplates = ref(INITIAL_ROUTINE_TEMPLATES);
 
         // 2. BASE DE DATOS DE RUTINAS POR ALUMNO (CON HISTORIAL DE PLANIFICACIONES ANTERIORES)
-        const athleteRoutines = ref({
-          'usr_lucas': {
-            hasRoutine: true,
-            activeRoutine: {
-              id: 'rt_lucas_active',
-              name: 'Fase 2: Fuerza Máxima & Intensidad Mecánica',
-              totalWeeks: 3,
-              currentWeek: 3, // Completó la semana 3 de 3!
-              startDate: '2026-10-24',
-              selectedDay: '1',
-              activeDays: ['1', '2', '3'],
-              templateId: 'tpl_fase2_fuerza',
-              sessions: {
-                '1': {
-                  name: 'Día 1 - Empujes Pesados & Torso',
-                  blocks: [
-                    { blockNum: 1, name: 'Bloque 1: Activación', exercises: [{ name: 'Face Pull con Cuerda', muscleGroup: 'Hombros', setsCount: 3, reps: '15', rir: '2', kilos: '12', rest: '45s' }] },
-                    { blockNum: 2, name: 'Bloque 2: Fuerza Principal', exercises: [{ name: 'Press de Banca Plano con Barra', muscleGroup: 'Pecho', setsCount: 5, reps: '5-6', rir: '1', kilos: '75', rest: '150s' }, { name: 'Remo con Barra T sobre Banco', muscleGroup: 'Espalda', setsCount: 4, reps: '8', rir: '1', kilos: '55', rest: '90s' }] },
-                    { blockNum: 3, name: 'Bloque 3: Vuelta a la Calma', exercises: [{ name: 'Estiramiento Pectoral', muscleGroup: 'Pecho', setsCount: 2, reps: '40s', rir: '0', kilos: '0', rest: '30s' }] }
-                  ]
-                },
-                '2': {
-                  name: 'Día 2 - Fuerza Máxima Tren Inferior',
-                  blocks: [
-                    { blockNum: 1, name: 'Bloque 1: Activación', exercises: [{ name: 'Movilidad de Cadera 90/90', muscleGroup: 'Core', setsCount: 2, reps: '10', rir: '0', kilos: '0', rest: '30s' }] },
-                    { blockNum: 2, name: 'Bloque 2: Fuerza Principal', exercises: [{ name: 'Sentadilla Trasera Barra Alta', muscleGroup: 'Cuádriceps', setsCount: 5, reps: '5', rir: '1', kilos: '90', rest: '180s' }, { name: 'Peso Muerto Rumano con Barra', muscleGroup: 'Isquios / Glúteos', setsCount: 4, reps: '6-8', rir: '1', kilos: '85', rest: '120s' }] },
-                    { blockNum: 3, name: 'Bloque 3: Vuelta a la Calma', exercises: [{ name: 'Descompresión Lumbar', muscleGroup: 'Core', setsCount: 2, reps: '45s', rir: '0', kilos: '0', rest: '30s' }] }
-                  ]
-                },
-                '3': {
-                  name: 'Día 3 - Trineo de Fuerza & Aceleración',
-                  blocks: [
-                    { blockNum: 1, name: 'Bloque 1: Activación', exercises: [{ name: 'Zancadas Dinámicas en Césped', muscleGroup: 'Cuádriceps', setsCount: 2, reps: '15m', rir: '0', kilos: '0', rest: '45s' }] },
-                    { blockNum: 2, name: 'Bloque 2: Fuerza & Pista', exercises: [{ name: 'Empuje de Trineo Pesado (Sled Push)', muscleGroup: 'Trineo / Turf', setsCount: 6, reps: '15m', rir: '1', kilos: '100', rest: '120s' }] },
-                    { blockNum: 3, name: 'Bloque 3: Vuelta a la Calma', exercises: [{ name: 'Estiramiento Cadena Posterior', muscleGroup: 'Isquios / Glúteos', setsCount: 2, reps: '45s', rir: '0', kilos: '0', rest: '30s' }] }
-                  ]
-                }
-              }
-            },
-            routineHistory: [
-              {
-                id: 'rt_lucas_hist_1',
-                name: 'Fase 1: Hipertrofia & Volumen Biomecánico',
-                totalWeeks: 3,
-                completedDate: '2026-10-23',
-                activeDays: ['1', '2', '3'],
-                templateId: 'tpl_fase1_hipertrofia',
-                sessions: {
-                  '1': {
-                    name: 'Día 1 - Tren Superior (Empujes & Tracciones)',
-                    blocks: [
-                      { blockNum: 1, name: 'Bloque 1: Activación', exercises: [{ name: 'Face Pull con Cuerda', muscleGroup: 'Hombros', setsCount: 3, reps: '15', rir: '2', kilos: '12', rest: '45s' }] },
-                      { blockNum: 2, name: 'Bloque 2: Fuerza Principal', exercises: [{ name: 'Press de Banca Plano con Barra', muscleGroup: 'Pecho', setsCount: 4, reps: '8-10', rir: '2', kilos: '65', rest: '120s' }, { name: 'Remo con Barra T sobre Banco', muscleGroup: 'Espalda', setsCount: 4, reps: '10', rir: '2', kilos: '50', rest: '90s' }] },
-                      { blockNum: 3, name: 'Bloque 3: Vuelta a la Calma', exercises: [{ name: 'Estiramiento Pectoral', muscleGroup: 'Pecho', setsCount: 2, reps: '40s', rir: '0', kilos: '0', rest: '30s' }] }
-                    ]
-                  },
-                  '2': {
-                    name: 'Día 2 - Tren Inferior (Cuádriceps & Cadera)',
-                    blocks: [
-                      { blockNum: 1, name: 'Bloque 1: Activación', exercises: [{ name: 'Movilidad de Cadera 90/90', muscleGroup: 'Core', setsCount: 2, reps: '10', rir: '0', kilos: '0', rest: '30s' }] },
-                      { blockNum: 2, name: 'Bloque 2: Fuerza Principal', exercises: [{ name: 'Sentadilla Trasera Barra Alta', muscleGroup: 'Cuádriceps', setsCount: 4, reps: '8-10', rir: '2', kilos: '75', rest: '120s' }, { name: 'Sentadilla Búlgara con Mancuernas', muscleGroup: 'Cuádriceps', setsCount: 3, reps: '10 c/p', rir: '2', kilos: '16', rest: '60s' }] },
-                      { blockNum: 3, name: 'Bloque 3: Vuelta a la Calma', exercises: [{ name: 'Descompresión Lumbar', muscleGroup: 'Core', setsCount: 2, reps: '45s', rir: '0', kilos: '0', rest: '30s' }] }
-                    ]
-                  },
-                  '3': {
-                    name: 'Día 3 - Pista de Trineo & Capacidad Anaeróbica',
-                    blocks: [
-                      { blockNum: 1, name: 'Bloque 1: Activación', exercises: [{ name: 'Zancadas Dinámicas en Césped', muscleGroup: 'Cuádriceps', setsCount: 2, reps: '15m', rir: '0', kilos: '0', rest: '45s' }] },
-                      { blockNum: 2, name: 'Bloque 2: Fuerza & Pista', exercises: [{ name: 'Empuje de Trineo Pesado (Sled Push)', muscleGroup: 'Trineo / Turf', setsCount: 5, reps: '20m', rir: '1', kilos: '80', rest: '90s' }] },
-                      { blockNum: 3, name: 'Bloque 3: Vuelta a la Calma', exercises: [{ name: 'Estiramiento Cadena Posterior', muscleGroup: 'Isquios / Glúteos', setsCount: 2, reps: '45s', rir: '0', kilos: '0', rest: '30s' }] }
-                    ]
-                  }
-                }
-              },
-              {
-                id: 'rt_lucas_hist_0',
-                name: 'Rutina Principiante: Adaptación Anatómica',
-                totalWeeks: 2,
-                completedDate: '2026-10-02',
-                activeDays: ['1', '2', '3'],
-                templateId: 'tpl_principiante',
-                sessions: {
-                  '1': { name: 'Día 1 - Patrones Básicos', blocks: [{ blockNum: 1, name: 'Activación', exercises: [] }, { blockNum: 2, name: 'Fuerza', exercises: [] }, { blockNum: 3, name: 'Vuelta a la Calma', exercises: [] }] }
-                }
-              }
-            ]
-          },
-          'usr_felipe': {
-            hasRoutine: true,
-            activeRoutine: {
-              id: 'rt_felipe_active',
-              name: 'Plan Trail Running & Fuerza Integral (5 Días)',
-              totalWeeks: 8,
-              currentWeek: 4,
-              startDate: '2026-10-20',
-              selectedDay: '1',
-              activeDays: ['1', '2', '3', '4', '5'],
-              templateId: 'tpl_trail_potencia',
-              sessions: {
-                '1': { name: 'Día 1 - Potencia & Trineo en Pista', blocks: [{ blockNum: 1, name: 'Activación', exercises: [] }, { blockNum: 2, name: 'Fuerza', exercises: [] }, { blockNum: 3, name: 'Estiramiento', exercises: [] }] },
-                '2': { name: 'Día 2 - Fuerza Máxima Tren Inferior', blocks: [{ blockNum: 1, name: 'Activación', exercises: [] }, { blockNum: 2, name: 'Fuerza', exercises: [] }, { blockNum: 3, name: 'Estiramiento', exercises: [] }] },
-                '3': { name: 'Día 3 - Torso & Estabilidad Escapular', blocks: [{ blockNum: 1, name: 'Activación', exercises: [] }, { blockNum: 2, name: 'Fuerza', exercises: [] }, { blockNum: 3, name: 'Estiramiento', exercises: [] }] },
-                '4': { name: 'Día 4 - Cadena Posterior & Isquios', blocks: [{ blockNum: 1, name: 'Activación', exercises: [] }, { blockNum: 2, name: 'Fuerza', exercises: [] }, { blockNum: 3, name: 'Estiramiento', exercises: [] }] },
-                '5': { name: 'Día 5 - Readaptación & Movilidad Funcional', blocks: [{ blockNum: 1, name: 'Activación', exercises: [] }, { blockNum: 2, name: 'Fuerza', exercises: [] }, { blockNum: 3, name: 'Estiramiento', exercises: [] }] }
-              }
-            },
-            routineHistory: []
-          },
-          'usr_pepe': {
-            hasRoutine: false,
-            activeRoutine: null,
-            routineHistory: []
-          },
-          'usr_luisa': {
-            hasRoutine: true,
-            activeRoutine: {
-              id: 'rt_luisa_active',
-              name: 'Preparación Atletismo Pista & Salto (4 Días)',
-              totalWeeks: 6,
-              currentWeek: 2,
-              startDate: '2026-11-01',
-              selectedDay: '1',
-              activeDays: ['1', '2', '3', '4'],
-              templateId: null,
-              sessions: {
-                '1': { name: 'Día 1 - Velocidad & Potencia Pista', blocks: [{ blockNum: 1, name: 'Activación', exercises: [] }, { blockNum: 2, name: 'Fuerza', exercises: [] }, { blockNum: 3, name: 'Estiramiento', exercises: [] }] },
-                '2': { name: 'Día 2 - Fuerza Isquios & Glúteos', blocks: [{ blockNum: 1, name: 'Activación', exercises: [] }, { blockNum: 2, name: 'Fuerza', exercises: [] }, { blockNum: 3, name: 'Estiramiento', exercises: [] }] },
-                '3': { name: 'Día 3 - Pliometría & Core', blocks: [{ blockNum: 1, name: 'Activación', exercises: [] }, { blockNum: 2, name: 'Fuerza', exercises: [] }, { blockNum: 3, name: 'Estiramiento', exercises: [] }] },
-                '4': { name: 'Día 4 - Torso & Fuerza de Apoyo', blocks: [{ blockNum: 1, name: 'Activación', exercises: [] }, { blockNum: 2, name: 'Fuerza', exercises: [] }, { blockNum: 3, name: 'Estiramiento', exercises: [] }] }
-              }
-            },
-            routineHistory: []
-          },
-          'usr_ana': { hasRoutine: false, activeRoutine: null, routineHistory: [] },
-          'usr_cintia': { hasRoutine: false, activeRoutine: null, routineHistory: [] }
-        });
+        const athleteRoutines = ref(INITIAL_ATHLETE_ROUTINES);
 
         // 3. COMPUTED PROPERTIES DEL ALUMNO Y SU RUTINA
         const currentAthlete = computed(() => {
@@ -3499,115 +3026,18 @@ import axios from 'axios';
         // =========================================================================
         // CALENDARIO BIMESTRAL (MES EN CURSO + MES SIGUIENTE)
         // =========================================================================
-        const isMonthCalendarModalOpen = ref(false);
-        const calendarBaseMonthOffset = ref(0);
-
-        const calendarTwoMonths = computed(() => {
-          const result = [];
-          const now = new Date();
-          const todayIso = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-          
-          const selDate = selectedScheduleDateObj.value;
-          const selIso = `${selDate.getFullYear()}-${String(selDate.getMonth()+1).padStart(2,'0')}-${String(selDate.getDate()).padStart(2,'0')}`;
-
-          const monthNames = [
-            'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 
-            'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
-          ];
-
-          for (let m = 0; m < 2; m++) {
-            const targetMonthDate = new Date(now.getFullYear(), now.getMonth() + calendarBaseMonthOffset.value + m, 1);
-            const year = targetMonthDate.getFullYear();
-            const month = targetMonthDate.getMonth();
-            const monthTitle = `${monthNames[month]} ${year}`;
-
-            const totalDays = new Date(year, month + 1, 0).getDate();
-
-            let firstDayIndex = targetMonthDate.getDay() - 1;
-            if (firstDayIndex === -1) firstDayIndex = 6;
-
-            const days = [];
-            for (let d = 1; d <= totalDays; d++) {
-              const iso = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-              days.push({
-                day: d,
-                year,
-                month,
-                iso,
-                isToday: iso === todayIso,
-                isSelected: iso === selIso
-              });
-            }
-
-            result.push({
-              year,
-              month,
-              monthTitle,
-              firstDayIndex,
-              days
-            });
-          }
-          return result;
-        });
-
-        const openMonthCalendarModal = () => {
-          calendarBaseMonthOffset.value = 0;
-          isMonthCalendarModalOpen.value = true;
-        };
-
-        const navigateCalendarMonths = (delta) => {
-          calendarBaseMonthOffset.value += delta;
-        };
-
-        const selectMonthCalendarDay = (dayObj) => {
-          selectedScheduleDateObj.value = new Date(dayObj.year, dayObj.month, dayObj.day);
-          const d = selectedScheduleDateObj.value;
-          selectedScheduleDateIso.value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-          isMonthCalendarModalOpen.value = false;
-        };
-
-        const selectedScheduleDateIso = ref(new Date().toISOString().split('T')[0]);
-
-        const onScheduleDateIsoChange = () => {
-          if (selectedScheduleDateIso.value) {
-            const parts = selectedScheduleDateIso.value.split('-');
-            const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-            selectedScheduleDateObj.value = d;
-          }
-        };
-
-        const scheduleDatePills = computed(() => {
-          const pills = [];
-          const base = new Date(selectedScheduleDateObj.value);
-          const days = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
-          const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-          const now = new Date();
-          const todayIsoStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-
-          for (let i = -15; i <= 15; i++) {
-            const d = new Date(base);
-            d.setDate(d.getDate() + i);
-            const iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-            const isSelected = i === 0;
-            const isToday = iso === todayIsoStr;
-            pills.push({
-              dateObj: d,
-              isoStr: iso,
-              dayOfWeek: days[d.getDay()],
-              dayNum: d.getDate(),
-              monthName: months[d.getMonth()],
-              isSelected,
-              isToday
-            });
-          }
-          return pills;
-        });
-
-        const selectSchedulePill = (dateObj) => {
-          selectedScheduleDateObj.value = new Date(dateObj);
-          const d = selectedScheduleDateObj.value;
-          selectedScheduleDateIso.value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-        };
+        const {
+          isMonthCalendarModalOpen,
+          calendarBaseMonthOffset,
+          selectedScheduleDateIso,
+          calendarTwoMonths,
+          openMonthCalendarModal,
+          navigateCalendarMonths,
+          selectMonthCalendarDay,
+          onScheduleDateIsoChange,
+          scheduleDatePills,
+          selectSchedulePill
+        } = useCalendarSchedule(selectedScheduleDateObj);
 
         // =========================================================================
         // GESTIÓN Y MODIFICACIÓN DE SOCIOS (ADMIN vs PROFE)
