@@ -7512,19 +7512,11 @@ import axios from 'axios';
 
                     <!-- Fotos de Ejecución & Músculos Activados -->
                     <div v-if="getExerciseMeta(currentWorkoutStep.name).images?.length || getExerciseMeta(currentWorkoutStep.name).primaryMuscles?.length" class="mt-3 bg-[#111] p-3 rounded-2xl border border-[#262626] space-y-2.5">
-                      <div v-if="getExerciseMeta(currentWorkoutStep.name).images?.length === 1" class="relative rounded-2xl overflow-hidden border border-[#FF6B00]/30 bg-[#121212] flex items-center justify-center">
-                        <img :src="getExerciseMeta(currentWorkoutStep.name).images[0]" class="w-full max-h-60 object-contain" :alt="currentWorkoutStep.name" @click="openAnatomyModal(getExerciseMeta(currentWorkoutStep.name))">
-                        <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-black/80 text-[10px] font-bold text-[#FF6B00] border border-[#FF6B00]/30">Guía Anatómica EN.MOVIMIENTO</span>
-                      </div>
-                      <div v-else-if="getExerciseMeta(currentWorkoutStep.name).images?.length" class="grid grid-cols-2 gap-2">
-                        <div class="relative rounded-xl overflow-hidden border border-[#2C2C2C] bg-black">
-                          <img :src="getExerciseMeta(currentWorkoutStep.name).images[0]" class="w-full h-28 object-cover" alt="Inicio">
-                          <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-bold text-gray-200">1. Inicio</span>
-                        </div>
-                        <div v-if="getExerciseMeta(currentWorkoutStep.name).images[1]" class="relative rounded-xl overflow-hidden border border-[#2C2C2C] bg-black">
-                          <img :src="getExerciseMeta(currentWorkoutStep.name).images[1]" class="w-full h-28 object-cover" alt="Ejecución">
-                          <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-bold text-[#FF6B00]">2. Ejecución</span>
-                        </div>
+                      <div v-if="getExerciseMeta(currentWorkoutStep.name).images?.length" @click="openAnatomyModal(getExerciseMeta(currentWorkoutStep.name))" class="relative rounded-2xl overflow-hidden border border-[#FF6B00]/30 bg-[#121212] flex items-center justify-center cursor-pointer group">
+                        <img :src="getExerciseMeta(currentWorkoutStep.name).images[getExerciseMeta(currentWorkoutStep.name).images.length - 1]" class="w-full max-h-56 object-contain transition group-hover:scale-[1.02]" :alt="currentWorkoutStep.name">
+                        <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-black/85 text-[10px] font-bold text-[#FF6B00] border border-[#FF6B00]/30">
+                          {{ getExerciseMeta(currentWorkoutStep.name).images.length > 1 ? '🔍 Tocar para Secuencia (' + getExerciseMeta(currentWorkoutStep.name).images.length + ' Fases)' : 'Guía Anatómica' }}
+                        </span>
                       </div>
                       <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex flex-wrap gap-1">
