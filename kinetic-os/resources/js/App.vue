@@ -1272,8 +1272,50 @@ import axios from 'axios';
           isNewStaffModalOpen.value = true;
         };
 
-        const handleCreateStaff = () => {
-          // Validar DNI y correo únicos
+        const handleCreateStaff = async () => {
+          const staffPassword = (newStaffForm.value.password || '').trim() || 'Staff2026!';
+          if (staffPassword.length < 8) {
+            showSweetAlert('Contraseña corta', 'La contraseña del profesor debe tener al menos 8 caracteres.', 'error');
+            return;
+          }
+
+          if (apiToken.value) {
+            try {
+              const resp = await fetch(apiUrl('/api/v1/admin/staff'), {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Accept': 'application/json',
+                  'Authorization': 'Bearer ' + apiToken.value
+                },
+                body: JSON.stringify({
+                  name: newStaffForm.value.name,
+                  dni: newStaffForm.value.dni,
+                  email: newStaffForm.value.email.toLowerCase(),
+                  phone: newStaffForm.value.phone || '',
+                  role: newStaffForm.value.role,
+                  password: staffPassword,
+                })
+              });
+              const data = await resp.json().catch(() => ({}));
+              if (!resp.ok) {
+                const firstErr = data?.errors ? Object.values(data.errors).flat()[0] : null;
+                showSweetAlert('Error al registrar', firstErr || data.message || 'No se pudo registrar el profesor.', 'error');
+                return;
+              }
+              if (data.staff) {
+                const saved = upsertSystemUser(data.staff);
+                staffList.value.push(saved);
+                isNewStaffModalOpen.value = false;
+                showSweetAlert('¡Profesor Registrado!', `Se dio de alta a ${saved.name} en la base de datos (DNI ${saved.dni}).`, 'success');
+                return;
+              }
+            } catch (e) {
+              // Offline fallback below
+            }
+          }
+
+          // Validar DNI y correo únicos (modo offline)
           const exists = systemUsers.value.some(u => u.dni === newStaffForm.value.dni || u.email.toLowerCase() === newStaffForm.value.email.toLowerCase());
           if (exists) {
             showSweetAlert('Datos Duplicados', 'Ya existe un usuario registrado con ese DNI o correo electrónico.', 'error');
@@ -1290,7 +1332,7 @@ import axios from 'axios';
             phone: newStaffForm.value.phone || '',
             shift: newStaffForm.value.shift,
             status: 'active',
-            password: newStaffForm.value.password || 'staff123'
+            password: staffPassword
           };
 
           systemUsers.value.push(newStaffMember);
@@ -1545,7 +1587,7 @@ import axios from 'axios';
             if (!parsed || !parsed.expiresAt || Date.now() > parsed.expiresAt) {
               clearUserSession();
           if (apiToken.value) {
-            fetch('/api/v1/auth/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + apiToken.value, 'Accept': 'application/json' } }).catch(() => {});
+            fetch(apiUrl('/api/v1/auth/logout'), { method: 'POST', headers: { 'Authorization': 'Bearer ' + apiToken.value, 'Accept': 'application/json' } }).catch(() => {});
           }
           localStorage.removeItem('kinetic_sanctum_token');
           apiToken.value = '';
@@ -1715,11 +1757,49 @@ import axios from 'axios';
           notifySuccess('Sustitución Segura Aplicada', 'Se reemplazó por "' + safeName + '" para proteger al alumno.');
         };
 
+        const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+        const apiUrl = (path) => `${apiBaseUrl}${path}`;
         const apiToken = ref(localStorage.getItem('kinetic_sanctum_token') || '');
+
+        const upsertSystemUser = (serverUser) => {
+          if (!serverUser) return null;
+          const normalized = {
+            ...serverUser,
+            id: serverUser.id,
+            plan: serverUser.membership?.plan_name || serverUser.plan || '3 Días / Semana',
+            base_price: Number(serverUser.membership?.price || serverUser.base_price || 35000),
+            custom_price: Number(serverUser.membership?.custom_price || serverUser.membership?.price || serverUser.custom_price || 35000),
+            payment_status: serverUser.membership?.payment_status || serverUser.payment_status || 'al_dia',
+          };
+          const idx = systemUsers.value.findIndex(u => String(u.id) === String(normalized.id) || (u.dni && normalized.dni && u.dni === normalized.dni));
+          if (idx >= 0) {
+            systemUsers.value[idx] = { ...systemUsers.value[idx], ...normalized };
+            return systemUsers.value[idx];
+          }
+          systemUsers.value.push(normalized);
+          return normalized;
+        };
+
+        const syncAdminMembersFromApi = async () => {
+          if (!apiToken.value) return;
+          try {
+            const resp = await fetch(apiUrl('/api/v1/admin/members'), {
+              headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + apiToken.value }
+            });
+            if (resp.ok) {
+              const data = await resp.json();
+              if (Array.isArray(data.members)) {
+                data.members.forEach(m => upsertSystemUser(m));
+              }
+            }
+          } catch (e) {
+            // Static offline fallback
+          }
+        };
 
         const syncSanctumTokenInBackground = async (identifier, password) => {
           try {
-            const resp = await fetch('/api/v1/auth/login', {
+            const resp = await fetch(apiUrl('/api/v1/auth/login'), {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
               body: JSON.stringify({ identifier, password })
@@ -1784,7 +1864,7 @@ import axios from 'axios';
               headers['Authorization'] = 'Bearer ' + apiToken.value;
             }
 
-            const resp = await fetch('/api/v1/rutinas/evaluar-adaptacion', {
+            const resp = await fetch(apiUrl('/api/v1/rutinas/evaluar-adaptacion'), {
               method: 'POST',
               headers,
               signal: hitlAbortController.signal,
@@ -1869,7 +1949,7 @@ import axios from 'axios';
             if (apiToken.value) {
               headers['Authorization'] = 'Bearer ' + apiToken.value;
             }
-            const resp = await fetch('/api/v1/kinesiologia/aprobar-sustitucion', {
+            const resp = await fetch(apiUrl('/api/v1/kinesiologia/aprobar-sustitucion'), {
               method: 'POST',
               headers,
               body: JSON.stringify({
@@ -1893,13 +1973,42 @@ import axios from 'axios';
           notifySuccess('Firma HITL Registrada', 'Desbloqueo aprobado con firma ' + signature);
         };
 
-        const handleLogin = () => {
+        const handleLogin = async () => {
           const id = loginInput.value.identifier.trim().toLowerCase();
           const pass = loginInput.value.password.trim();
 
-          const user = systemUsers.value.find(u => 
-            (u.dni === id || u.email.toLowerCase() === id) && u.password === pass
-          );
+          let user = null;
+          let backendResponded = false;
+
+          try {
+            const resp = await fetch(apiUrl('/api/v1/auth/login'), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({ identifier: id, password: pass })
+            });
+
+            if (resp.ok) {
+              backendResponded = true;
+              const data = await resp.json();
+              if (data.token) {
+                apiToken.value = data.token;
+                localStorage.setItem('kinetic_sanctum_token', data.token);
+              }
+              if (data.user) {
+                user = upsertSystemUser(data.user);
+              }
+            } else if (resp.status === 401 || resp.status === 422) {
+              backendResponded = true;
+            }
+          } catch (e) {
+            // Static offline fallback when backend is unreachable
+          }
+
+          if (!backendResponded && !user) {
+            user = systemUsers.value.find(u =>
+              (u.dni === id || u.email.toLowerCase() === id) && u.password === pass
+            );
+          }
 
           if (!user) {
             notifyError('Credenciales Incorrectas', 'Verificá tu DNI o Correo y Contraseña.');
@@ -1911,15 +2020,16 @@ import axios from 'axios';
           isBrowsingPublic.value = false;
           initProfileForm();
           persistUserSession(user);
-          syncSanctumTokenInBackground(id, pass);
 
           if (user.role === 'superadmin') {
             appCurrentModule.value = 'superadmin_tenants';
+            syncAdminMembersFromApi();
           } else if (user.role === 'admin' || user.role === 'staff') {
             appCurrentModule.value = 'admin_sala';
+            syncAdminMembersFromApi();
           } else {
             appCurrentModule.value = (isPwaMode.value || isMobileViewport.value) ? 'socio_entrenamiento' : 'socio_turnos';
-                  restoreWorkoutProgress();
+            restoreWorkoutProgress();
           }
 
           notifySuccess('¡Bienvenido, ' + greetingName.value + '!', 'Sesión iniciada correctamente.');
@@ -1943,9 +2053,13 @@ import axios from 'axios';
           });
         };
 
-        const handleRegister = () => {
+        const handleRegister = async () => {
           if (!registerForm.value.termsAccepted) {
             notifyError('Marco Legal Obligatorio', 'Debés aceptar los Términos, Condiciones y Deslinde Médico para continuar.');
+            return;
+          }
+          if (registerForm.value.password.length < 8) {
+            notifyError('Contraseña muy corta', 'Por seguridad (OWASP), la contraseña debe tener al menos 8 caracteres.');
             return;
           }
           if (registerForm.value.password !== registerForm.value.passwordConfirmation) {
@@ -1953,42 +2067,81 @@ import axios from 'axios';
             return;
           }
 
-          const dniExists = systemUsers.value.some(u => u.dni === registerForm.value.dni.trim());
-          if (dniExists) {
-            notifyError('DNI ya registrado', 'El DNI ' + registerForm.value.dni + ' ya pertenece a un socio existente.');
-            return;
+          let newUser = null;
+          let syncedToServer = false;
+
+          try {
+            const resp = await fetch(apiUrl('/api/v1/auth/register'), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({
+                name: registerForm.value.fullName.trim(),
+                nickname: registerForm.value.nickname ? registerForm.value.nickname.trim() : '',
+                dni: registerForm.value.dni.trim(),
+                email: registerForm.value.email.trim(),
+                phone: registerForm.value.phone || '',
+                password: registerForm.value.password,
+                terms_accepted: true,
+                terms_version: 'v1.0-2026',
+              })
+            });
+
+            const data = await resp.json().catch(() => ({}));
+            if (resp.ok && data.user) {
+              syncedToServer = true;
+              if (data.token) {
+                apiToken.value = data.token;
+                localStorage.setItem('kinetic_sanctum_token', data.token);
+              }
+              newUser = upsertSystemUser(data.user);
+            } else {
+              const firstErr = data?.errors ? Object.values(data.errors).flat()[0] : null;
+              notifyError('No se pudo registrar', firstErr || data.message || 'Verificá los datos ingresados (DNI o correo ya registrados).');
+              return;
+            }
+          } catch (e) {
+            // Static offline fallback when backend is unreachable
+            const dniExists = systemUsers.value.some(u => u.dni === registerForm.value.dni.trim());
+            if (dniExists) {
+              notifyError('DNI ya registrado', 'El DNI ' + registerForm.value.dni + ' ya pertenece a un socio existente.');
+              return;
+            }
+            const emailExists = systemUsers.value.some(u => u.email.toLowerCase() === registerForm.value.email.trim().toLowerCase());
+            if (emailExists) {
+              notifyError('Correo ya registrado', 'El correo ' + registerForm.value.email + ' ya se encuentra en uso.');
+              return;
+            }
+            newUser = {
+              id: 'usr_' + Date.now(),
+              name: registerForm.value.fullName.trim(),
+              termsAcceptedAt: new Date().toISOString(),
+              termsVersion: 'v1.0-2026',
+              medicalWaiverAccepted: true,
+              nickname: registerForm.value.nickname ? registerForm.value.nickname.trim() : '',
+              role: 'socio',
+              dni: registerForm.value.dni.trim(),
+              email: registerForm.value.email.trim(),
+              password: registerForm.value.password,
+              birthDate: registerForm.value.birthDate || '',
+              phone: registerForm.value.phone || '',
+              plan: '3 Días / Semana'
+            };
+            systemUsers.value.push(newUser);
           }
 
-          const emailExists = systemUsers.value.some(u => u.email.toLowerCase() === registerForm.value.email.trim().toLowerCase());
-          if (emailExists) {
-            notifyError('Correo ya registrado', 'El correo ' + registerForm.value.email + ' ya se encuentra en uso.');
-            return;
-          }
-
-          const newUser = {
-            id: 'usr_' + Date.now(),
-            name: registerForm.value.fullName.trim(),
-            termsAcceptedAt: new Date().toISOString(),
-            termsVersion: 'v1.0-2026',
-            medicalWaiverAccepted: true,
-            nickname: registerForm.value.nickname ? registerForm.value.nickname.trim() : '',
-            role: 'socio',
-            dni: registerForm.value.dni.trim(),
-            email: registerForm.value.email.trim(),
-            password: registerForm.value.password,
-            birthDate: registerForm.value.birthDate || '',
-            phone: registerForm.value.phone || '',
-            plan: '3 Días / Semana'
-          };
-
-          systemUsers.value.push(newUser);
           currentUser.value = newUser;
           isAuthModalOpen.value = false;
           isBrowsingPublic.value = false;
           initProfileForm();
+          persistUserSession(newUser);
           appCurrentModule.value = 'socio_turnos';
 
-          notifySuccess('¡Cuenta Creada!', 'Bienvenido a EN.MOVIMIENTO. Ya podés reservar tus turnos.');
+          notifySuccess(
+            '¡Cuenta Creada!',
+            syncedToServer
+              ? 'Tu cuenta fue guardada en la base de datos. Ya podés reservar tus turnos.'
+              : 'Cuenta creada en modo offline local (sin conexión al servidor).'
+          );
         };
 
         const handleRecovery = () => {
