@@ -6,17 +6,16 @@ import PublicLandingViews from './components/public/PublicLandingViews.vue';
 import AdminPanelViews from './components/admin/AdminPanelViews.vue';
 import SocioPortalViews from './components/socio/SocioPortalViews.vue';
 import AppModals from './components/modals/AppModals.vue';
-import { INITIAL_EXERCISES_CATALOGUE } from './data/exercisesCatalogue';
 import { INITIAL_MEMBER_REVIEWS } from './data/reviews';
 import { INJURY_CATALOG, DEFAULT_WORKOUT_EXERCISES } from './data/workoutDefaults';
 import { INITIAL_TENANTS, INITIAL_USERS } from './data/initialTenantsAndUsers';
-import { INITIAL_ROUTINE_TEMPLATES, INITIAL_ATHLETE_ROUTINES } from './data/initialRoutines';
 import { useNotifications } from './composables/useNotifications';
 import { useCalendarSchedule } from './composables/useCalendarSchedule';
 import { useExerciseAbm } from './composables/useExerciseAbm';
 import { usePaymentsAndPricing } from './composables/usePaymentsAndPricing';
 import { useHitlAudit } from './composables/useHitlAudit';
 import { useAdminStaffAndRecognitions } from './composables/useAdminStaffAndRecognitions';
+import { useRoutinesManager } from './composables/useRoutinesManager';
 import AnatomyModal from './components/modals/AnatomyModal.vue';
 import axios from 'axios';
 
@@ -255,302 +254,45 @@ import axios from 'axios';
         // =========================================================================
         // MÓDULO 5: EJERCICIOS BIOMECÁNICOS Y PRESCRIPCIÓN DE RUTINAS (PLANILLA MATÍAS)
         // =========================================================================
-        const exerciseFilterMuscle = ref('Todos');
-        const exerciseSearchQuery = ref('');
-        const isAddExerciseModalOpen = ref(false);
-        const currentBlockToAddExercise = ref({ day: 'A', blockNum: 1 });
-        const newExerciseInRoutine = ref({
-          id: '',
-          name: '',
-          muscleGroup: '',
-          setsCount: 4,
-          reps: '8-10',
-          rir: '2',
-          kilos: '60',
-          rest: '90s',
-          notes: ''
+        const {
+          exerciseFilterMuscle,
+          exerciseSearchQuery,
+          isAddExerciseModalOpen,
+          currentBlockToAddExercise,
+          newExerciseInRoutine,
+          exerciseCatalogue,
+          filteredExerciseCatalog,
+          selectedAthleteId,
+          weeksToExtend,
+          isPresetLibraryModalOpen,
+          routineTemplates,
+          athleteRoutines,
+          currentAthlete,
+          selectedAthleteName,
+          currentAthleteData,
+          currentAthleteRoutine,
+          currentAthleteHistory,
+          isCurrentRoutineCompleted,
+          assignPresetTemplateToAthlete,
+          reactivateRoutineFromHistory,
+          saveCurrentRoutineAsPresetTemplate,
+          createNewRoutineForAthlete,
+          confirmResetRoutine,
+          addDayToRoutine,
+          removeCurrentDay,
+          extendRoutineWeeks,
+          restartRoutineCycle,
+          activeSessionBlocks,
+          openAddExerciseModal,
+          selectExerciseForRoutine,
+          confirmAddExerciseToRoutine,
+          removeExerciseFromBlock,
+          handleSaveRoutine
+        } = useRoutinesManager({
+          systemUsers,
+          currentUser,
+          showSweetAlert: (...args) => showSweetAlert(...args)
         });
-
-        const exerciseCatalogue = ref(INITIAL_EXERCISES_CATALOGUE);
-
-        const filteredExerciseCatalog = computed(() => {
-          let list = exerciseCatalogue.value;
-          if (exerciseFilterMuscle.value !== 'Todos') {
-            list = list.filter(e => e.muscleGroup === exerciseFilterMuscle.value);
-          }
-          if (exerciseSearchQuery.value && exerciseSearchQuery.value.trim() !== '') {
-            const q = exerciseSearchQuery.value.toLowerCase().trim();
-            list = list.filter(e => e.name.toLowerCase().includes(q) || e.description.toLowerCase().includes(q));
-          }
-          return list;
-        });
-
-        // Estructura de Rutina (Días A, B, C y Bloques 1, 2, 3 de la Planilla Real de Matías)
-        // =========================================================================
-        // MÓDULO 5: GESTIÓN DE RUTINAS, BIBLIOTECA PREESTABLECIDA E HISTORIAL DE FASES
-        const selectedAthleteId = ref(''); // Vacío por defecto: obliga a elegir alumno primero
-        const weeksToExtend = ref(2); // Input numérico para ampliar semanas
-        const isPresetLibraryModalOpen = ref(false); // Modal de Biblioteca de Rutinas Preestablecidas
-
-        // 1. BIBLIOTECA MAESTRA DE RUTINAS PREESTABLECIDAS (ADMIN MATÍAS QUIROGA)
-        const routineTemplates = ref(INITIAL_ROUTINE_TEMPLATES);
-
-        // 2. BASE DE DATOS DE RUTINAS POR ALUMNO (CON HISTORIAL DE PLANIFICACIONES ANTERIORES)
-        const athleteRoutines = ref(INITIAL_ATHLETE_ROUTINES);
-
-        // 3. COMPUTED PROPERTIES DEL ALUMNO Y SU RUTINA
-        const currentAthlete = computed(() => {
-          if (!selectedAthleteId.value) return null;
-          return systemUsers.value.find(u => u.id === selectedAthleteId.value);
-        });
-
-        const selectedAthleteName = computed(() => {
-          return currentAthlete.value ? currentAthlete.value.name : '';
-        });
-
-        const currentAthleteData = computed(() => {
-          if (!selectedAthleteId.value) return null;
-          return athleteRoutines.value[selectedAthleteId.value] || null;
-        });
-
-        const currentAthleteRoutine = computed(() => {
-          return currentAthleteData.value ? currentAthleteData.value.activeRoutine : null;
-        });
-
-        const currentAthleteHistory = computed(() => {
-          return currentAthleteData.value ? (currentAthleteData.value.routineHistory || []) : [];
-        });
-
-        const isCurrentRoutineCompleted = computed(() => {
-          const r = currentAthleteRoutine.value;
-          if (!r) return false;
-          return r.currentWeek >= r.totalWeeks;
-        });
-
-        // 4. ACCIONES DE GESTIÓN: PLANTILLAS, CLONACIÓN Y ROTACIÓN DE FASES
-
-        // Helper para clonar profundamente una rutina sin modificar la plantilla base
-        const deepClone = (obj) => JSON.parse(JSON.stringify(obj));
-
-        // Asignar una plantilla preestablecida de la biblioteca al alumno seleccionado
-        const assignPresetTemplateToAthlete = (template) => {
-          if (!selectedAthleteId.value) {
-            showSweetAlert('Elegí un Alumno', 'Primero debés seleccionar al alumno en la parte superior.', 'warning');
-            return;
-          }
-
-          let athleteEntry = athleteRoutines.value[selectedAthleteId.value];
-          if (!athleteEntry) {
-            athleteEntry = { hasRoutine: false, activeRoutine: null, routineHistory: [] };
-            athleteRoutines.value[selectedAthleteId.value] = athleteEntry;
-          }
-
-          // Si ya tenía una rutina activa previa, la archivamos en su historial para no perderla
-          if (athleteEntry.hasRoutine && athleteEntry.activeRoutine) {
-            athleteEntry.routineHistory.unshift({
-              ...deepClone(athleteEntry.activeRoutine),
-              archivedDate: new Date().toISOString().split('T')[0]
-            });
-          }
-
-          // Clonar la plantilla preestablecida (inmutable para la biblioteca)
-          const clonedSessions = deepClone(template.sessions);
-          athleteEntry.activeRoutine = {
-            id: 'rt_' + Date.now(),
-            name: template.name,
-            totalWeeks: template.totalWeeks,
-            currentWeek: 1,
-            startDate: new Date().toISOString().split('T')[0],
-            selectedDay: template.activeDays[0] || '1',
-            activeDays: [...template.activeDays],
-            templateId: template.id,
-            sessions: clonedSessions
-          };
-          athleteEntry.hasRoutine = true;
-
-          isPresetLibraryModalOpen.value = false;
-          showSweetAlert('¡Plantilla Asignada!', `Se asignó "${template.name}" a ${selectedAthleteName.value}. Las modificaciones que hagas solo afectarán a este alumno.`, 'success');
-        };
-
-        // Reactivar una rutina previa guardada en el historial del alumno (ej: volver a Rutina 1 tras 3 semanas de Rutina 2)
-        const reactivateRoutineFromHistory = (histIdx) => {
-          const athleteEntry = athleteRoutines.value[selectedAthleteId.value];
-          if (!athleteEntry || !athleteEntry.routineHistory[histIdx]) return;
-
-          const chosenHist = athleteEntry.routineHistory[histIdx];
-
-          // Archivar la que estaba activa actualmente
-          if (athleteEntry.activeRoutine) {
-            athleteEntry.routineHistory.push({
-              ...deepClone(athleteEntry.activeRoutine),
-              archivedDate: new Date().toISOString().split('T')[0]
-            });
-          }
-
-          // Reactivar la elegida removiéndola del índice
-          athleteEntry.routineHistory.splice(histIdx, 1);
-          athleteEntry.activeRoutine = {
-            ...deepClone(chosenHist),
-            currentWeek: 1,
-            startDate: new Date().toISOString().split('T')[0],
-            selectedDay: chosenHist.activeDays[0] || '1'
-          };
-          athleteEntry.hasRoutine = true;
-
-          showSweetAlert('¡Fase Reactivada!', `Se cargó nuevamente "${chosenHist.name}" para ${selectedAthleteName.value}.`, 'success');
-        };
-
-        // Guardar la rutina actual de este alumno como una nueva Plantilla Preestablecida (Exclusivo Admin)
-        const saveCurrentRoutineAsPresetTemplate = () => {
-          const r = currentAthleteRoutine.value;
-          if (!r) return;
-
-          const newTemplate = {
-            id: 'tpl_' + Date.now(),
-            name: r.name + ' (Plantilla)',
-            author: currentUser.value ? currentUser.value.name : 'Lic. Matías Quiroga (Admin)',
-            totalWeeks: r.totalWeeks,
-            activeDays: [...r.activeDays],
-            description: `Plantilla creada a partir de la planificación de ${selectedAthleteName.value}.`,
-            sessions: deepClone(r.sessions)
-          };
-
-          routineTemplates.value.push(newTemplate);
-          showSweetAlert('¡Guardada en Biblioteca!', `"${newTemplate.name}" ahora está disponible en la Biblioteca de Rutinas Preestablecidas para cualquier alumno.`, 'success');
-        };
-
-        // Crear una nueva rutina desde cero
-        const createNewRoutineForAthlete = () => {
-          if (!selectedAthleteId.value) return;
-          let athleteEntry = athleteRoutines.value[selectedAthleteId.value];
-          if (!athleteEntry) {
-            athleteEntry = { hasRoutine: false, activeRoutine: null, routineHistory: [] };
-            athleteRoutines.value[selectedAthleteId.value] = athleteEntry;
-          }
-
-          if (athleteEntry.hasRoutine && athleteEntry.activeRoutine) {
-            athleteEntry.routineHistory.unshift({
-              ...deepClone(athleteEntry.activeRoutine),
-              archivedDate: new Date().toISOString().split('T')[0]
-            });
-          }
-
-          athleteEntry.activeRoutine = {
-            id: 'rt_' + Date.now(),
-            name: 'Nueva Planificación Personalizada (3 Días)',
-            totalWeeks: 6,
-            currentWeek: 1,
-            startDate: new Date().toISOString().split('T')[0],
-            selectedDay: '1',
-            activeDays: ['1', '2', '3'],
-            sessions: {
-              '1': {
-                name: 'Día 1 - Tren Superior (Empujes & Tracciones)',
-                blocks: [
-                  { blockNum: 1, name: 'Bloque 1: Activación & Movilidad', exercises: [] },
-                  { blockNum: 2, name: 'Bloque 2: Fuerza Principal & Hipertrofia', exercises: [] },
-                  { blockNum: 3, name: 'Bloque 3: Vuelta a la Calma & Estiramiento', exercises: [] }
-                ]
-              },
-              '2': {
-                name: 'Día 2 - Tren Inferior (Cuádriceps & Cadera)',
-                blocks: [
-                  { blockNum: 1, name: 'Bloque 1: Activación & Movilidad', exercises: [] },
-                  { blockNum: 2, name: 'Bloque 2: Fuerza Principal & Hipertrofia', exercises: [] },
-                  { blockNum: 3, name: 'Bloque 3: Vuelta a la Calma & Estiramiento', exercises: [] }
-                ]
-              },
-              '3': {
-                name: 'Día 3 - Potencia, Trineo & Core',
-                blocks: [
-                  { blockNum: 1, name: 'Bloque 1: Activación & Movilidad', exercises: [] },
-                  { blockNum: 2, name: 'Bloque 2: Fuerza Principal & Hipertrofia', exercises: [] },
-                  { blockNum: 3, name: 'Bloque 3: Vuelta a la Calma & Estiramiento', exercises: [] }
-                ]
-              }
-            }
-          };
-          athleteEntry.hasRoutine = true;
-          showSweetAlert('¡Planificación Creada!', `Se inició una nueva rutina vacía para ${selectedAthleteName.value}. Podés asignarle ejercicios a cada bloque.`, 'success');
-        };
-
-        const confirmResetRoutine = () => {
-          if (!selectedAthleteId.value) return;
-          const r = currentAthleteRoutine.value;
-          if (r && r.currentWeek < r.totalWeeks) {
-            // Advierte si aún no terminó
-            if (typeof Swal !== 'undefined') {
-              Swal.fire({
-                title: '¿Finalizar Rutina Actual?',
-                text: `A ${selectedAthleteName.value} le restan ${r.totalWeeks - r.currentWeek} semanas para terminar su ciclo. ¿Deseás archivarla en su historial y cargar una nueva?`,
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#FF6B00',
-                cancelButtonColor: '#333',
-                confirmButtonText: 'Sí, Cargar Nueva Rutina',
-                cancelButtonText: 'Continuar con la Actual',
-                background: '#181818',
-                color: '#fff'
-              }).then((result) => {
-                if (result.isConfirmed) {
-                  createNewRoutineForAthlete();
-                }
-              });
-              return;
-            }
-          }
-          createNewRoutineForAthlete();
-        };
-
-        const addDayToRoutine = () => {
-          const r = currentAthleteRoutine.value;
-          if (!r || r.activeDays.length >= 5) return;
-          const nextDayNum = String(r.activeDays.length + 1);
-          r.activeDays.push(nextDayNum);
-          if (!r.sessions[nextDayNum]) {
-            r.sessions[nextDayNum] = {
-              name: `Día ${nextDayNum} - Sesión Complementaria`,
-              blocks: [
-                { blockNum: 1, name: 'Bloque 1: Activación & Movilidad', exercises: [] },
-                { blockNum: 2, name: 'Bloque 2: Fuerza Principal & Hipertrofia', exercises: [] },
-                { blockNum: 3, name: 'Bloque 3: Vuelta a la Calma & Estiramiento', exercises: [] }
-              ]
-            };
-          }
-          r.selectedDay = nextDayNum;
-          showSweetAlert('Día Habilitado', `Se agregó el Día ${nextDayNum} a la rutina de ${selectedAthleteName.value}.`, 'success');
-        };
-
-        const removeCurrentDay = () => {
-          const r = currentAthleteRoutine.value;
-          if (!r || r.activeDays.length <= 1) return;
-          const dayToRemove = r.selectedDay;
-          r.activeDays = r.activeDays.filter(d => d !== dayToRemove);
-          r.selectedDay = r.activeDays[0];
-          showSweetAlert('Día Removido', `Se quitó el Día ${dayToRemove} de la planificación.`, 'info');
-        };
-
-        // Ampliar semanas modifica SOLO a este alumno, sin afectar la plantilla base
-        const extendRoutineWeeks = (extraWeeks) => {
-          const r = currentAthleteRoutine.value;
-          if (!r) return;
-          const n = Number(extraWeeks) || 1;
-          r.totalWeeks += n;
-          showSweetAlert('Ciclo Ampliado', `Se extendió la rutina en +${n} semanas únicamente para ${selectedAthleteName.value}. Duración total: ${r.totalWeeks} semanas.`, 'success');
-        };
-
-        // Reiniciar ciclo solo cuando concluyó o con confirmación
-        const restartRoutineCycle = () => {
-          const r = currentAthleteRoutine.value;
-          if (!r) return;
-          if (r.currentWeek < r.totalWeeks) {
-            showSweetAlert('Rutina en Curso', `La rutina actual de ${selectedAthleteName.value} aún está en la Semana ${r.currentWeek} de ${r.totalWeeks}. Podés reiniciar cuando el ciclo esté concluido.`, 'info');
-            return;
-          }
-          r.currentWeek = 1;
-          r.startDate = new Date().toISOString().split('T')[0];
-          showSweetAlert('Ciclo Reiniciado', `La rutina de ${selectedAthleteName.value} recomenzó desde la Semana 1.`, 'success');
-        };
 
         // Métricas de Socios para Tesorería / Padrón
         const sociosAlDiaCount = computed(() => {
@@ -570,91 +312,6 @@ import axios from 'axios';
             return acc + (Number(s.custom_price) || Number(s.base_price) || 50000);
           }, 0);
         });
-
-        const activeSessionBlocks = computed(() => {
-          if (!currentAthleteRoutine.value || !currentAthleteRoutine.value.sessions) return [];
-          const session = currentAthleteRoutine.value.sessions[currentAthleteRoutine.value.selectedDay];
-          return session ? session.blocks : [];
-        });
-
-        const openAddExerciseModal = (day, blockNum) => {
-          currentBlockToAddExercise.value = { day, blockNum };
-          exerciseSearchQuery.value = '';
-          exerciseFilterMuscle.value = 'Todos';
-          newExerciseInRoutine.value = {
-            id: '',
-            name: '',
-            muscleGroup: '',
-            setsCount: 3,
-            reps: '10-12',
-            rir: '2',
-            kilos: '50',
-            rest: '60s',
-            notes: ''
-          };
-          isAddExerciseModalOpen.value = true;
-        };
-
-        const selectExerciseForRoutine = (ex) => {
-          newExerciseInRoutine.value.id = ex.id;
-          newExerciseInRoutine.value.name = ex.name;
-          newExerciseInRoutine.value.muscleGroup = ex.muscleGroup;
-        };
-
-        const confirmAddExerciseToRoutine = () => {
-          if (!newExerciseInRoutine.value.name) return;
-          const { day, blockNum } = currentBlockToAddExercise.value;
-          const r = currentAthleteRoutine.value;
-          if (r && r.sessions[day]) {
-            const block = r.sessions[day].blocks.find(b => b.blockNum === blockNum);
-            if (block) {
-              block.exercises.push({
-                name: newExerciseInRoutine.value.name,
-                muscleGroup: newExerciseInRoutine.value.muscleGroup,
-                setsCount: newExerciseInRoutine.value.setsCount,
-                reps: newExerciseInRoutine.value.reps,
-                rir: newExerciseInRoutine.value.rir,
-                kilos: newExerciseInRoutine.value.kilos,
-                rest: newExerciseInRoutine.value.rest,
-                notes: newExerciseInRoutine.value.notes
-              });
-            }
-          }
-          isAddExerciseModalOpen.value = false;
-          showSweetAlert('¡Ejercicio Añadido!', `Se agregó ${newExerciseInRoutine.value.name} al Bloque ${blockNum} del Día ${day}.`, 'success');
-        };
-
-        const removeExerciseFromBlock = (day, blockNum, exIdx) => {
-          const r = currentAthleteRoutine.value;
-          if (r && r.sessions[day]) {
-            const block = r.sessions[day].blocks.find(b => b.blockNum === blockNum);
-            if (block && block.exercises) {
-              block.exercises.splice(exIdx, 1);
-            }
-          }
-        };
-
-        const handleSaveRoutine = () => {
-          if (!selectedAthleteId.value) return;
-          const r = currentAthleteRoutine.value;
-          const athName = selectedAthleteName.value;
-
-          // Registro de auditoría
-          const now = new Date();
-          const dStr = now.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-          const tStr = now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
-          const modName = currentUser.value ? currentUser.value.name : 'Administración';
-          const modRole = currentUser.value ? (currentUser.value.role === 'staff' ? 'Profesor' : (currentUser.value.role === 'admin' ? 'Admin' : 'SuperAdmin')) : 'Admin';
-
-          r.lastModifiedBy = modName;
-          r.lastModifiedRole = modRole;
-          r.lastModifiedAt = `${dStr} a las ${tStr} hs`;
-
-          showSweetAlert('¡Rutina Guardada!', `La planificación "${r.name}" (${r.activeDays.length} días) quedó guardada y activa para ${athName}.`, 'success');
-
-          // Al guardar rutina se vuelve a dejar listo para la selección de otro alumno
-          selectedAthleteId.value = '';
-        };
 
 
 
