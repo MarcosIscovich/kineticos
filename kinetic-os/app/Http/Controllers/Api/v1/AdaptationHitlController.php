@@ -201,10 +201,10 @@ class AdaptationHitlController extends Controller
             'tokens_total' => $llmTelemetry['tokens_input'] + $llmTelemetry['tokens_output'],
         ];
 
-        // Log Silicon Telemetry to laravel.log (Required for Level 2 Section 3.2)
+        // Log Silicon Telemetry to laravel.log (without exposing raw DNI in logs)
         Log::info('[KINETICOS_SILICON_LOG] Evaluacion HITL completada', [
             'transaccion_id' => $transaccionId,
-            'alumno_id' => $validated['alumno_id'],
+            'athlete_ref' => $athlete ? 'usr_' . $athlete->id : 'unregistered',
             'zona_conflicto' => $conflictZone,
             'estado' => $conflictDetected ? 'BLOQUEADA_POR_RIESGO_CLINICO' : 'APROBADA_AUTOMATICA',
             'telemetry' => $telemetry,
@@ -323,12 +323,18 @@ class AdaptationHitlController extends Controller
      */
     private function consultAiClinicalEngine(array $exercises, array $clinicalNotes, ?string $baseConflict): array
     {
-        $geminiKey = config('services.gemini.key') ?: env('GEMINI_API_KEY');
-        $ollamaUrl = env('OLLAMA_URL', 'http://127.0.0.1:11434/api/generate');
-        $ollamaModel = env('OLLAMA_MODEL', 'llama3.2');
+        $geminiKey = config('services.gemini.key');
+        $ollamaUrl = config('services.ollama.url', 'http://127.0.0.1:11434/api/generate');
+        $ollamaModel = config('services.ollama.model', 'qwen3.5:4b');
 
-        $exerciseList = collect($exercises)->map(fn ($e) => $e['nombre'] ?? 'Ejercicio')->implode(', ');
-        $notesText = empty($clinicalNotes) ? 'Sin patologías declaradas' : implode('; ', $clinicalNotes);
+        // OWASP LLM01: sanitize every exercise name & strip delimiter tags
+        $sanitize = fn (string $v): string => Str::limit(
+            str_replace(['<clinical_data>', '</clinical_data>', "\r", "\n"], ' ', strip_tags($v)),
+            120,
+            ''
+        );
+        $exerciseList = collect($exercises)->map(fn ($e) => $sanitize((string) ($e['nombre'] ?? 'Ejercicio')))->implode(', ');
+        $notesText = empty($clinicalNotes) ? 'Sin patologías declaradas' : $sanitize(implode('; ', $clinicalNotes));
 
         // OWASP LLM01: strict delimiter isolation
         $prompt = "Eres un kinesiólogo deportivo experto en biomecánica.\n"
@@ -340,21 +346,23 @@ class AdaptationHitlController extends Controller
             . "</clinical_data>\n"
             . "Responde en JSON estricto con las claves: justificacion_clinica (string breve) y sustitucion_sugerida (string breve).";
 
-        // 1. Try Gemini Flash if API Key exists
+        // 1. Try Gemini Flash if API Key exists (header x-goog-api-key instead of URL query)
         if (!empty($geminiKey)) {
             $t0 = microtime(true);
             try {
-                $resp = Http::timeout(6)->post(
-                    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={$geminiKey}",
-                    [
-                        'contents' => [['parts' => [['text' => $prompt]]]],
-                        'generationConfig' => [
-                            'responseMimeType' => 'application/json',
-                            'temperature' => 0.1,
-                            'maxOutputTokens' => 220,
-                        ],
-                    ]
-                );
+                $resp = Http::timeout(6)
+                    ->withHeaders(['x-goog-api-key' => $geminiKey])
+                    ->post(
+                        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
+                        [
+                            'contents' => [['parts' => [['text' => $prompt]]]],
+                            'generationConfig' => [
+                                'responseMimeType' => 'application/json',
+                                'temperature' => 0.1,
+                                'maxOutputTokens' => 220,
+                            ],
+                        ]
+                    );
 
                 if ($resp->successful()) {
                     $body = $resp->json();
@@ -374,8 +382,8 @@ class AdaptationHitlController extends Controller
             }
         }
 
-        // 2. Try Local Ollama if explicitly enabled via OLLAMA_ENABLED=true
-        if (filter_var(env('OLLAMA_ENABLED', false), FILTER_VALIDATE_BOOLEAN)) {
+        // 2. Try Local Ollama if explicitly enabled via config('services.ollama.enabled')
+        if (filter_var(config('services.ollama.enabled', false), FILTER_VALIDATE_BOOLEAN)) {
             $t0 = microtime(true);
             try {
                 $resp = Http::timeout(8)->post($ollamaUrl, [

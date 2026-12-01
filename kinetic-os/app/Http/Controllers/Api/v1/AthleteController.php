@@ -23,6 +23,12 @@ class AthleteController extends Controller
             return response()->json(['error' => 'Alumno no encontrado'], 404);
         }
 
+        // OWASP API1 (BOLA / IDOR): un socio solo puede ver su propia rutina
+        $actor = $request->user();
+        if ($actor && $actor->role === 'socio' && (string) $actor->id !== (string) $athlete->id) {
+            return response()->json(['error' => 'Acceso denegado a rutina de otro socio.'], 403);
+        }
+
         $routine = Routine::where('athlete_id', $athlete->id)
             ->where('status', 'activa')
             ->latest()
@@ -62,8 +68,8 @@ class AthleteController extends Controller
     public function logSeries(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'tenant_id' => 'required',
-            'athlete_id' => 'required',
+            'tenant_id' => 'nullable',
+            'athlete_id' => 'nullable',
             'routine_id' => 'required',
             'day_letter' => 'required|string|max:5',
             'exercise_id' => 'required',
@@ -74,10 +80,14 @@ class AthleteController extends Controller
             'rir_estimated' => 'nullable|integer',
         ]);
 
+        $actor = $request->user();
+        $targetAthleteId = ($actor && $actor->role === 'socio') ? $actor->id : ($validated['athlete_id'] ?? $actor?->id);
+        $targetTenantId = $actor?->tenant_id ?? $validated['tenant_id'];
+
         $log = TrainingLog::create([
             'id' => (string) Str::uuid(),
-            'tenant_id' => $validated['tenant_id'],
-            'athlete_id' => $validated['athlete_id'],
+            'tenant_id' => $targetTenantId,
+            'athlete_id' => $targetAthleteId,
             'routine_id' => $validated['routine_id'],
             'day_letter' => $validated['day_letter'],
             'exercise_id' => $validated['exercise_id'],

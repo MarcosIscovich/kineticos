@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+    ],
+
+    'ollama' => [
+        'enabled' => env('OLLAMA_ENABLED', false),
+        'url' => env('OLLAMA_URL', 'http://127.0.0.1:11434/api/generate'),
+        'model' => env('OLLAMA_MODEL', 'qwen3.5:4b'),
+    ],
+
 ];

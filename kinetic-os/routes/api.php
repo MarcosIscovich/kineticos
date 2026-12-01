@@ -20,31 +20,35 @@ Route::prefix('v1')->group(function () {
         Route::get('/room/live', [RoomSessionController::class, 'getLiveStatus']);
     });
 
-    // 1. Rutas Administrativas y Clínicas Protegidas con Sanctum + Rate Limiting (OWASP API3 / API4)
+    // 1. Rutas Autenticadas Generales (Socios, Staff, Admin, SuperAdmin)
     Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
+        Route::post('/auth/logout', [AuthController::class, 'logout']);
 
-        // Tenants (Multi-Tenant Core)
-        Route::get('/tenants', [AdminManagementController::class, 'getTenants']);
-        Route::post('/tenants', [AdminManagementController::class, 'storeTenant']);
+        // Portal del Atleta / Socio (con control BOLA/IDOR en AthleteController)
+        Route::get('/athlete/{id}/routine', [AthleteController::class, 'getActiveRoutine']);
+        Route::post('/athlete/log-series', [AthleteController::class, 'logSeries']);
+    });
 
+    // 2. Rutas Operativas y Clínicas (Exclusivo Admin / Staff / SuperAdmin — OWASP API5)
+    Route::middleware(['auth:sanctum', 'role:admin,staff,superadmin', 'throttle:60,1'])->group(function () {
         // Panel Admin: Dashboard, Padrón y Fichas Clínicas
         Route::get('/admin/dashboard', [AdminManagementController::class, 'getDashboard']);
         Route::get('/admin/members', [AdminManagementController::class, 'getMembers']);
         Route::post('/admin/members/{id}/pricing', [AdminManagementController::class, 'updateMemberPricing']);
 
-        // Módulo 4: Membresías & Historial de Pagos
+        // Membresías & Historial de Pagos
         Route::get('/admin/payments', [AdminManagementController::class, 'getPayments']);
         Route::post('/admin/payments', [AdminManagementController::class, 'storePayment']);
 
-        // Módulo 5: Ejercicios y Prescripción de Rutinas (Planilla Matías)
+        // Ejercicios y Prescripción de Rutinas
         Route::get('/exercises', [AdminManagementController::class, 'getExercises']);
         Route::post('/routines', [AdminManagementController::class, 'storeRoutine']);
 
-        // Módulo 6: ABM de Profesores / Staff
+        // ABM de Profesores / Staff
         Route::get('/admin/staff', [AdminManagementController::class, 'getStaff']);
         Route::post('/admin/staff', [AdminManagementController::class, 'storeStaff']);
 
-        // Módulo 7: Avisos y Reconocimientos a Atletas
+        // Avisos y Reconocimientos a Atletas
         Route::get('/admin/notices', [AdminManagementController::class, 'getNotices']);
         Route::post('/admin/notices', [AdminManagementController::class, 'storeNotice']);
         Route::post('/admin/recognitions', [AdminManagementController::class, 'storeRecognition']);
@@ -52,13 +56,15 @@ Route::prefix('v1')->group(function () {
         // Sala en Vivo (Operación Admin/Staff)
         Route::post('/room/overcapacity', [RoomSessionController::class, 'approveOvercapacity']);
 
-        // Portal del Atleta / Socio
-        Route::get('/athlete/{id}/routine', [AthleteController::class, 'getActiveRoutine']);
-        Route::post('/athlete/log-series', [AthleteController::class, 'logSeries']);
-
         // Adaptación Clínica & HITL (Kinesiología)
         Route::post('/rutinas/evaluar-adaptacion', [AdaptationHitlController::class, 'evaluarAdaptacion']);
         Route::post('/kinesiologia/aprobar-sustitucion', [AdaptationHitlController::class, 'aprobarSustitucion']);
+    });
+
+    // 3. Rutas Exclusivas SuperAdmin SaaS
+    Route::middleware(['auth:sanctum', 'role:superadmin', 'throttle:60,1'])->group(function () {
+        Route::get('/tenants', [AdminManagementController::class, 'getTenants']);
+        Route::post('/tenants', [AdminManagementController::class, 'storeTenant']);
     });
 
 });

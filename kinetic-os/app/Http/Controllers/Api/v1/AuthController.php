@@ -73,7 +73,7 @@ class AuthController extends Controller
             'dni' => 'required|string|max:20|unique:users,dni',
             'email' => 'required|email|max:120|unique:users,email',
             'phone' => 'nullable|string|max:40',
-            'password' => 'required|string|min:4',
+            'password' => 'required|string|min:8',
             'terms_accepted' => 'required|accepted',
             'terms_version' => 'nullable|string|max:32',
         ]);
@@ -116,5 +116,18 @@ class AuthController extends Controller
                 'medical_waiver_accepted' => true,
             ],
         ], 201);
+    }
+
+    /**
+     * Revoke current Sanctum access token (OWASP API2).
+     */
+    public function logout(Request $request)
+    {
+        $request->user()?->currentAccessToken()?->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Sesión revocada correctamente.',
+        ]);
     }
 }

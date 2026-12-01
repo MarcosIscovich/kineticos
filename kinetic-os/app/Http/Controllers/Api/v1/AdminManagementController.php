@@ -20,11 +20,24 @@ use Illuminate\Support\Str;
 class AdminManagementController extends Controller
 {
     /**
+     * Resolve effective tenant_id: non-superadmin users are strictly scoped to their own tenant.
+     */
+    private function resolveTenantId(Request $request, ?string $requestedTenantId = null): ?string
+    {
+        $authUser = $request->user();
+        if ($authUser && $authUser->role !== 'superadmin') {
+            return $authUser->tenant_id;
+        }
+
+        return $requestedTenantId ?: $authUser?->tenant_id;
+    }
+
+    /**
      * Dashboard Overview for Tenant Admin (Lic. Matías Quiroga).
      */
     public function getDashboard(Request $request)
     {
-        $tenantId = $request->query('tenant_id');
+        $tenantId = $this->resolveTenantId($request, $request->query('tenant_id'));
         $tenant = $tenantId ? Tenant::find($tenantId) : Tenant::first();
 
         if (!$tenant) {
@@ -67,7 +80,7 @@ class AdminManagementController extends Controller
      */
     public function getMembers(Request $request)
     {
-        $tenantId = $request->query('tenant_id');
+        $tenantId = $this->resolveTenantId($request, $request->query('tenant_id'));
         $query = User::with(['membership', 'medicalRecord'])->where('role', 'socio');
 
         if ($tenantId) {
@@ -88,6 +101,10 @@ class AdminManagementController extends Controller
     public function updateMemberPricing(Request $request, $id)
     {
         $user = User::findOrFail($id);
+        $tenantId = $this->resolveTenantId($request, $user->tenant_id);
+        if ($user->tenant_id !== $tenantId) {
+            return response()->json(['success' => false, 'message' => 'Acceso denegado a otro tenant'], 403);
+        }
         $validated = $request->validate([
             'plan_name' => 'required|string',
             'price' => 'required|numeric',
@@ -122,7 +139,7 @@ class AdminManagementController extends Controller
      */
     public function getPayments(Request $request)
     {
-        $tenantId = $request->query('tenant_id');
+        $tenantId = $this->resolveTenantId($request, $request->query('tenant_id'));
         $userId = $request->query('user_id');
 
         $query = Payment::with(['user', 'receivedBy'])->orderBy('payment_date', 'desc');
@@ -141,7 +158,7 @@ class AdminManagementController extends Controller
     public function storePayment(Request $request)
     {
         $validated = $request->validate([
-            'tenant_id' => 'required|string',
+            'tenant_id' => 'nullable|string',
             'user_id' => 'required|integer',
             'amount' => 'required|numeric|min:0',
             'payment_method' => 'required|string',
@@ -149,12 +166,13 @@ class AdminManagementController extends Controller
             'payment_date' => 'required|date',
             'receipt_number' => 'nullable|string',
             'notes' => 'nullable|string',
-            'received_by_id' => 'nullable|integer',
         ]);
+
+        $tenantId = $this->resolveTenantId($request, $validated['tenant_id'] ?? null);
 
         $payment = Payment::create([
             'id' => (string) Str::uuid(),
-            'tenant_id' => $validated['tenant_id'],
+            'tenant_id' => $tenantId,
             'user_id' => $validated['user_id'],
             'amount' => $validated['amount'],
             'payment_method' => $validated['payment_method'],
@@ -162,7 +180,7 @@ class AdminManagementController extends Controller
             'payment_date' => $validated['payment_date'],
             'receipt_number' => $validated['receipt_number'] ?? ('REC-' . rand(1000, 9999)),
             'notes' => $validated['notes'] ?? null,
-            'received_by_id' => $validated['received_by_id'] ?? null,
+            'received_by_id' => $request->user()?->id,
         ]);
 
         // Actualizar estado de cuota a 'al_dia'
@@ -214,19 +232,20 @@ class AdminManagementController extends Controller
     public function storeRoutine(Request $request)
     {
         $validated = $request->validate([
-            'tenant_id' => 'required|string',
+            'tenant_id' => 'nullable|string',
             'athlete_id' => 'required|integer',
-            'coach_id' => 'nullable|integer',
             'name' => 'required|string|max:100',
             'week_cycle' => 'required|string',
             'blocks' => 'required|array',
         ]);
 
+        $tenantId = $this->resolveTenantId($request, $validated['tenant_id'] ?? null);
+
         $routine = Routine::create([
             'id' => (string) Str::uuid(),
-            'tenant_id' => $validated['tenant_id'],
+            'tenant_id' => $tenantId,
             'athlete_id' => $validated['athlete_id'],
-            'coach_id' => $validated['coach_id'] ?? null,
+            'coach_id' => $request->user()?->id,
             'name' => $validated['name'],
             'week_cycle' => $validated['week_cycle'],
             'status' => 'activa',
@@ -245,7 +264,7 @@ class AdminManagementController extends Controller
      */
     public function getStaff(Request $request)
     {
-        $tenantId = $request->query('tenant_id');
+        $tenantId = $this->resolveTenantId($request, $request->query('tenant_id'));
         $query = User::whereIn('role', ['staff', 'admin']);
 
         if ($tenantId) $query->where('tenant_id', $tenantId);
@@ -261,17 +280,19 @@ class AdminManagementController extends Controller
     public function storeStaff(Request $request)
     {
         $validated = $request->validate([
-            'tenant_id' => 'required|string',
+            'tenant_id' => 'nullable|string',
             'name' => 'required|string|max:100',
             'dni' => 'required|string|unique:users,dni',
             'email' => 'required|email|unique:users,email',
             'phone' => 'nullable|string',
             'role' => 'required|string|in:staff,admin',
-            'password' => 'required|string|min:4',
+            'password' => 'required|string|min:8',
         ]);
 
+        $tenantId = $this->resolveTenantId($request, $validated['tenant_id'] ?? null);
+
         $staff = User::create([
-            'tenant_id' => $validated['tenant_id'],
+            'tenant_id' => $tenantId,
             'name' => $validated['name'],
             'nickname' => explode(' ', $validated['name'])[0],
             'dni' => $validated['dni'],
@@ -294,7 +315,7 @@ class AdminManagementController extends Controller
      */
     public function getRecognitions(Request $request)
     {
-        $tenantId = $request->query('tenant_id');
+        $tenantId = $this->resolveTenantId($request, $request->query('tenant_id'));
         $query = AthleteRecognition::orderBy('achievement_date', 'desc');
 
         if ($tenantId) $query->where('tenant_id', $tenantId);
@@ -310,19 +331,21 @@ class AdminManagementController extends Controller
     public function storeRecognition(Request $request)
     {
         $validated = $request->validate([
-            'tenant_id' => 'required|string',
+            'tenant_id' => 'nullable|string',
             'athlete_name' => 'required|string|max:100',
             'achievement_title' => 'required|string|max:150',
             'category' => 'required|string',
             'achievement_date' => 'required|date',
             'badge_label' => 'required|string',
             'technical_description' => 'required|string',
-            'image_url' => 'nullable|string',
+            'image_url' => ['nullable', 'string', 'max:500', 'regex:/^(https?:\/\/|\/?images\/)/i'],
         ]);
+
+        $tenantId = $this->resolveTenantId($request, $validated['tenant_id'] ?? null);
 
         $rec = AthleteRecognition::create([
             'id' => (string) Str::uuid(),
-            'tenant_id' => $validated['tenant_id'],
+            'tenant_id' => $tenantId,
             'athlete_name' => $validated['athlete_name'],
             'achievement_title' => $validated['achievement_title'],
             'category' => $validated['category'],
@@ -392,7 +415,7 @@ class AdminManagementController extends Controller
      */
     public function getNotices(Request $request)
     {
-        $tenantId = $request->query('tenant_id');
+        $tenantId = $this->resolveTenantId($request, $request->query('tenant_id'));
         $query = GymNotice::with('author')->where('is_active', true);
 
         if ($tenantId) $query->where('tenant_id', $tenantId);
@@ -408,27 +431,28 @@ class AdminManagementController extends Controller
     public function storeNotice(Request $request)
     {
         $validated = $request->validate([
-            'tenant_id' => 'required|string',
-            'author_id' => 'required|integer',
+            'tenant_id' => 'nullable|string',
             'title' => 'required|string|max:150',
             'body' => 'required|string',
             'category' => 'nullable|string',
             'duration_type' => 'nullable|string',
         ]);
 
+        $tenantId = $this->resolveTenantId($request, $validated['tenant_id'] ?? null);
+        $duration = $validated['duration_type'] ?? '48hs';
         $expiresAt = null;
-        if ($validated['duration_type'] === '24hs') $expiresAt = Carbon::now()->addDay();
-        elseif ($validated['duration_type'] === '48hs') $expiresAt = Carbon::now()->addDays(2);
-        elseif ($validated['duration_type'] === '7dias') $expiresAt = Carbon::now()->addDays(7);
+        if ($duration === '24hs') $expiresAt = Carbon::now()->addDay();
+        elseif ($duration === '48hs') $expiresAt = Carbon::now()->addDays(2);
+        elseif ($duration === '7dias') $expiresAt = Carbon::now()->addDays(7);
 
         $notice = GymNotice::create([
             'id' => (string) Str::uuid(),
-            'tenant_id' => $validated['tenant_id'],
-            'author_id' => $validated['author_id'],
+            'tenant_id' => $tenantId,
+            'author_id' => $request->user()?->id,
             'title' => $validated['title'],
             'body' => $validated['body'],
             'category' => $validated['category'] ?? 'general',
-            'duration_type' => $validated['duration_type'] ?? '48hs',
+            'duration_type' => $duration,
             'expires_at' => $expiresAt,
             'is_active' => true,
         ]);

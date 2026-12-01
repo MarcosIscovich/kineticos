@@ -60,12 +60,22 @@ class KineticOsApiTest extends TestCase
     }
 
     /**
-     * Test OWASP API3: protected clinical & admin routes reject unauthenticated access.
+     * Test OWASP API3 & API5: unauthenticated gets 401; socio gets 403 on admin/HITL/BOLA routes.
      */
     public function test_protected_clinical_routes_require_sanctum_token(): void
     {
         $this->postJson('/api/v1/rutinas/evaluar-adaptacion', [])->assertStatus(401);
         $this->getJson('/api/v1/admin/members')->assertStatus(401);
+
+        // OWASP API5: Socio cannot access admin or HITL endpoints
+        $socio = User::where('role', 'socio')->first();
+        Sanctum::actingAs($socio);
+        $this->getJson('/api/v1/admin/members')->assertStatus(403);
+        $this->postJson('/api/v1/kinesiologia/aprobar-sustitucion', [])->assertStatus(403);
+
+        // OWASP API1 (BOLA/IDOR): Socio cannot read another user's routine
+        $admin = User::where('role', 'admin')->first();
+        $this->getJson('/api/v1/athlete/' . $admin->id . '/routine')->assertStatus(403);
     }
 
     /**
@@ -149,5 +159,34 @@ class KineticOsApiTest extends TestCase
                 'medical_waiver_accepted' => true,
             ],
         ]);
+    }
+
+    /**
+     * Test logout revokes the active Sanctum token.
+     */
+    public function test_logout_revokes_sanctum_token(): void
+    {
+        $socio = User::where('role', 'socio')->first();
+        $plainTextToken = $socio->createToken('test-device')->plainTextToken;
+
+        $this->withHeader('Authorization', 'Bearer ' . $plainTextToken)
+            ->postJson('/api/v1/auth/logout')
+            ->assertStatus(200)
+            ->assertJson(['success' => true]);
+
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
+    /**
+     * Test public /room/live hides clinical athlete data when unauthenticated.
+     */
+    public function test_live_room_hides_clinical_athletes_when_unauthenticated(): void
+    {
+        $publicRes = $this->getJson('/api/v1/room/live');
+        $publicRes->assertStatus(200);
+        $publicRes->assertJson([
+            'present_athletes' => [],
+        ]);
+        $publicRes->assertJsonStructure(['room', 'time_slot', 'date', 'capacity', 'present_athletes']);
     }
 }

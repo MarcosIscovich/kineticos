@@ -23,6 +23,25 @@ class RoomSessionController extends Controller
         $tenant = Tenant::where('slug', 'en-movimiento')->first();
         $maxCapacity = $tenant ? $tenant->hourly_capacity_max : 12;
 
+        // OWASP Privacidad: solo exponer nombres y alertas clínicas a Admin/Staff autenticado
+        $user = $request->user('sanctum');
+        $isStaffOrAdmin = $user && in_array($user->role, ['admin', 'staff', 'superadmin'], true);
+
+        if (!$isStaffOrAdmin) {
+            return response()->json([
+                'room' => 'Sala Principal de Musculación & Funcional',
+                'time_slot' => $slot . ' hs',
+                'date' => $date,
+                'capacity' => [
+                    'current_present' => 0,
+                    'max_capacity' => $maxCapacity,
+                    'available_slots' => $maxCapacity,
+                    'occupancy_status' => 'OPTIMA_CONTROLADA',
+                ],
+                'present_athletes' => [],
+            ]);
+        }
+
         return response()->json([
             'room' => 'Sala Principal de Musculación & Funcional',
             'time_slot' => $slot . ' hs',
