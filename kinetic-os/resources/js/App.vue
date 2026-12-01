@@ -1,5 +1,10 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue';
+import { INITIAL_EXERCISES_CATALOGUE } from './data/exercisesCatalogue';
+import { INITIAL_MEMBER_REVIEWS } from './data/reviews';
+import { INJURY_CATALOG, DEFAULT_WORKOUT_EXERCISES } from './data/workoutDefaults';
+import { useNotifications } from './composables/useNotifications';
+import AnatomyModal from './components/modals/AnatomyModal.vue';
 import axios from 'axios';
 
 // Navegación Pública
@@ -567,31 +572,7 @@ import axios from 'axios';
           notes: ''
         });
 
-        const exerciseCatalogue = ref([
-          { id: 1, name: 'Sentadilla Trasera Barra Alta', muscleGroup: 'Cuádriceps', description: 'Profundidad a paralelo, torso erguido y control excéntrico de 2s.' , images: ["images/exercises/ex_1_anat.jpg"], primaryMuscles: ["Cuádriceps"], secondaryMuscles: ["Gemelos", "Glúteos", "Isquiotibiales", "Lumbar"], primaryKeys: ["quadriceps"], secondaryKeys: ["calves", "glutes", "hamstrings", "lower back"], contraindications: ["lumbar", "rodilla"], contraindicationReason: "Carga axial alta sobre columna lumbar y flexión profunda de rodilla.", safeAlternative: "Prensa Inclinada 45° (rango controlado)" },
-          { id: 2, name: 'Prensa Inclinada 45°', muscleGroup: 'Cuádriceps', description: 'Pies a ancho biacromial, flexión profunda de cadera y rodillas.' , images: ["images/exercises/ex_2_0.jpg", "images/exercises/ex_2_1.jpg"], primaryMuscles: ["Cuádriceps"], secondaryMuscles: ["Gemelos", "Glúteos", "Isquiotibiales"], primaryKeys: ["quadriceps"], secondaryKeys: ["calves", "glutes", "hamstrings"], contraindications: ["rodilla"], contraindicationReason: "Compresión femoropatelar si se excede la flexión de 90°.", safeAlternative: "Hip Thrust con Barra & Pad" },
-          { id: 3, name: 'Sentadilla Búlgara con Mancuernas', muscleGroup: 'Cuádriceps', description: 'Unilateral, torso ligeramente inclinado hacia adelante para activar glúteo.' , images: ["images/exercises/ex_3_0.jpg", "images/exercises/ex_3_1.jpg"], primaryMuscles: ["Isquiotibiales"], secondaryMuscles: ["Gemelos", "Glúteos", "Cuádriceps"], primaryKeys: ["hamstrings"], secondaryKeys: ["calves", "glutes", "quadriceps"], contraindications: ["rodilla", "tobillo"], contraindicationReason: "Alta demanda de estabilidad unilateral en rodilla y tobillo.", safeAlternative: "Hip Thrust con Barra & Pad" },
-          { id: 4, name: 'Sillón de Cuádriceps (Extensión)', muscleGroup: 'Cuádriceps', description: 'Pausa isométrica de 1s en máxima extensión concéntrica.' , images: ["images/exercises/ex_4_0.jpg", "images/exercises/ex_4_1.jpg"], primaryMuscles: ["Cuádriceps"], secondaryMuscles: [], primaryKeys: ["quadriceps"], secondaryKeys: [], contraindications: ["rodilla"], contraindicationReason: "Alto cizallamiento anterior sobre el tendón rotuliano y LCA.", safeAlternative: "Arrastre Atrás de Trineo (Backward Sled)" },
-          { id: 5, name: 'Peso Muerto Rumano con Barra', muscleGroup: 'Isquios / Glúteos', description: 'Bisagra de cadera estricta, barra rozando espinillas, espalda neutra.' , images: ["images/exercises/ex_5_anat.jpg"], primaryMuscles: ["Isquiotibiales"], secondaryMuscles: ["Gemelos", "Glúteos", "Lumbar"], primaryKeys: ["hamstrings"], secondaryKeys: ["calves", "glutes", "lower back"], contraindications: ["lumbar"], contraindicationReason: "Momento flexor y cizallamiento alto en zona lumbar (L5-S1).", safeAlternative: "Hip Thrust con Barra & Pad" },
-          { id: 6, name: 'Hip Thrust con Barra & Pad', muscleGroup: 'Isquios / Glúteos', description: 'Bloqueo pélvico terminal de 1s en horizontal, tibias perpendiculares.' , images: ["images/exercises/ex_6_0.jpg", "images/exercises/ex_6_1.jpg"], primaryMuscles: ["Glúteos"], secondaryMuscles: ["Gemelos", "Isquiotibiales"], primaryKeys: ["glutes"], secondaryKeys: ["calves", "hamstrings"], contraindications: [], contraindicationReason: "", safeAlternative: "" },
-          { id: 7, name: 'Curl Femoral Tumbado en Camilla', muscleGroup: 'Isquios / Glúteos', description: 'Flexión controlada sin balancear zona lumbar.' , images: ["images/exercises/ex_7_0.jpg", "images/exercises/ex_7_1.jpg"], primaryMuscles: ["Isquiotibiales"], secondaryMuscles: [], primaryKeys: ["hamstrings"], secondaryKeys: [], contraindications: [], contraindicationReason: "", safeAlternative: "" },
-          { id: 8, name: 'Press de Banca Plano con Barra', muscleGroup: 'Pecho', description: 'Retracción escapular activa, trayectoria en J y contacto esternal suave.' , images: ["images/exercises/ex_8_anat.jpg"], primaryMuscles: ["Pectorales"], secondaryMuscles: ["Deltoides / Hombros", "Tríceps"], primaryKeys: ["chest"], secondaryKeys: ["shoulders", "triceps"], contraindications: ["hombro"], contraindicationReason: "Estrés en cápsula anterior del hombro si los codos abren >75°.", safeAlternative: "Cruces en Polea Media / Baja" },
-          { id: 9, name: 'Press Inclinado con Mancuernas', muscleGroup: 'Pecho', description: 'Banco a 30°, pronación natural y apertura de codos a 45°.' , images: ["images/exercises/ex_9_0.jpg", "images/exercises/ex_9_1.jpg"], primaryMuscles: ["Pectorales"], secondaryMuscles: ["Deltoides / Hombros", "Tríceps"], primaryKeys: ["chest"], secondaryKeys: ["shoulders", "triceps"], contraindications: ["hombro"], contraindicationReason: "Mayor implicación del deltoides anterior y manguito rotador.", safeAlternative: "Cruces en Polea Media / Baja" },
-          { id: 10, name: 'Cruces en Polea Media / Baja', muscleGroup: 'Pecho', description: 'Alineación de fibras pectorales inferiores y cierre en pico de contracción.' , images: ["images/exercises/ex_10_0.jpg", "images/exercises/ex_10_1.jpg"], primaryMuscles: ["Pectorales"], secondaryMuscles: ["Deltoides / Hombros"], primaryKeys: ["chest"], secondaryKeys: ["shoulders"], contraindications: [], contraindicationReason: "", safeAlternative: "" },
-          { id: 11, name: 'Dominadas Pronas / Neutras', muscleGroup: 'Espalda', description: 'Depresión escapular previa, pecho a la barra y extensión completa abajo.' , images: ["images/exercises/ex_13_anat.jpg"], primaryMuscles: ["Dorsales"], secondaryMuscles: ["Bíceps", "Espalda Media"], primaryKeys: ["lats"], secondaryKeys: ["biceps", "middle back"], contraindications: ["hombro", "muneca_codo"], contraindicationReason: "Tracción vertical máxima sobre manguito rotador y epitróclea.", safeAlternative: "Jalón al Pecho Agarre Neutro" },
-          { id: 12, name: 'Remo con Barra T sobre Banco', muscleGroup: 'Espalda', description: 'Codos pegados a los costados, tracción dirigida a la cadera.' , images: ["images/exercises/ex_12_0.jpg", "images/exercises/ex_12_1.jpg"], primaryMuscles: ["Espalda Media"], secondaryMuscles: ["Bíceps", "Dorsales"], primaryKeys: ["middle back"], secondaryKeys: ["biceps", "lats"], contraindications: ["lumbar"], contraindicationReason: "Posible fatiga isométrica lumbar si se pierde apoyo pectoral.", safeAlternative: "Jalón al Pecho Agarre Neutro" },
-          { id: 13, name: 'Jalón al Pecho Agarre Neutro', muscleGroup: 'Espalda', description: 'Torso inclinado 15°, tracción clavicular con parada isométrica.' , images: ["images/exercises/ex_13_anat.jpg"], primaryMuscles: ["Dorsales"], secondaryMuscles: ["Bíceps", "Espalda Media", "Deltoides / Hombros"], primaryKeys: ["lats"], secondaryKeys: ["biceps", "middle back", "shoulders"], contraindications: [], contraindicationReason: "", safeAlternative: "" },
-          { id: 14, name: 'Press Militar de Pie con Barra', muscleGroup: 'Hombros', description: 'Core bloqueado, glúteos activos y bloqueo vertical sobre la cabeza.' , images: ["images/exercises/ex_14_0.jpg", "images/exercises/ex_14_1.jpg"], primaryMuscles: ["Deltoides / Hombros"], secondaryMuscles: ["Tríceps"], primaryKeys: ["shoulders"], secondaryKeys: ["triceps"], contraindications: ["hombro", "cervical", "lumbar"], contraindicationReason: "Compresión subacromial y carga axial vertical sobre raquis.", safeAlternative: "Elevaciones Laterales en Polea" },
-          { id: 15, name: 'Elevaciones Laterales en Polea', muscleGroup: 'Hombros', description: 'Polea a la altura de la rodilla, plano escapular anterior 30°.' , images: ["images/exercises/ex_15_0.jpg", "images/exercises/ex_15_1.jpg"], primaryMuscles: ["Deltoides / Hombros"], secondaryMuscles: [], primaryKeys: ["shoulders"], secondaryKeys: [], contraindications: ["hombro"], contraindicationReason: "Puede generar pinzamiento si se eleva por encima de 90° en rotación interna.", safeAlternative: "Face Pull con Cuerda en Polea Alta" },
-          { id: 16, name: 'Face Pull con Cuerda en Polea Alta', muscleGroup: 'Hombros', description: 'Rotación externa final con pulgares apuntando hacia atrás.' , images: ["images/exercises/ex_16_0.jpg", "images/exercises/ex_16_1.jpg"], primaryMuscles: ["Deltoides / Hombros"], secondaryMuscles: ["Espalda Media"], primaryKeys: ["shoulders"], secondaryKeys: ["middle back"], contraindications: [], contraindicationReason: "", safeAlternative: "" },
-          { id: 17, name: 'Curl de Bíceps con Barra Z', muscleGroup: 'Brazos', description: 'Codos fijos a las costillas, subida explosiva y bajada en 3s.' , images: ["images/exercises/ex_17_0.jpg", "images/exercises/ex_17_1.jpg"], primaryMuscles: ["Bíceps"], secondaryMuscles: [], primaryKeys: ["biceps"], secondaryKeys: [], contraindications: ["muneca_codo"], contraindicationReason: "Tensión en flexores de muñeca y tendón distal del bíceps.", safeAlternative: "Extensión de Tríceps en Polea Cuerda" },
-          { id: 18, name: 'Extensión de Tríceps en Polea Cuerda', muscleGroup: 'Brazos', description: 'Apertura de cuerda al final del recorrido concéntrico.' , images: ["images/exercises/ex_18_0.jpg", "images/exercises/ex_18_1.jpg"], primaryMuscles: ["Tríceps"], secondaryMuscles: [], primaryKeys: ["triceps"], secondaryKeys: [], contraindications: [], contraindicationReason: "", safeAlternative: "" },
-          { id: 19, name: 'Pallof Press Antirrotacional', muscleGroup: 'Core', description: 'Lucha isométrica contra el vector horizontal de la polea, 3s de pausa.' , images: ["images/exercises/ex_19_anat.jpg"], primaryMuscles: ["Abdominales / Core"], secondaryMuscles: ["Pectorales", "Deltoides / Hombros", "Tríceps"], primaryKeys: ["abdominals"], secondaryKeys: ["chest", "shoulders", "triceps"], contraindications: [], contraindicationReason: "", safeAlternative: "" },
-          { id: 20, name: 'Hollow Body Hold', muscleGroup: 'Core', description: 'Zona lumbar plana contra el suelo, escápulas y talones despegados.' , images: ["images/exercises/ex_20_0.jpg", "images/exercises/ex_20_1.jpg"], primaryMuscles: ["Abdominales / Core"], secondaryMuscles: [], primaryKeys: ["abdominals"], secondaryKeys: [], contraindications: ["cervical"], contraindicationReason: "Tensión cervical si no se mantiene mentón retraído.", safeAlternative: "Pallof Press Antirrotacional" },
-          { id: 21, name: 'Empuje de Trineo Pesado (Sled Push)', muscleGroup: 'Trineo / Turf', description: 'Pista de césped sintético: brazos trabados, ángulo corporal a 45° y empuje potente.' , images: ["images/exercises/ex_21_0.jpg", "images/exercises/ex_21_1.jpg"], primaryMuscles: ["Cuádriceps"], secondaryMuscles: ["Gemelos", "Pectorales", "Glúteos", "Isquiotibiales", "Tríceps"], primaryKeys: ["quadriceps"], secondaryKeys: ["calves", "chest", "glutes", "hamstrings", "triceps"], contraindications: ["tobillo", "rodilla"], contraindicationReason: "Empuje de alta fuerza contra el suelo exigiendo tendón de Aquiles y rodilla.", safeAlternative: "Farmer Walk con Mancuernas Pesadas" },
-          { id: 22, name: 'Arrastre Atrás de Trineo (Backward Sled)', muscleGroup: 'Trineo / Turf', description: 'Tracción de cuádriceps en cadena abierta/cerrada para protección del tendón rotuliano.' , images: ["images/exercises/ex_22_0.jpg", "images/exercises/ex_22_1.jpg"], primaryMuscles: ["Cuádriceps"], secondaryMuscles: ["Gemelos", "Antebrazos", "Glúteos", "Isquiotibiales", "Lumbar"], primaryKeys: ["quadriceps"], secondaryKeys: ["calves", "forearms", "glutes", "hamstrings", "lower back"], contraindications: [], contraindicationReason: "", safeAlternative: "" },
-          { id: 23, name: 'Farmer Walk con Mancuernas Pesadas', muscleGroup: 'Trineo / Turf', description: 'Marcha erguida, hombros atrás y abajo, agarre de fuerza máxima.' , images: ["images/exercises/ex_23_0.jpg", "images/exercises/ex_23_1.jpg"], primaryMuscles: ["Antebrazos"], secondaryMuscles: ["Abdominales / Core", "Glúteos", "Isquiotibiales", "Lumbar", "Cuádriceps", "Trapecios"], primaryKeys: ["forearms"], secondaryKeys: ["abdominals", "glutes", "hamstrings", "lower back", "quadriceps", "traps"], contraindications: ["lumbar", "muneca_codo"], contraindicationReason: "Demanda alta de agarre y estabilidad lumbar bajo carga pesada.", safeAlternative: "Pallof Press Antirrotacional" }
-        ]);
+        const exerciseCatalogue = ref(INITIAL_EXERCISES_CATALOGUE);
 
         const filteredExerciseCatalog = computed(() => {
           let list = exerciseCatalogue.value;
@@ -1446,41 +1427,7 @@ import axios from 'axios';
 
 
         // SweetAlert2 Dark/Orange Integration (ÚNICA NOTIFICACIÓN MODAL EN PANTALLA)
-        const showSweetAlert = (title, message = '', icon = 'success') => {
-          if (typeof Swal !== 'undefined') {
-            return Swal.fire({
-              title: title,
-              text: message,
-              icon: icon,
-              background: '#181818',
-              color: '#FFFFFF',
-              confirmButtonColor: '#FF6B00',
-              cancelButtonColor: '#2A2A2A',
-              iconColor: icon === 'success' ? '#FF6B00' : (icon === 'error' ? '#EF4444' : '#3B82F6'),
-              buttonsStyling: true,
-              customClass: {
-                popup: 'border border-[#FF6B00]/40 rounded-3xl shadow-2xl font-sans',
-                title: 'text-white font-black text-xl',
-                htmlContainer: 'text-gray-300 text-sm leading-relaxed mt-2',
-                confirmButton: 'px-6 py-2.5 rounded-xl font-bold text-xs bg-[#FF6B00] text-white hover:bg-[#FF8833] transition shadow-lg mt-4'
-              }
-            });
-          }
-        };
-
-        const notifySuccess = (title, message = '') => showSweetAlert(title, message, 'success');
-        const notifyError = (title, message = '') => showSweetAlert(title, message, 'error');
-        const notifyInfo = (title, message = '') => showSweetAlert(title, message, 'info');
-        const notifyToast = (title) => showSweetAlert(title, '', 'success');
-
-
-        // Navigation
-        const navigateTo = (mod) => {
-          currentModule.value = mod;
-          isBrowsingPublic.value = true;
-          isMobileDrawerOpen.value = false;
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        };
+        const { showSweetAlert, notifySuccess, notifyError, notifyInfo, notifyToast } = useNotifications();
 
         const navigateToApp = (mod) => {
           appCurrentModule.value = mod;
@@ -1678,14 +1625,7 @@ import axios from 'axios';
         // ===================================================
         // MOTOR DE ANATOMÍA MUSCULAR Y PREVENCIÓN DE LESIONES
         // ===================================================
-        const injuryCatalog = [
-          { key: 'lumbar', label: 'Lumbar / Hernia L5-S1' },
-          { key: 'rodilla', label: 'Rodilla / Menisco / Tendón' },
-          { key: 'hombro', label: 'Hombro / Manguito Rotador' },
-          { key: 'cervical', label: 'Cervical / Cuello' },
-          { key: 'muneca_codo', label: 'Muñeca / Codo' },
-          { key: 'tobillo', label: 'Tobillo / Aquiles' }
-        ];
+        const injuryCatalog = INJURY_CATALOG;
 
         const getInjuryLabel = (key) => {
           return injuryCatalog.find(i => i.key === key)?.label || key;
@@ -2187,224 +2127,7 @@ import axios from 'axios';
         });
 
         // 24 Reseñas de WhatsApp
-        const memberReviews = ref([
-          {
-            id: 1,
-            name: 'Cintia Suarez',
-            tag: 'Socia activa (+1 año)',
-            rating: '10 / 10',
-            avatar: 'CS',
-            textPlan: 'Porque si veo cómo arranqué ya hace un poquito más de un año y teniendo en cuenta mis intereses u objetivos creo que es sumamente positivo el proceso.',
-            textService: 'Nada que decir de tu atención licenciado, ni de Ariadna que a veces queda a cargo. Están atentos a cómo realizamos la rutina, siempre con un buen trato.'
-          },
-          {
-            id: 2,
-            name: 'Ani Salvay',
-            tag: 'Rehabilitación 100% Recuperada',
-            rating: '9.5 / 10',
-            avatar: 'AS',
-            textPlan: 'El plan es adecuado a mis necesidades. Valoro la diversidad y progresión de los ejercicios.',
-            textService: 'Destaco tu conocimiento, disciplina y el trato afectuoso. Fui buscando una rehabilitación específica (recuperada 100%) y me recordó lo que significa estar EN MOVIMIENTO!!! Cuando falto... "mi cuerpo lo sabe".'
-          },
-          {
-            id: 3,
-            name: 'Felipe Ravallo',
-            tag: 'Fuerza & Rendimiento Deportivo',
-            rating: '20 / 10',
-            avatar: 'FR',
-            textPlan: '20/10 me gusta mucho el formato de entrenamiento. Siento que voy progresando con mi fuerza, estabilidad y elasticidad.',
-            textService: '10/10 a mí me has atendido de lo mejor, nunca un inconveniente. Siento que hay un cambio tanto físico como mental desde que empecé con vos hasta el día de hoy con tu supervisión.'
-          },
-          {
-            id: 4,
-            name: 'Mariela',
-            tag: 'Entrenamiento Adaptado y Progresivo',
-            rating: '10 / 10',
-            avatar: 'M',
-            textPlan: 'Es eficaz, progresivo y se adapta a la condición de mi cuerpo. El plan es ideal para mi edad, la exigencia hace que me desafíe un poco más.',
-            textService: 'Es excelente: calidez, respeto y comprensión son los rasgos más notorios. Son muy amables y respetuosos; Ari es re piola... ¡Se te extraña!'
-          },
-          {
-            id: 5,
-            name: 'Paula',
-            tag: 'Fuerza & Seguridad Diaria (1.5 años)',
-            rating: '10 / 10',
-            avatar: 'P',
-            textPlan: 'En este año y medio me siento más segura en movimientos diarios. Fuerza que no tenía, cero prácticamente.',
-            textService: 'Están atentos a las necesidades o esfuerzo que pretendo alcanzar. Estoy mucho más cerca de lo que me imaginaba, creí que era imposible y con ustedes nada lo es.'
-          },
-          {
-            id: 6,
-            name: 'Nora Bianchi',
-            tag: 'Salud, Movilidad y Vitalidad',
-            rating: '10 / 10',
-            avatar: 'NB',
-            textPlan: '10 puntos porque es muy de acuerdo a mi edad. Sé que voy de a poquito.',
-            textService: '10 puntos, sos una persona maravillosa, siempre con una sonrisa y dando ánimo. Me siento muy acompañada por vos y tu equipo ❤️ muchas gracias.'
-          },
-          {
-            id: 7,
-            name: 'Ceci',
-            tag: 'Supervisión Individualizada',
-            rating: '10 / 10',
-            avatar: 'C',
-            textPlan: 'Puedo lograr mis objetivos y cuando hay momentos que mi rendimiento baja por cansancio, fatiga o salud, vos acompañas el proceso, sabes cuándo exigir y cuándo no.',
-            textService: 'Atención 10!! Acompañas mucho a cada alumno, personalizas y eso es indispensable y excelente. Siempre te recomiendo por tu profesionalismo como entrenador, persona y profe.'
-          },
-          {
-            id: 8,
-            name: 'Carolina B.',
-            tag: 'Recuperación Funcional de Rodilla',
-            rating: '10 / 10',
-            avatar: 'CB',
-            textPlan: 'Hasta el momento el entrenamiento me parece de 10, los ejercicios son variados y siento mejor mi rodilla que era algo que me preocupaba.',
-            textService: 'Tu atención también de 10, tenés buen trato, generás buen clima en el gimnasio y estás atento a corregirme en los ejercicios.'
-          },
-          {
-            id: 9,
-            name: 'Tessa Bianchi',
-            tag: 'Técnica & Corrección Continua',
-            rating: '10 / 10',
-            avatar: 'TB',
-            textPlan: 'Todos los ejercicios planteados en los entrenamientos son los que me ayudan a llegar a mi objetivo, además de que está amoldado a lo que puedo dar.',
-            textService: 'Siempre que digo que voy al gimnasio con vos hablo de cómo estás arriba de cada uno apoyando e incentivando. He ido a otros gimnasios donde no había nadie que me explique, todo lo contrario a vos.'
-          },
-          {
-            id: 10,
-            name: 'Mirta',
-            tag: 'Planificación & Empatía',
-            rating: '10 / 10',
-            avatar: 'M',
-            textPlan: 'Veo que la planificación de mis ejercicios y rutina son perfectamente adecuados a lo que necesito.',
-            textService: 'Tu atención la veo enfocada a mi estado físico, muy empática... observando y corrigiendo posturas de manera sencilla y clara.'
-          },
-          {
-            id: 11,
-            name: 'Gaby',
-            tag: 'Ambiente de Confianza & Constancia',
-            rating: '10 / 10',
-            avatar: 'G',
-            textPlan: 'Es personalizado a cada uno de los que hacemos actividades en el espacio. Se incrementa gradualmente y da la posibilidad de responder.',
-            textService: 'Tu atención es muy buena, con alegría y cordialidad, motiva a la actividad y se crea un ambiente de confianza. Cada mes es un logro y un avance.'
-          },
-          {
-            id: 12,
-            name: 'Celeste Arreguiz',
-            tag: 'Motivación & Progresión Activa',
-            rating: '10 / 10',
-            avatar: 'CA',
-            textPlan: '10 porque estamos con más ánimo, más activas, con ganas de seguir progresando...',
-            textService: '10 porque sos responsable, atento, nos tiras siempre buena onda, siempre nos incentivas en todo... muy buen profesor sos.'
-          },
-          {
-            id: 13,
-            name: 'Javier',
-            tag: 'Entrenamiento a Medida',
-            rating: '10 / 10',
-            avatar: 'J',
-            textPlan: 'Está basado en las necesidades de la persona, es 100% personalizado.',
-            textService: 'Un trato sumamente ameno y respetuoso con los clientes.'
-          },
-          {
-            id: 14,
-            name: 'María',
-            tag: 'Salud Integral & Confianza',
-            rating: '10 / 10',
-            avatar: 'M',
-            textPlan: '10 puntos porque me está haciendo bien a la salud.',
-            textService: 'Porque sos responsable, sos educado y sabés lo que hacés. ¡Un abrazo!'
-          },
-          {
-            id: 15,
-            name: 'Fer Cárcar',
-            tag: 'Plan Cuidado y Adaptado',
-            rating: '10 / 10',
-            avatar: 'FC',
-            textPlan: 'Se nota un plan muy cuidado y adaptado, era exactamente lo que buscaba.',
-            textService: 'Por tu atención, todo bárbaro.'
-          },
-          {
-            id: 16,
-            name: 'Cande Hormaeche',
-            tag: 'Salud & Despeje Mental',
-            rating: '10 / 10',
-            avatar: 'CH',
-            textPlan: 'Me parece que está muy bueno ya que se adapta a lo que uno quiere y no siempre es la misma rutina.',
-            textService: 'Siempre buena onda y explicando todo. Me ayuda para la salud y a despejar cuando tengo la cabeza sobrepasada.'
-          },
-          {
-            id: 17,
-            name: 'Yami',
-            tag: 'Tonificación & Resistencia',
-            rating: '10 / 10',
-            avatar: 'Y',
-            textPlan: 'Noto mi cuerpo más tonificado y cuando puedo ir seguido noto más resistencia.',
-            textService: '10, porque SOS atento cada vez que estoy en una mala posición o haciendo mal la fuerza.'
-          },
-          {
-            id: 18,
-            name: 'Walter',
-            tag: 'Readaptación de Dolencias',
-            rating: '10 / 10',
-            avatar: 'W',
-            textPlan: '10 porque se adecua a mis dolencias o necesidades específicas.',
-            textService: '10 porque siempre estás atento a cómo hago los ejercicios y a corregir las posturas.'
-          },
-          {
-            id: 19,
-            name: 'Tali',
-            tag: 'Descenso de Peso & Resistencia',
-            rating: '10 / 10',
-            avatar: 'T',
-            textPlan: 'Vamos avanzando progresivamente a medida que el cuerpo va respondiendo a los ejercicios.',
-            textService: 'Ari siempre está atenta todo el tiempo a que hagamos bien los ejercicios, y vos pendiente escribiendo todas las semanas.'
-          },
-          {
-            id: 20,
-            name: 'Maria Elena Iezzi',
-            tag: 'Preparación Física para Running',
-            rating: '10 / 10',
-            avatar: 'ME',
-            textPlan: 'Se adecua a mis necesidades con ejercicios específicos de running.',
-            textService: 'Siempre atento a las consultas y con muy buena energía.'
-          },
-          {
-            id: 21,
-            name: 'Eli Gim',
-            tag: 'Masa Muscular & Movilidad',
-            rating: '10 / 10',
-            avatar: 'EG',
-            textPlan: 'Bien personalizado y va progresivamente adaptando el peso y ejercicios para ganar músculo sin perder flexibilidad.',
-            textService: 'La atención de Mati y de las profes es excelente por la paciencia, la escucha y la buena onda que siempre tienen.'
-          },
-          {
-            id: 22,
-            name: 'Vero López',
-            tag: 'Acompañamiento & Conexión',
-            rating: '10 / 10',
-            avatar: 'VL',
-            textPlan: 'Me sentí súper cómoda con el proceso y el plan, sigo con incentivo para continuar.',
-            textService: '¡Buenísima la atención! Atento a corregir y a ver cómo va reaccionando el cuerpo.'
-          },
-          {
-            id: 23,
-            name: 'Flavia Contreras',
-            tag: 'Presencia & Guía',
-            rating: '10 / 10',
-            avatar: 'FC',
-            textPlan: 'Me encanta el gym y el proceso que estamos llevando, es lo que necesitaba.',
-            textService: 'Tu atención y presencia son un 10 de 10 💪.'
-          },
-          {
-            id: 24,
-            name: 'Marta Sanabria',
-            tag: 'Constancia & Hábito de Salud',
-            rating: '10 / 10',
-            avatar: 'MS',
-            textPlan: 'Mi objetivo es sostener el hábito del cuidado y el entrenamiento habitual y sostenido.',
-            textService: 'Tu atención (10): presencia, calidez y acompañamiento en todo momento.'
-          }
-        ]);
+        const memberReviews = ref(INITIAL_MEMBER_REVIEWS);
 
         const visibleReviews = computed(() => {
           if (showAllReviews.value) return memberReviews.value;
@@ -2716,48 +2439,7 @@ import axios from 'axios';
         };
 
         // ENTRENAMIENTOS (3 BLOQUES)
-        const workoutExercises = ref([
-          {
-            pattern: 'Patrón: Dominante de Rodilla (Fuerza Base)',
-            name: 'Sentadilla Trasera con Barra Olímpica',
-            series: '4',
-            reps: '6 a 8',
-            rest: '90 seg',
-            cue: 'Control excéntrico en 3 segundos, apertura de rodillas en línea con los pies y torso neutro.'
-          },
-          {
-            pattern: 'Patrón: Bisagra de Cadera (Cadena Posterior)',
-            name: 'Peso Muerto Rumano con Mancuernas de Uretano',
-            series: '4',
-            reps: '8 a 10',
-            rest: '75 seg',
-            cue: 'Empuje de cadera hacia atrás manteniendo tensión constante en isquiotibiales y columna lumbar protegida.'
-          },
-          {
-            pattern: 'Patrón: Tracción Vertical',
-            name: 'Dominadas Asistidas con Banda o Jalón al Pecho en Polea',
-            series: '3',
-            reps: '10',
-            rest: '60 seg',
-            cue: 'Retracción escapular previa, codos hacia las costillas sin compensación cervical.'
-          },
-          {
-            pattern: 'Patrón: Empuje Horizontal Unilateral',
-            name: 'Press de Pecho con Mancuernas en Banco Plano',
-            series: '3',
-            reps: '10 a 12',
-            rest: '60 seg',
-            cue: 'Estabilidad de escápulas apoyadas, rango controlado a 45 grados de apertura humeral.'
-          },
-          {
-            pattern: 'Patrón: Anti-Rotación & Estabilidad de Core',
-            name: 'Press Pallof Isométrico en Polea',
-            series: '3',
-            reps: '30 seg / lado',
-            rest: '45 seg',
-            cue: 'Cadera fija mirando al frente, glúteos y transverso abdominal activos contra el torque de la polea.'
-          }
-        ]);
+        const workoutExercises = ref(DEFAULT_WORKOUT_EXERCISES);
 
         // DOCUMENTOS DE SALUD
         // ===================================================
@@ -10366,127 +10048,7 @@ import axios from 'axios';
     </div>
 
 
-    <!-- ================= MODAL ANATOMÍA MUSCULAR & TÉCNICA VISUAL ================= -->
-    <div v-if="anatomyModalExercise" @click.self="anatomyModalExercise = null" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[70] flex items-center justify-center p-4 overflow-y-auto">
-      <div class="bg-[#141414] border border-[#2E2E2E] rounded-3xl max-w-2xl w-full p-5 sm:p-6 space-y-5 shadow-2xl animate-fadeIn my-auto">
-        <div class="flex items-start justify-between gap-3 border-b border-[#252525] pb-3">
-          <div>
-            <span class="text-[10px] font-black uppercase tracking-widest text-[#FF6B00]">Guía Visual & Anatomía Muscular</span>
-            <h3 class="text-lg sm:text-xl font-black text-white mt-0.5">{{ anatomyModalExercise.name }}</h3>
-          </div>
-          <button @click="anatomyModalExercise = null" class="w-8 h-8 rounded-xl bg-[#222] text-gray-400 hover:text-white font-bold">✕</button>
-        </div>
-
-        <!-- Ilustración Anatómica / Fotos de Ejecución -->
-        <div v-if="anatomyModalExercise.images && anatomyModalExercise.images.length === 1" class="relative rounded-2xl overflow-hidden border border-[#FF6B00]/40 bg-[#121212] flex items-center justify-center">
-          <img :src="anatomyModalExercise.images[0]" class="w-full max-h-64 object-contain" :alt="anatomyModalExercise.name">
-          <span class="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-lg bg-black/85 text-[10px] font-bold text-[#FF6B00] border border-[#FF6B00]/40">Lámina Anatómica de Ejecución</span>
-        </div>
-        <div v-else-if="anatomyModalExercise.images && anatomyModalExercise.images.length" class="grid grid-cols-2 gap-3">
-          <div class="relative rounded-2xl overflow-hidden border border-[#2E2E2E] bg-black">
-            <img :src="anatomyModalExercise.images[0]" class="w-full h-40 sm:h-48 object-cover" alt="Inicio">
-            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-black/85 text-[10px] font-bold text-white border border-white/10">1. Posición Inicial</span>
-          </div>
-          <div v-if="anatomyModalExercise.images[1]" class="relative rounded-2xl overflow-hidden border border-[#2E2E2E] bg-black">
-            <img :src="anatomyModalExercise.images[1]" class="w-full h-40 sm:h-48 object-cover" alt="Ejecución">
-            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-black/85 text-[10px] font-bold text-[#FF6B00] border border-[#FF6B00]/40">2. Ejecución</span>
-          </div>
-        </div>
-
-        <!-- Mapa Anatómico SVG Dinámico (Frontal & Posterior) + Lista de Músculos -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#101010] p-4 rounded-2xl border border-[#242424] items-center">
-          <div class="flex items-center justify-center gap-4">
-            <!-- Vista Frontal -->
-            <div class="text-center space-y-1">
-              <svg viewBox="0 0 120 220" class="w-24 h-44 mx-auto">
-                <!-- Cabeza y cuello -->
-                <circle cx="60" cy="20" r="13" fill="#262626" stroke="#444" stroke-width="1.5"/>
-                <rect x="54" y="33" width="12" height="8" rx="3" :fill="getMuscleFill(['neck'])"/>
-                <!-- Hombros (Deltoides) -->
-                <ellipse cx="32" cy="52" rx="11" ry="9" :fill="getMuscleFill(['shoulders'])"/>
-                <ellipse cx="88" cy="52" rx="11" ry="9" :fill="getMuscleFill(['shoulders'])"/>
-                <!-- Pectorales -->
-                <path d="M40 45 Q60 52 80 45 L78 66 Q60 70 42 66 Z" :fill="getMuscleFill(['chest'])"/>
-                <!-- Bíceps -->
-                <rect x="22" y="62" width="10" height="26" rx="5" :fill="getMuscleFill(['biceps'])"/>
-                <rect x="88" y="62" width="10" height="26" rx="5" :fill="getMuscleFill(['biceps'])"/>
-                <!-- Antebrazos -->
-                <rect x="20" y="90" width="9" height="26" rx="4" :fill="getMuscleFill(['forearms'])"/>
-                <rect x="91" y="90" width="9" height="26" rx="4" :fill="getMuscleFill(['forearms'])"/>
-                <!-- Abdominales / Core -->
-                <rect x="46" y="70" width="28" height="42" rx="6" :fill="getMuscleFill(['abdominals'])"/>
-                <!-- Abductores / Aductores -->
-                <rect x="40" y="114" width="16" height="14" rx="4" :fill="getMuscleFill(['abductors', 'adductors'])"/>
-                <rect x="64" y="114" width="16" height="14" rx="4" :fill="getMuscleFill(['abductors', 'adductors'])"/>
-                <!-- Cuádriceps -->
-                <rect x="40" y="128" width="17" height="44" rx="7" :fill="getMuscleFill(['quadriceps'])"/>
-                <rect x="63" y="128" width="17" height="44" rx="7" :fill="getMuscleFill(['quadriceps'])"/>
-                <!-- Pierna inferior -->
-                <rect x="42" y="175" width="13" height="36" rx="5" fill="#262626"/>
-                <rect x="65" y="175" width="13" height="36" rx="5" fill="#262626"/>
-              </svg>
-              <span class="text-[9px] uppercase tracking-wider text-gray-500 font-bold block">Vista Frontal</span>
-            </div>
-
-            <!-- Vista Posterior -->
-            <div class="text-center space-y-1">
-              <svg viewBox="0 0 120 220" class="w-24 h-44 mx-auto">
-                <circle cx="60" cy="20" r="13" fill="#262626" stroke="#444" stroke-width="1.5"/>
-                <!-- Trapecios -->
-                <path d="M44 36 L60 32 L76 36 L70 54 L50 54 Z" :fill="getMuscleFill(['traps'])"/>
-                <!-- Deltoides posterior -->
-                <ellipse cx="32" cy="52" rx="10" ry="8" :fill="getMuscleFill(['shoulders'])"/>
-                <ellipse cx="88" cy="52" rx="10" ry="8" :fill="getMuscleFill(['shoulders'])"/>
-                <!-- Dorsales & Espalda Media -->
-                <path d="M40 50 L80 50 L74 84 L46 84 Z" :fill="getMuscleFill(['lats', 'middle back'])"/>
-                <!-- Lumbar -->
-                <rect x="48" y="86" width="24" height="22" rx="5" :fill="getMuscleFill(['lower back'])"/>
-                <!-- Tríceps -->
-                <rect x="22" y="62" width="10" height="26" rx="5" :fill="getMuscleFill(['triceps'])"/>
-                <rect x="88" y="62" width="10" height="26" rx="5" :fill="getMuscleFill(['triceps'])"/>
-                <!-- Antebrazos -->
-                <rect x="20" y="90" width="9" height="26" rx="4" :fill="getMuscleFill(['forearms'])"/>
-                <rect x="91" y="90" width="9" height="26" rx="4" :fill="getMuscleFill(['forearms'])"/>
-                <!-- Glúteos -->
-                <ellipse cx="50" cy="118" rx="12" ry="11" :fill="getMuscleFill(['glutes'])"/>
-                <ellipse cx="70" cy="118" rx="12" ry="11" :fill="getMuscleFill(['glutes'])"/>
-                <!-- Isquiotibiales -->
-                <rect x="40" y="132" width="17" height="38" rx="7" :fill="getMuscleFill(['hamstrings'])"/>
-                <rect x="63" y="132" width="17" height="38" rx="7" :fill="getMuscleFill(['hamstrings'])"/>
-                <!-- Gemelos -->
-                <ellipse cx="48" cy="188" rx="7" ry="16" :fill="getMuscleFill(['calves'])"/>
-                <ellipse cx="72" cy="188" rx="7" ry="16" :fill="getMuscleFill(['calves'])"/>
-              </svg>
-              <span class="text-[9px] uppercase tracking-wider text-gray-500 font-bold block">Vista Posterior</span>
-            </div>
-          </div>
-
-          <div class="space-y-3 text-xs">
-            <div>
-              <span class="text-[10px] font-black uppercase tracking-wider text-[#FF6B00] block mb-1">🔥 Músculos Principales</span>
-              <div class="flex flex-wrap gap-1.5">
-                <span v-for="m in (anatomyModalExercise.primaryMuscles || [])" :key="m" class="px-2.5 py-1 rounded-lg bg-[#FF6B00]/20 border border-[#FF6B00] text-[#FF6B00] font-bold text-[11px]">{{ m }}</span>
-              </div>
-            </div>
-            <div v-if="anatomyModalExercise.secondaryMuscles && anatomyModalExercise.secondaryMuscles.length">
-              <span class="text-[10px] font-black uppercase tracking-wider text-amber-400 block mb-1">⚡ Músculos Secundarios</span>
-              <div class="flex flex-wrap gap-1.5">
-                <span v-for="m in anatomyModalExercise.secondaryMuscles" :key="m" class="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 font-semibold text-[11px]">{{ m }}</span>
-              </div>
-            </div>
-            <div v-if="anatomyModalExercise.description" class="text-[11px] text-gray-300 leading-relaxed bg-[#161616] p-2.5 rounded-xl border border-[#262626]">
-              {{ anatomyModalExercise.description }}
-            </div>
-            <div v-if="anatomyModalExercise.contraindications && anatomyModalExercise.contraindications.length" class="p-2.5 rounded-xl bg-rose-950/30 border border-rose-500/40 text-[11px] text-rose-200">
-              <strong class="text-rose-300 block">⚠️ Contraindicaciones Clínicas:</strong>
-              <span>Evitar si hay lesión en: {{ anatomyModalExercise.contraindications.map(c => getInjuryLabel(c)).join(', ') }}.</span>
-              <span v-if="anatomyModalExercise.safeAlternative" class="block text-emerald-300 mt-0.5 font-semibold">Alternativa segura: {{ anatomyModalExercise.safeAlternative }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
+        <AnatomyModal :exercise="anatomyModalExercise" :get-injury-label="getInjuryLabel" @close="anatomyModalExercise = null" />
 
   </div>
 </template>
