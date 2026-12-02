@@ -246,6 +246,9 @@ import axios from 'axios';
           return titles[m] || 'Panel';
         });
 
+        // SweetAlert2 Dark/Orange Integration (ÚNICA NOTIFICACIÓN MODAL EN PANTALLA)
+        const { showSweetAlert, notifySuccess, notifyError, notifyInfo, notifyToast } = useNotifications();
+
         // =========================================================================
         // MÓDULO 4: MEMBRESÍAS & HISTORIAL DE PAGOS & EXCEPCIONES
         // =========================================================================
@@ -367,10 +370,6 @@ import axios from 'axios';
         });
 
         // Notificaciones gestionadas exclusivamente por SweetAlert2
-
-
-        // SweetAlert2 Dark/Orange Integration (ÚNICA NOTIFICACIÓN MODAL EN PANTALLA)
-        const { showSweetAlert, notifySuccess, notifyError, notifyInfo, notifyToast } = useNotifications();
 
         const navigateToApp = (mod) => {
           appCurrentModule.value = mod;
@@ -722,7 +721,7 @@ import axios from 'axios';
           apiToken,
           selectedAthleteId,
           currentAthleteRoutine,
-          workoutExercises,
+          getWorkoutExercises: () => workoutExercises.value,
           systemUsers,
           currentUser,
           getInjuryLabel,

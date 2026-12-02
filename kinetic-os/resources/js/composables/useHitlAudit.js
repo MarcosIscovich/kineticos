@@ -5,7 +5,7 @@ export function useHitlAudit({
   apiToken,
   selectedAthleteId,
   currentAthleteRoutine,
-  workoutExercises,
+  getWorkoutExercises,
   systemUsers,
   currentUser,
   getInjuryLabel,
@@ -39,7 +39,8 @@ export function useHitlAudit({
       ? activeDay.blocks.flatMap(b => b.exercises || [])
       : [];
 
-    const exercisesPayload = (dayExercises.length > 0 ? dayExercises : workoutExercises.value).map(ex => ({
+    const fallbackExercises = getWorkoutExercises ? getWorkoutExercises() : [];
+    const exercisesPayload = (dayExercises.length > 0 ? dayExercises : fallbackExercises).map(ex => ({
       nombre: ex.name,
       impacto_axial: (ex.name.toLowerCase().includes('peso muerto') || ex.name.toLowerCase().includes('sentadilla')) ? 'Alto' : 'Bajo'
     }));
