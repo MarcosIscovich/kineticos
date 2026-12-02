@@ -1973,19 +1973,25 @@ import axios from 'axios';
         // =========================================================================
         // ACCESO RÁPIDO A PERFILES (TESTING FACILITADO)
         // =========================================================================
-        const quickLogin = (userId) => {
+        const quickLogin = async (userId) => {
           const target = systemUsers.value.find(u => u.id === userId);
           if (target) {
             currentUser.value = target;
             isBrowsingPublic.value = false;
             isAuthModalOpen.value = false;
+            initProfileForm();
+            persistUserSession(target);
+
+            await syncSanctumTokenInBackground(target.dni, target.password || 'admin123');
 
             if (target.role === 'superadmin') {
               appCurrentModule.value = 'superadmin_tenants';
+              syncAdminMembersFromApi();
             } else if (target.role === 'admin' || target.role === 'staff') {
               appCurrentModule.value = 'admin_sala';
+              syncAdminMembersFromApi();
             } else {
-              appCurrentModule.value = 'socio_turnos';
+              appCurrentModule.value = (isPwaMode.value || isMobileViewport.value) ? 'socio_entrenamiento' : 'socio_turnos';
             }
 
             showSweetAlert('Sesión Iniciada', `Has ingresado como ${target.name} (${roleLabel.value}).`, 'success');
