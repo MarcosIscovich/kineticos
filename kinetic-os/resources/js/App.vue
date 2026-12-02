@@ -288,6 +288,7 @@ import axios from 'axios';
           currentAthleteRoutine,
           currentAthleteHistory,
           isCurrentRoutineCompleted,
+          deepClone,
           assignPresetTemplateToAthlete,
           reactivateRoutineFromHistory,
           saveCurrentRoutineAsPresetTemplate,

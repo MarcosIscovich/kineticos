@@ -377,6 +377,7 @@ export function useRoutinesManager({ systemUsers, currentUser, showSweetAlert })
     currentAthleteRoutine,
     currentAthleteHistory,
     isCurrentRoutineCompleted,
+    deepClone,
     assignPresetTemplateToAthlete,
     reactivateRoutineFromHistory,
     saveCurrentRoutineAsPresetTemplate,
