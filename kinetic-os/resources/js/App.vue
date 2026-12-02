@@ -1483,6 +1483,7 @@ import axios from 'axios';
         // TEST INTERACTIVO & CAPTURA DE LEADS (FUTUROS SOCIOS)
         // ===================================================
         const {
+          initialLeads,
           interactiveTestStep,
           testAnswers,
           leadFormName,
@@ -2000,6 +2001,7 @@ import axios from 'axios';
         // GESTIÓN DINÁMICA DE GRUPOS MUSCULARES / PATRONES & ABM DE EJERCICIOS
         // =========================================================================
         const {
+          initialGroups,
           muscleGroupsList,
           isNewGroupModalOpen,
           newGroupNameInput,

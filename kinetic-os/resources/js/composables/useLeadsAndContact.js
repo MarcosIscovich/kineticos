@@ -205,6 +205,7 @@ export function useLeadsAndContact({ openNewSocioModal, getNewSocioData, escapeH
   };
 
   return {
+    initialLeads: INITIAL_LEADS,
     interactiveTestStep,
     testAnswers,
     leadFormName,

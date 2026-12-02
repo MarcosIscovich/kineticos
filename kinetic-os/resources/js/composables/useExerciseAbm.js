@@ -207,6 +207,7 @@ export function useExerciseAbm({ exerciseCatalogue, currentUser, showSweetAlert 
   };
 
   return {
+    initialGroups,
     muscleGroupsList,
     isNewGroupModalOpen,
     newGroupNameInput,
