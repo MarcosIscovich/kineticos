@@ -336,6 +336,7 @@ import axios from 'axios';
         // =========================================================================
         const {
           isNewStaffModalOpen,
+          isSubmittingStaff,
           newStaffForm,
           staffList,
           openNewStaffModal,
@@ -998,7 +999,10 @@ import axios from 'axios';
         };
 
         // Acciones de Admin
+        const isSubmittingSocio = ref(false);
         const handleAdminCreateSocio = async () => {
+          if (isSubmittingSocio.value) return;
+
           const dni = newSocioForm.value.dni.trim();
           const email = newSocioForm.value.email.trim().toLowerCase();
 
@@ -1011,68 +1015,71 @@ import axios from 'axios';
           const basePrice = basePrices[newSocioForm.value.plan] || 50000;
           const customPrice = Number(newSocioForm.value.customPrice) || basePrice;
 
-          if (apiToken.value) {
-            if (typeof Swal !== 'undefined') {
-              Swal.fire({ title: 'Guardando Socio...', text: 'Registrando en base de datos...', allowOutsideClick: false, background: '#181818', color: '#fff', didOpen: () => Swal.showLoading() });
-            }
-            try {
-              const resp = await fetch(apiUrl('/api/v1/admin/members'), {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  'Accept': 'application/json',
-                  'Authorization': 'Bearer ' + apiToken.value
-                },
-                body: JSON.stringify({
-                  name: newSocioForm.value.name.trim(),
-                  nickname: newSocioForm.value.nickname ? newSocioForm.value.nickname.trim() : '',
-                  dni,
-                  email,
-                  phone: newSocioForm.value.phone || '',
-                  birthdate: newSocioForm.value.birthDate || null,
-                  plan_name: newSocioForm.value.plan,
-                  price: basePrice,
-                  custom_price: customPrice,
-                  exception_reason: newSocioForm.value.exceptionReason || null,
-                  emergency_contact_name: newSocioForm.value.emergencyContactName || null,
-                  emergency_contact_phone: newSocioForm.value.emergencyContactPhone || null,
-                  medical_notes: newSocioForm.value.medicalNotes || null,
-                })
-              });
-              const data = await resp.json().catch(() => ({}));
-              if (!resp.ok) {
-                const firstErr = data?.errors ? Object.values(data.errors).flat()[0] : null;
-                showSweetAlert('Error al registrar socio', firstErr || data.message || 'No se pudo guardar el alumno en la base de datos.', 'error');
-                return;
+          isSubmittingSocio.value = true;
+          try {
+            if (apiToken.value) {
+              if (typeof Swal !== 'undefined') {
+                Swal.fire({ title: 'Guardando Socio...', text: 'Registrando en base de datos...', allowOutsideClick: false, showClass: { popup: '' }, hideClass: { popup: '' }, background: '#181818', color: '#fff', didOpen: () => Swal.showLoading() });
               }
-              if (data.member) {
-                const saved = upsertSystemUser(data.member);
-                isNewSocioModalOpen.value = false;
-                showSweetAlert('¡Socio Guardado en Base de Datos!', `Se dio de alta a ${saved.name} en Supabase con plan ${saved.plan} y cuota de $${Number(saved.custom_price).toLocaleString('es-AR')}.`, 'success');
-                return;
+              try {
+                const resp = await fetch(apiUrl('/api/v1/admin/members'), {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'Authorization': 'Bearer ' + apiToken.value
+                  },
+                  body: JSON.stringify({
+                    name: newSocioForm.value.name.trim(),
+                    nickname: newSocioForm.value.nickname ? newSocioForm.value.nickname.trim() : '',
+                    dni,
+                    email,
+                    phone: newSocioForm.value.phone || '',
+                    birthdate: newSocioForm.value.birthDate || null,
+                    plan_name: newSocioForm.value.plan,
+                    price: basePrice,
+                    custom_price: customPrice,
+                    exception_reason: newSocioForm.value.exceptionReason || null,
+                    emergency_contact_name: newSocioForm.value.emergencyContactName || null,
+                    emergency_contact_phone: newSocioForm.value.emergencyContactPhone || null,
+                    medical_notes: newSocioForm.value.medicalNotes || null,
+                  })
+                });
+                const data = await resp.json().catch(() => ({}));
+                if (!resp.ok) {
+                  const firstErr = data?.errors ? Object.values(data.errors).flat()[0] : null;
+                  showSweetAlert('Error al registrar socio', firstErr || data.message || 'No se pudo guardar el alumno en la base de datos.', 'error');
+                  return;
+                }
+                if (data.member) {
+                  const saved = upsertSystemUser(data.member);
+                  isNewSocioModalOpen.value = false;
+                  showSweetAlert('¡Socio Guardado en Base de Datos!', `Se dio de alta a ${saved.name} en Supabase con plan ${saved.plan} y cuota de $${Number(saved.custom_price).toLocaleString('es-AR')}.`, 'success');
+                  return;
+                }
+              } catch (e) {
+                if (typeof Swal !== 'undefined' && Swal.isVisible()) Swal.close();
+                // Offline fallback below
               }
-            } catch (e) {
-              // Offline fallback below
             }
-          }
 
-          if (systemUsers.value.some(u => u.dni === dni)) {
-            showSweetAlert('DNI Duplicado', 'Ya existe un socio registrado con este número de documento.', 'error');
-            return;
-          }
-          if (systemUsers.value.some(u => u.email.toLowerCase() === email)) {
-            showSweetAlert('Email Duplicado', 'Ya existe un usuario con este correo electrónico.', 'error');
-            return;
-          }
+            if (systemUsers.value.some(u => u.dni === dni)) {
+              showSweetAlert('DNI Duplicado', 'Ya existe un socio registrado con este número de documento.', 'error');
+              return;
+            }
+            if (systemUsers.value.some(u => u.email.toLowerCase() === email)) {
+              showSweetAlert('Email Duplicado', 'Ya existe un usuario con este correo electrónico.', 'error');
+              return;
+            }
 
-          const newSocio = {
-            id: 'usr_' + Date.now(),
-            name: newSocioForm.value.name.trim(),
-            nickname: newSocioForm.value.nickname ? newSocioForm.value.nickname.trim() : newSocioForm.value.name.trim().split(' ')[0],
-            role: 'socio',
-            dni: dni,
-            email: email,
-            phone: newSocioForm.value.phone,
+            const newSocio = {
+              id: 'usr_' + Date.now(),
+              name: newSocioForm.value.name.trim(),
+              nickname: newSocioForm.value.nickname ? newSocioForm.value.nickname.trim() : newSocioForm.value.name.trim().split(' ')[0],
+              role: 'socio',
+              dni: dni,
+              email: email,
+              phone: newSocioForm.value.phone,
             birthDate: newSocioForm.value.birthDate || null,
             plan: newSocioForm.value.plan,
             base_price: basePrice,
@@ -1086,9 +1093,12 @@ import axios from 'axios';
             password: 'admin123'
           };
 
-          systemUsers.value.push(newSocio);
-          isNewSocioModalOpen.value = false;
-          showSweetAlert('¡Socio Registrado (Solo Local)!', `Sin conexión al servidor: ${newSocio.name} se guardó solo en memoria local.`, 'warning');
+            systemUsers.value.push(newSocio);
+            isNewSocioModalOpen.value = false;
+            showSweetAlert('¡Socio Registrado (Solo Local)!', `Sin conexión al servidor: ${newSocio.name} se guardó solo en memoria local.`, 'warning');
+          } finally {
+            isSubmittingSocio.value = false;
+          }
         };
 
         const handleCreateNotice = () => {
@@ -2248,6 +2258,8 @@ import axios from 'axios';
           logout,
           saveUserProfile,
           handleCreateAdmin,
+          isSubmittingSocio,
+          isSubmittingStaff,
           handleAdminCreateSocio,
           handleCreateNotice,
           incrementOccupancy,

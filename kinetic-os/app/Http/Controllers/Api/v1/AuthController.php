@@ -76,6 +76,16 @@ class AuthController extends Controller
             'password' => 'required|string|min:8',
             'terms_accepted' => 'required|accepted',
             'terms_version' => 'nullable|string|max:32',
+        ], [
+            'name.required' => 'El nombre completo es obligatorio.',
+            'dni.required' => 'El DNI es obligatorio.',
+            'dni.unique' => 'Ya existe un usuario registrado con ese DNI.',
+            'email.required' => 'El correo electrónico es obligatorio.',
+            'email.email' => 'Ingresá un correo electrónico válido.',
+            'email.unique' => 'Ya existe un usuario registrado con ese correo electrónico.',
+            'password.required' => 'La contraseña es obligatoria.',
+            'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
+            'terms_accepted.accepted' => 'Debés aceptar los términos y condiciones.',
         ]);
 
         $tenant = Tenant::where('slug', 'en-movimiento')->first() ?? Tenant::first();

@@ -12,6 +12,7 @@ export function useAdminStaffAndRecognitions({
   // MÓDULO 6: PADRÓN DE STAFF & PROFESORES (ABM)
   // =========================================================================
   const isNewStaffModalOpen = ref(false);
+  const isSubmittingStaff = ref(false);
   const newStaffForm = ref({
     name: '',
     nickname: '',
@@ -63,78 +64,86 @@ export function useAdminStaffAndRecognitions({
   };
 
   const handleCreateStaff = async () => {
+    if (isSubmittingStaff.value) return;
+
     const staffPassword = (newStaffForm.value.password || '').trim() || 'Staff2026!';
     if (staffPassword.length < 8) {
       showSweetAlert('Contraseña corta', 'La contraseña del profesor debe tener al menos 8 caracteres.', 'error');
       return;
     }
 
+    isSubmittingStaff.value = true;
     const token = getApiToken ? getApiToken() : '';
-    if (token) {
-      if (typeof Swal !== 'undefined') {
-        Swal.fire({ title: 'Guardando Profesor...', text: 'Registrando en base de datos...', allowOutsideClick: false, background: '#181818', color: '#fff', didOpen: () => Swal.showLoading() });
-      }
-      try {
-        const resp = await fetch(apiUrl('/api/v1/admin/staff'), {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'Authorization': 'Bearer ' + token
-          },
-          body: JSON.stringify({
-            name: newStaffForm.value.name,
-            dni: newStaffForm.value.dni,
-            email: newStaffForm.value.email.toLowerCase(),
-            phone: newStaffForm.value.phone || '',
-            role: newStaffForm.value.role,
-            password: staffPassword
-          })
-        });
-        const data = await resp.json().catch(() => ({}));
-        if (!resp.ok) {
-          const firstErr = data?.errors ? Object.values(data.errors).flat()[0] : null;
-          showSweetAlert('Error al registrar', firstErr || data.message || 'No se pudo registrar el profesor.', 'error');
-          return;
+    try {
+      if (token) {
+        if (typeof Swal !== 'undefined') {
+          Swal.fire({ title: 'Guardando Profesor...', text: 'Registrando en base de datos...', allowOutsideClick: false, showClass: { popup: '' }, hideClass: { popup: '' }, background: '#181818', color: '#fff', didOpen: () => Swal.showLoading() });
         }
-        if (data.staff) {
-          const saved = upsertSystemUser(data.staff);
-          staffList.value.push(saved);
-          isNewStaffModalOpen.value = false;
-          showSweetAlert('¡Profesor Registrado!', `Se dio de alta a ${saved.name} en la base de datos (DNI ${saved.dni}).`, 'success');
-          return;
+        try {
+          const resp = await fetch(apiUrl('/api/v1/admin/staff'), {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+              'Authorization': 'Bearer ' + token
+            },
+            body: JSON.stringify({
+              name: newStaffForm.value.name,
+              dni: newStaffForm.value.dni,
+              email: newStaffForm.value.email.toLowerCase(),
+              phone: newStaffForm.value.phone || '',
+              role: newStaffForm.value.role,
+              password: staffPassword
+            })
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) {
+            const firstErr = data?.errors ? Object.values(data.errors).flat()[0] : null;
+            showSweetAlert('Error al registrar', firstErr || data.message || 'No se pudo registrar el profesor.', 'error');
+            return;
+          }
+          if (data.staff) {
+            const saved = upsertSystemUser(data.staff);
+            staffList.value.push(saved);
+            isNewStaffModalOpen.value = false;
+            showSweetAlert('¡Profesor Registrado!', `Se dio de alta a ${saved.name} en la base de datos (DNI ${saved.dni}).`, 'success');
+            return;
+          }
+        } catch (e) {
+          if (typeof Swal !== 'undefined' && Swal.isVisible()) Swal.close();
+          // Offline fallback below
         }
-      } catch (e) {
-        // Offline fallback below
       }
+
+      const exists = systemUsers.value.some(
+        u => u.dni === newStaffForm.value.dni || u.email.toLowerCase() === newStaffForm.value.email.toLowerCase()
+      );
+      if (exists) {
+        showSweetAlert('Datos Duplicados', 'Ya existe un usuario registrado con ese DNI o correo electrónico.', 'error');
+        return;
+      }
+
+      const newStaffMember = {
+        id: 'usr_' + Date.now(),
+        name: newStaffForm.value.name,
+        nickname: newStaffForm.value.nickname || newStaffForm.value.name.split(' ')[0],
+        role: newStaffForm.value.role,
+        dni: newStaffForm.value.dni,
+        email: newStaffForm.value.email.toLowerCase(),
+        phone: newStaffForm.value.phone || '',
+        shift: newStaffForm.value.shift,
+        status: 'active',
+        password: staffPassword
+      };
+
+      systemUsers.value.push(newStaffMember);
+      staffList.value.push(newStaffMember);
+
+      isNewStaffModalOpen.value = false;
+      showSweetAlert('¡Profesor Registrado (Solo Local)!', `Sin conexión activa al servidor: ${newStaffMember.name} quedó guardado solo en memoria local.`, 'warning');
+    } finally {
+      isSubmittingStaff.value = false;
     }
-
-    const exists = systemUsers.value.some(
-      u => u.dni === newStaffForm.value.dni || u.email.toLowerCase() === newStaffForm.value.email.toLowerCase()
-    );
-    if (exists) {
-      showSweetAlert('Datos Duplicados', 'Ya existe un usuario registrado con ese DNI o correo electrónico.', 'error');
-      return;
-    }
-
-    const newStaffMember = {
-      id: 'usr_' + Date.now(),
-      name: newStaffForm.value.name,
-      nickname: newStaffForm.value.nickname || newStaffForm.value.name.split(' ')[0],
-      role: newStaffForm.value.role,
-      dni: newStaffForm.value.dni,
-      email: newStaffForm.value.email.toLowerCase(),
-      phone: newStaffForm.value.phone || '',
-      shift: newStaffForm.value.shift,
-      status: 'active',
-      password: staffPassword
-    };
-
-    systemUsers.value.push(newStaffMember);
-    staffList.value.push(newStaffMember);
-
-    isNewStaffModalOpen.value = false;
-    showSweetAlert('¡Profesor Registrado (Solo Local)!', `Sin conexión activa al servidor: ${newStaffMember.name} quedó guardado solo en memoria local.`, 'warning');
   };
 
   const toggleStaffStatus = (staff) => {
@@ -256,6 +265,7 @@ export function useAdminStaffAndRecognitions({
 
   return {
     isNewStaffModalOpen,
+    isSubmittingStaff,
     newStaffForm,
     staffList,
     openNewStaffModal,

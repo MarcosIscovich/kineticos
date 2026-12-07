@@ -117,6 +117,14 @@ class AdminManagementController extends Controller
             'emergency_contact_phone' => 'nullable|string|max:40',
             'medical_notes' => 'nullable|string|max:1000',
             'password' => 'nullable|string|min:8',
+        ], [
+            'name.required' => 'El nombre completo es obligatorio.',
+            'dni.required' => 'El DNI es obligatorio.',
+            'dni.unique' => 'Ya existe un usuario registrado con ese DNI.',
+            'email.required' => 'El correo electrónico es obligatorio.',
+            'email.email' => 'Ingresá un correo electrónico válido.',
+            'email.unique' => 'Ya existe un usuario registrado con ese correo electrónico.',
+            'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
         ]);
 
         $tenantId = $this->resolveTenantId($request, $validated['tenant_id'] ?? null);
@@ -358,6 +366,16 @@ class AdminManagementController extends Controller
             'phone' => 'nullable|string',
             'role' => 'required|string|in:staff,admin',
             'password' => 'required|string|min:8',
+        ], [
+            'name.required' => 'El nombre completo es obligatorio.',
+            'dni.required' => 'El DNI es obligatorio.',
+            'dni.unique' => 'Ya existe un usuario registrado con ese DNI.',
+            'email.required' => 'El correo electrónico es obligatorio.',
+            'email.email' => 'Ingresá un correo electrónico válido.',
+            'email.unique' => 'Ya existe un usuario registrado con ese correo electrónico.',
+            'role.in' => 'El rol seleccionado no es válido.',
+            'password.required' => 'La contraseña inicial es obligatoria.',
+            'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
         ]);
 
         $tenantId = $this->resolveTenantId($request, $validated['tenant_id'] ?? null);

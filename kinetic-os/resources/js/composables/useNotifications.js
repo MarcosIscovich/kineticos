@@ -1,6 +1,9 @@
 export function useNotifications() {
   const showSweetAlert = (title, message = '', icon = 'success') => {
     if (typeof Swal !== 'undefined') {
+      if (Swal.isVisible()) {
+        Swal.close();
+      }
       return Swal.fire({
         title,
         text: message,
@@ -9,6 +12,8 @@ export function useNotifications() {
         color: '#ffffff',
         confirmButtonColor: '#FF6B00',
         confirmButtonText: 'Entendido',
+        showClass: { popup: '' },
+        hideClass: { popup: '' },
         customClass: {
           popup: 'rounded-2xl border border-[#2E2E2E] shadow-2xl'
         }
