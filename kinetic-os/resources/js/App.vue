@@ -455,8 +455,10 @@ import axios from 'axios';
         const rememberMe = ref(true);
 
         const persistUserSession = (user) => {
+          const { password, ...safeSnapshot } = user || {};
           const payload = JSON.stringify({
             userId: user.id,
+            userSnapshot: safeSnapshot,
             loginAt: Date.now(),
             expiresAt: Date.now() + SESSION_TTL_MS
           });
@@ -494,15 +496,20 @@ import axios from 'axios';
               return;
             }
             if (!currentUser.value) {
-              const foundUser = systemUsers.value.find(u => u.id === parsed.userId);
+              let foundUser = systemUsers.value.find(u => String(u.id) === String(parsed.userId));
+              if (!foundUser && parsed.userSnapshot) {
+                foundUser = upsertSystemUser(parsed.userSnapshot);
+              }
               if (foundUser) {
                 currentUser.value = foundUser;
                 isBrowsingPublic.value = false;
                 initProfileForm();
                 if (foundUser.role === 'superadmin') {
                   appCurrentModule.value = 'superadmin_tenants';
+                  syncAdminMembersFromApi();
                 } else if (foundUser.role === 'admin' || foundUser.role === 'staff') {
                   appCurrentModule.value = 'admin_sala';
+                  syncAdminMembersFromApi();
                 } else {
                   appCurrentModule.value = (isPwaMode.value || isMobileViewport.value) ? 'socio_entrenamiento' : 'socio_turnos';
                   restoreWorkoutProgress();
@@ -678,13 +685,29 @@ import axios from 'axios';
         const syncAdminMembersFromApi = async () => {
           if (!apiToken.value) return;
           try {
-            const resp = await fetch(apiUrl('/api/v1/admin/members'), {
-              headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + apiToken.value }
-            });
-            if (resp.ok) {
-              const data = await resp.json();
+            const headers = { 'Accept': 'application/json', 'Authorization': 'Bearer ' + apiToken.value };
+            const [membersResp, staffResp] = await Promise.all([
+              fetch(apiUrl('/api/v1/admin/members'), { headers }),
+              fetch(apiUrl('/api/v1/admin/staff'), { headers })
+            ]);
+            if (membersResp.ok) {
+              const data = await membersResp.json();
               if (Array.isArray(data.members)) {
                 data.members.forEach(m => upsertSystemUser(m));
+              }
+            }
+            if (staffResp.ok) {
+              const sData = await staffResp.json();
+              if (Array.isArray(sData.staff)) {
+                sData.staff.forEach(s => {
+                  const saved = upsertSystemUser(s);
+                  const idx = staffList.value.findIndex(x => String(x.id) === String(saved.id) || (x.dni && saved.dni && x.dni === saved.dni));
+                  if (idx >= 0) {
+                    staffList.value[idx] = { ...staffList.value[idx], ...saved };
+                  } else {
+                    staffList.value.push({ shift: 'Rotativo / Ambos Turnos', ...saved });
+                  }
+                });
               }
             }
           } catch (e) {
@@ -968,9 +991,60 @@ import axios from 'axios';
         };
 
         // Acciones de Admin
-        const handleAdminCreateSocio = () => {
+        const handleAdminCreateSocio = async () => {
           const dni = newSocioForm.value.dni.trim();
           const email = newSocioForm.value.email.trim().toLowerCase();
+
+          const basePrices = {
+            'Pase Libre': 50000,
+            '3 Días / Semana': 35000,
+            '2 Días / Semana': 30000,
+            'Readaptación Kine': 40000
+          };
+          const basePrice = basePrices[newSocioForm.value.plan] || 50000;
+          const customPrice = Number(newSocioForm.value.customPrice) || basePrice;
+
+          if (apiToken.value) {
+            try {
+              const resp = await fetch(apiUrl('/api/v1/admin/members'), {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Accept': 'application/json',
+                  'Authorization': 'Bearer ' + apiToken.value
+                },
+                body: JSON.stringify({
+                  name: newSocioForm.value.name.trim(),
+                  nickname: newSocioForm.value.nickname ? newSocioForm.value.nickname.trim() : '',
+                  dni,
+                  email,
+                  phone: newSocioForm.value.phone || '',
+                  birthdate: newSocioForm.value.birthDate || null,
+                  plan_name: newSocioForm.value.plan,
+                  price: basePrice,
+                  custom_price: customPrice,
+                  exception_reason: newSocioForm.value.exceptionReason || null,
+                  emergency_contact_name: newSocioForm.value.emergencyContactName || null,
+                  emergency_contact_phone: newSocioForm.value.emergencyContactPhone || null,
+                  medical_notes: newSocioForm.value.medicalNotes || null,
+                })
+              });
+              const data = await resp.json().catch(() => ({}));
+              if (!resp.ok) {
+                const firstErr = data?.errors ? Object.values(data.errors).flat()[0] : null;
+                showSweetAlert('Error al registrar socio', firstErr || data.message || 'No se pudo guardar el alumno en la base de datos.', 'error');
+                return;
+              }
+              if (data.member) {
+                const saved = upsertSystemUser(data.member);
+                isNewSocioModalOpen.value = false;
+                showSweetAlert('¡Socio Guardado en Base de Datos!', `Se dio de alta a ${saved.name} en Supabase con plan ${saved.plan} y cuota de $${Number(saved.custom_price).toLocaleString('es-AR')}.`, 'success');
+                return;
+              }
+            } catch (e) {
+              // Offline fallback below
+            }
+          }
 
           if (systemUsers.value.some(u => u.dni === dni)) {
             showSweetAlert('DNI Duplicado', 'Ya existe un socio registrado con este número de documento.', 'error');
@@ -980,13 +1054,6 @@ import axios from 'axios';
             showSweetAlert('Email Duplicado', 'Ya existe un usuario con este correo electrónico.', 'error');
             return;
           }
-
-          const basePrices = {
-            'Pase Libre': 50000,
-            '3 Días / Semana': 35000,
-            '2 Días / Semana': 30000,
-            'Readaptación Kine': 40000
-          };
 
           const newSocio = {
             id: 'usr_' + Date.now(),
@@ -998,8 +1065,8 @@ import axios from 'axios';
             phone: newSocioForm.value.phone,
             birthDate: newSocioForm.value.birthDate || null,
             plan: newSocioForm.value.plan,
-            base_price: basePrices[newSocioForm.value.plan] || 50000,
-            custom_price: Number(newSocioForm.value.customPrice) || basePrices[newSocioForm.value.plan] || 50000,
+            base_price: basePrice,
+            custom_price: customPrice,
             exception_reason: newSocioForm.value.exceptionReason || null,
             due_day: 10,
             payment_status: 'al_dia',
@@ -1011,7 +1078,7 @@ import axios from 'axios';
 
           systemUsers.value.push(newSocio);
           isNewSocioModalOpen.value = false;
-          showSweetAlert('¡Socio Registrado!', `Se dio de alta a ${newSocio.name} con plan ${newSocio.plan} y cuota de $${newSocio.custom_price.toLocaleString('es-AR')}.`, 'success');
+          showSweetAlert('¡Socio Registrado (Solo Local)!', `Sin conexión al servidor: ${newSocio.name} se guardó solo en memoria local.`, 'warning');
         };
 
         const handleCreateNotice = () => {

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AthleteRecognition;
 use App\Models\Exercise;
 use App\Models\GymNotice;
+use App\Models\MedicalRecord;
 use App\Models\Membership;
 use App\Models\Payment;
 use App\Models\Routine;
@@ -93,6 +94,76 @@ class AdminManagementController extends Controller
             'success' => true,
             'members' => $members
         ]);
+    }
+
+    /**
+     * Create a new socio member with membership pricing and optional medical notes.
+     */
+    public function storeMember(Request $request)
+    {
+        $validated = $request->validate([
+            'tenant_id' => 'nullable|string',
+            'name' => 'required|string|max:120',
+            'nickname' => 'nullable|string|max:60',
+            'dni' => 'required|string|max:20|unique:users,dni',
+            'email' => 'required|email|max:120|unique:users,email',
+            'phone' => 'nullable|string|max:40',
+            'birthdate' => 'nullable|date',
+            'plan_name' => 'nullable|string|max:80',
+            'price' => 'nullable|numeric|min:0',
+            'custom_price' => 'nullable|numeric|min:0',
+            'exception_reason' => 'nullable|string|max:150',
+            'emergency_contact_name' => 'nullable|string|max:100',
+            'emergency_contact_phone' => 'nullable|string|max:40',
+            'medical_notes' => 'nullable|string|max:1000',
+            'password' => 'nullable|string|min:8',
+        ]);
+
+        $tenantId = $this->resolveTenantId($request, $validated['tenant_id'] ?? null);
+
+        $member = User::create([
+            'tenant_id' => $tenantId,
+            'name' => trim($validated['name']),
+            'nickname' => !empty($validated['nickname']) ? trim($validated['nickname']) : explode(' ', trim($validated['name']))[0],
+            'dni' => trim($validated['dni']),
+            'email' => strtolower(trim($validated['email'])),
+            'phone' => $validated['phone'] ?? null,
+            'birthdate' => $validated['birthdate'] ?? null,
+            'emergency_contact_name' => $validated['emergency_contact_name'] ?? null,
+            'emergency_contact_phone' => $validated['emergency_contact_phone'] ?? null,
+            'role' => 'socio',
+            'status' => 'active',
+            'password' => Hash::make($validated['password'] ?? 'Kineticos2026!'),
+        ]);
+
+        $basePrice = $validated['price'] ?? 50000;
+        Membership::create([
+            'user_id' => $member->id,
+            'tenant_id' => $tenantId,
+            'plan_name' => $validated['plan_name'] ?? 'Pase Libre',
+            'price' => $basePrice,
+            'custom_price' => $validated['custom_price'] ?? $basePrice,
+            'exception_reason' => $validated['exception_reason'] ?? null,
+            'due_day' => 10,
+            'payment_status' => 'al_dia',
+        ]);
+
+        if (!empty($validated['medical_notes']) || !empty($validated['emergency_contact_name'])) {
+            MedicalRecord::create([
+                'user_id' => $member->id,
+                'tenant_id' => $tenantId,
+                'emergency_contact_name' => $validated['emergency_contact_name'] ?? null,
+                'emergency_contact_phone' => $validated['emergency_contact_phone'] ?? null,
+                'kinesiologist_notes' => $validated['medical_notes'] ?? null,
+                'medical_clearance_status' => 'pendiente',
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Socio registrado en la base de datos con éxito.',
+            'member' => $member->load(['membership', 'medicalRecord']),
+        ], 201);
     }
 
     /**

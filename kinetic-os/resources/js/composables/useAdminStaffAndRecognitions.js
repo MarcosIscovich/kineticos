@@ -131,7 +131,7 @@ export function useAdminStaffAndRecognitions({
     staffList.value.push(newStaffMember);
 
     isNewStaffModalOpen.value = false;
-    showSweetAlert('¡Profesor Registrado!', `Se dio de alta a ${newStaffMember.name} con usuario DNI ${newStaffMember.dni}.`, 'success');
+    showSweetAlert('¡Profesor Registrado (Solo Local)!', `Sin conexión activa al servidor: ${newStaffMember.name} quedó guardado solo en memoria local.`, 'warning');
   };
 
   const toggleStaffStatus = (staff) => {

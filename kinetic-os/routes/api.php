@@ -34,6 +34,7 @@ Route::prefix('v1')->group(function () {
         // Panel Admin: Dashboard, Padrón y Fichas Clínicas
         Route::get('/admin/dashboard', [AdminManagementController::class, 'getDashboard']);
         Route::get('/admin/members', [AdminManagementController::class, 'getMembers']);
+        Route::post('/admin/members', [AdminManagementController::class, 'storeMember']);
         Route::post('/admin/members/{id}/pricing', [AdminManagementController::class, 'updateMemberPricing']);
 
         // Membresías & Historial de Pagos
