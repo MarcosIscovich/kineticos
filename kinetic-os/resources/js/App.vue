@@ -682,37 +682,44 @@ import axios from 'axios';
           return normalized;
         };
 
+        let syncMembersInFlight = null;
         const syncAdminMembersFromApi = async () => {
           if (!apiToken.value) return;
-          try {
-            const headers = { 'Accept': 'application/json', 'Authorization': 'Bearer ' + apiToken.value };
-            const [membersResp, staffResp] = await Promise.all([
-              fetch(apiUrl('/api/v1/admin/members'), { headers }),
-              fetch(apiUrl('/api/v1/admin/staff'), { headers })
-            ]);
-            if (membersResp.ok) {
-              const data = await membersResp.json();
-              if (Array.isArray(data.members)) {
-                data.members.forEach(m => upsertSystemUser(m));
+          if (syncMembersInFlight) return syncMembersInFlight;
+          syncMembersInFlight = (async () => {
+            try {
+              const headers = { 'Accept': 'application/json', 'Authorization': 'Bearer ' + apiToken.value };
+              const [membersResp, staffResp] = await Promise.all([
+                fetch(apiUrl('/api/v1/admin/members'), { headers }),
+                fetch(apiUrl('/api/v1/admin/staff'), { headers })
+              ]);
+              if (membersResp.ok) {
+                const data = await membersResp.json();
+                if (Array.isArray(data.members)) {
+                  data.members.forEach(m => upsertSystemUser(m));
+                }
               }
-            }
-            if (staffResp.ok) {
-              const sData = await staffResp.json();
-              if (Array.isArray(sData.staff)) {
-                sData.staff.forEach(s => {
-                  const saved = upsertSystemUser(s);
-                  const idx = staffList.value.findIndex(x => String(x.id) === String(saved.id) || (x.dni && saved.dni && x.dni === saved.dni));
-                  if (idx >= 0) {
-                    staffList.value[idx] = { ...staffList.value[idx], ...saved };
-                  } else {
-                    staffList.value.push({ shift: 'Rotativo / Ambos Turnos', ...saved });
-                  }
-                });
+              if (staffResp.ok) {
+                const sData = await staffResp.json();
+                if (Array.isArray(sData.staff)) {
+                  sData.staff.forEach(s => {
+                    const saved = upsertSystemUser(s);
+                    const idx = staffList.value.findIndex(x => String(x.id) === String(saved.id) || (x.dni && saved.dni && x.dni === saved.dni));
+                    if (idx >= 0) {
+                      staffList.value[idx] = { ...staffList.value[idx], ...saved };
+                    } else {
+                      staffList.value.push({ shift: 'Rotativo / Ambos Turnos', ...saved });
+                    }
+                  });
+                }
               }
+            } catch (e) {
+              // Static offline fallback
+            } finally {
+              syncMembersInFlight = null;
             }
-          } catch (e) {
-            // Static offline fallback
-          }
+          })();
+          return syncMembersInFlight;
         };
 
         const syncSanctumTokenInBackground = async (identifier, password) => {
@@ -1005,6 +1012,9 @@ import axios from 'axios';
           const customPrice = Number(newSocioForm.value.customPrice) || basePrice;
 
           if (apiToken.value) {
+            if (typeof Swal !== 'undefined') {
+              Swal.fire({ title: 'Guardando Socio...', text: 'Registrando en base de datos...', allowOutsideClick: false, background: '#181818', color: '#fff', didOpen: () => Swal.showLoading() });
+            }
             try {
               const resp = await fetch(apiUrl('/api/v1/admin/members'), {
                 method: 'POST',

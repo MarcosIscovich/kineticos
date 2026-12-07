@@ -71,6 +71,9 @@ export function useAdminStaffAndRecognitions({
 
     const token = getApiToken ? getApiToken() : '';
     if (token) {
+      if (typeof Swal !== 'undefined') {
+        Swal.fire({ title: 'Guardando Profesor...', text: 'Registrando en base de datos...', allowOutsideClick: false, background: '#181818', color: '#fff', didOpen: () => Swal.showLoading() });
+      }
       try {
         const resp = await fetch(apiUrl('/api/v1/admin/staff'), {
           method: 'POST',
