@@ -2061,7 +2061,16 @@ import axios from 'axios';
         // ACCESO RÁPIDO A PERFILES (TESTING FACILITADO)
         // =========================================================================
         const quickLogin = async (userId) => {
-          const target = systemUsers.value.find(u => u.id === userId);
+          const quickDemoDniMap = {
+            usr_admin: '32100456',
+            usr_staff: '35112233',
+            usr_staff_ari: '35112233',
+            usr_lucas: '38450123',
+            usr_socio_1: '38450123',
+          };
+          const target = systemUsers.value.find(
+            u => u.id === userId || (quickDemoDniMap[userId] && String(u.dni) === quickDemoDniMap[userId])
+          );
           if (target) {
             currentUser.value = target;
             isBrowsingPublic.value = false;
