@@ -1,0 +1,27 @@
+name: Supabase & Railway Keepalive
+
+on:
+  schedule:
+    # Corre cada 2 días a las 12:00 UTC (09:00 ART) para evitar pausa por inactividad en Supabase
+    - cron: '0 12 */2 * *'
+  workflow_dispatch:
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Railway /api/v1/room/live (SELECT en Supabase tenants)
+        run: |
+          status=$(curl -sS -o /tmp/room.json -w "%{http_code}" --max-time 30 "https://kineticos-backend-production.up.railway.app/api/v1/room/live")
+          echo "HTTP $status"
+          cat /tmp/room.json
+          echo ""
+          test "$status" -eq 200
+
+      - name: Ping Railway /api/v1/recognitions (SELECT en Supabase athlete_recognitions)
+        run: |
+          status=$(curl -sS -o /tmp/recognitions.json -w "%{http_code}" --max-time 30 "https://kineticos-backend-production.up.railway.app/api/v1/recognitions")
+          echo "HTTP $status"
+          cat /tmp/recognitions.json
+          echo ""
+          test "$status" -eq 200
