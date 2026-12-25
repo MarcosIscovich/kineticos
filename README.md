@@ -85,3 +85,13 @@ php artisan serve
 cd kinetic-os
 npm run dev
 ```
+
+---
+
+## Documentación Técnica y Flujo de Trabajo
+
+- **Diagramas UML y Métricas Verificadas:** [docs/ARCHITECTURE_UML.md](docs/ARCHITECTURE_UML.md)
+- **Integración Continua (CI):** `.github/workflows/ci-tests.yml` ejecuta `php artisan test` y `npm run build` automáticamente en cada `push` o `pull_request` sobre `master` / `main`.
+- **Keepalive Supabase:** `.github/workflows/supabase-keepalive.yml` ejecuta consultas `SELECT` reales cada 2 días para evitar pausas por inactividad.
+- **Flujo de Ramas:** Nuevas funcionalidades se desarrollan en ramas `feat/*` o `fix/*` y se integran vía Pull Request tras aprobar el workflow de CI.
+
