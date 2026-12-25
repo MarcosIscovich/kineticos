@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -188,5 +189,102 @@ class KineticOsApiTest extends TestCase
             'present_athletes' => [],
         ]);
         $publicRes->assertJsonStructure(['room', 'time_slot', 'date', 'capacity', 'present_athletes']);
+    }
+
+    /**
+     * Test bounded AI progression suggestion with Gemini HTTP trace & mandatory HITL gate.
+     */
+    public function test_ai_progression_suggestion_records_gemini_tokens_and_requires_hitl(): void
+    {
+        config(['services.gemini.key' => 'test-gemini-key']);
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [[
+                    'content' => [[
+                        'parts' => [[
+                            'text' => json_encode([
+                                'carga_sugerida_kg' => 62.5,
+                                'ajuste_series_reps' => '3x8 controlado con pausa de 2 s.',
+                                'criterio_clinico' => 'Progresión gradual de +2.5 kg sin dolor lumbar.',
+                            ]),
+                        ]],
+                    ]],
+                ]],
+                'usageMetadata' => [
+                    'promptTokenCount' => 145,
+                    'candidatesTokenCount' => 52,
+                ],
+            ], 200),
+        ]);
+
+        $staff = User::where('role', 'staff')->firstOrFail();
+        $socio = User::where('role', 'socio')->firstOrFail();
+        Sanctum::actingAs($staff);
+
+        $res = $this->postJson('/api/v1/rutinas/sugerir-progresion', [
+            'alumno_id' => (string) $socio->id,
+            'ejercicio' => 'Hip Thrust con Barra',
+            'peso_actual_kg' => 60,
+            'rpe' => 7,
+            'antecedentes_clinicos' => ['Hernia Lumbar L5-S1'],
+        ]);
+
+        $res->assertStatus(200)
+            ->assertJsonPath('estado_sugerencia', 'PENDIENTE_REVISION_KINESIOLOGO')
+            ->assertJsonPath('requiere_aprobacion_hitl', true)
+            ->assertJsonPath('sugerencia.carga_sugerida_kg', 62.5)
+            ->assertJsonPath('telemetry.provider', 'gemini-flash')
+            ->assertJsonPath('telemetry.model', 'gemini-2.0-flash')
+            ->assertJsonPath('telemetry.tokens_input', 145)
+            ->assertJsonPath('telemetry.tokens_output', 52)
+            ->assertJsonPath('telemetry.tokens_total', 197);
+    }
+
+    /**
+     * Test bounded AI progression suggestion with local Ollama telemetry and socio 403 block.
+     */
+    public function test_ai_progression_suggestion_supports_ollama_and_blocks_socio(): void
+    {
+        $socio = User::where('role', 'socio')->firstOrFail();
+        Sanctum::actingAs($socio);
+        $this->postJson('/api/v1/rutinas/sugerir-progresion', [
+            'alumno_id' => (string) $socio->id,
+            'ejercicio' => 'Prensa 45',
+        ])->assertStatus(403);
+
+        config([
+            'services.gemini.key' => null,
+            'services.ollama.enabled' => true,
+            'services.ollama.url' => 'http://127.0.0.1:11434/api/generate',
+            'services.ollama.model' => 'qwen3.5:4b',
+        ]);
+        Http::fake([
+            '127.0.0.1:11434/*' => Http::response([
+                'response' => json_encode([
+                    'carga_sugerida_kg' => 80,
+                    'ajuste_series_reps' => 'Mantener 4x10 con foco excéntrico.',
+                    'criterio_clinico' => 'RPE elevado: consolidar antes de subir carga.',
+                ]),
+                'prompt_eval_count' => 118,
+                'eval_count' => 44,
+            ], 200),
+        ]);
+
+        $admin = User::where('role', 'admin')->firstOrFail();
+        Sanctum::actingAs($admin);
+
+        $res = $this->postJson('/api/v1/rutinas/sugerir-progresion', [
+            'alumno_id' => (string) $socio->id,
+            'ejercicio' => 'Prensa 45',
+            'peso_actual_kg' => 80,
+            'rpe' => 9,
+        ]);
+
+        $res->assertStatus(200)
+            ->assertJsonPath('telemetry.provider', 'ollama-local')
+            ->assertJsonPath('telemetry.model', 'qwen3.5:4b')
+            ->assertJsonPath('telemetry.tokens_input', 118)
+            ->assertJsonPath('telemetry.tokens_output', 44)
+            ->assertJsonPath('telemetry.tokens_total', 162);
     }
 }

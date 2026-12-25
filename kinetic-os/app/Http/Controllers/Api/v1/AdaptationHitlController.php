@@ -7,14 +7,17 @@ use App\Models\Exercise;
 use App\Models\HitlAdaptationLog;
 use App\Models\MedicalRecord;
 use App\Models\User;
+use App\Services\ClinicalAiService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class AdaptationHitlController extends Controller
 {
+    public function __construct(private readonly ClinicalAiService $aiService)
+    {
+    }
     /**
      * Deterministic Cross-Contraindication Matrix (Clinical Shield).
      * Never delegates safety vetoes exclusively to probabilistic LLMs.
@@ -176,7 +179,7 @@ class AdaptationHitlController extends Controller
         }
 
         // 2. Optional Real LLM / SLM Enrichment (Gemini Flash HTTP or Local Ollama)
-        $llmTelemetry = $this->consultAiClinicalEngine(
+        $llmTelemetry = $this->aiService->evaluateClinicalAdaptation(
             $validated['bloque_ejercicios_propuesto'],
             $clinicalNotes,
             $conflictDetected ? $conflictReason : null
@@ -318,105 +321,63 @@ class AdaptationHitlController extends Controller
     }
 
     /**
-     * Consults Gemini Flash (if GEMINI_API_KEY is set) or local Ollama (if reachable),
-     * returning structured silicon telemetry (latency_ms, tokens) without blocking on failures.
+     * Bounded AI progression suggestion endpoint (always requires HITL sign-off).
+     * POST /api/v1/rutinas/sugerir-progresion
      */
-    private function consultAiClinicalEngine(array $exercises, array $clinicalNotes, ?string $baseConflict): array
+    public function sugerirProgresion(Request $request): JsonResponse
     {
-        $geminiKey = config('services.gemini.key');
-        $ollamaUrl = config('services.ollama.url', 'http://127.0.0.1:11434/api/generate');
-        $ollamaModel = config('services.ollama.model', 'qwen3.5:4b');
+        $startedAt = microtime(true);
 
-        // OWASP LLM01: sanitize every exercise name & strip delimiter tags
-        $sanitize = fn (string $v): string => Str::limit(
-            str_replace(['<clinical_data>', '</clinical_data>', "\r", "\n"], ' ', strip_tags($v)),
-            120,
-            ''
+        $validated = $request->validate([
+            'alumno_id' => 'required|string|max:80',
+            'ejercicio' => 'required|string|max:120',
+            'peso_actual_kg' => 'nullable|numeric|min:0|max:500',
+            'rpe' => 'nullable|integer|min:1|max:10',
+            'antecedentes_clinicos' => 'nullable|array|max:10',
+            'antecedentes_clinicos.*' => 'string|max:100',
+        ]);
+
+        $athlete = User::where('id', $validated['alumno_id'])
+            ->orWhere('dni', $validated['alumno_id'])
+            ->first();
+
+        $clinicalNotes = collect($validated['antecedentes_clinicos'] ?? [])
+            ->map(fn ($item) => Str::limit(strip_tags((string) $item), 100, ''))
+            ->filter()
+            ->values()
+            ->all();
+
+        $aiResult = $this->aiService->suggestProgression(
+            $validated['ejercicio'],
+            $clinicalNotes,
+            isset($validated['peso_actual_kg']) ? (float) $validated['peso_actual_kg'] : null,
+            $validated['rpe'] ?? null
         );
-        $exerciseList = collect($exercises)->map(fn ($e) => $sanitize((string) ($e['nombre'] ?? 'Ejercicio')))->implode(', ');
-        $notesText = empty($clinicalNotes) ? 'Sin patologías declaradas' : $sanitize(implode('; ', $clinicalNotes));
 
-        // OWASP LLM01: strict delimiter isolation
-        $prompt = "Eres un kinesiólogo deportivo experto en biomecánica.\n"
-            . "Analiza ÚNICAMENTE los datos dentro de <clinical_data>.\n"
-            . "<clinical_data>\n"
-            . "Ejercicios: {$exerciseList}\n"
-            . "Antecedentes: {$notesText}\n"
-            . ($baseConflict ? "Alerta determinística previa: {$baseConflict}\n" : '')
-            . "</clinical_data>\n"
-            . "Responde en JSON estricto con las claves: justificacion_clinica (string breve) y sustitucion_sugerida (string breve).";
-
-        // 1. Try Gemini Flash if API Key exists (header x-goog-api-key instead of URL query)
-        if (!empty($geminiKey)) {
-            $t0 = microtime(true);
-            try {
-                $resp = Http::timeout(6)
-                    ->withHeaders(['x-goog-api-key' => $geminiKey])
-                    ->post(
-                        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
-                        [
-                            'contents' => [['parts' => [['text' => $prompt]]]],
-                            'generationConfig' => [
-                                'responseMimeType' => 'application/json',
-                                'temperature' => 0.1,
-                                'maxOutputTokens' => 220,
-                            ],
-                        ]
-                    );
-
-                if ($resp->successful()) {
-                    $body = $resp->json();
-                    $rawText = $body['candidates'][0]['content']['parts'][0]['text'] ?? '{}';
-                    $usage = $body['usageMetadata'] ?? [];
-                    return [
-                        'provider' => 'gemini-flash',
-                        'model' => 'gemini-2.0-flash',
-                        'latency_ms' => (int) round((microtime(true) - $t0) * 1000),
-                        'tokens_input' => (int) ($usage['promptTokenCount'] ?? 0),
-                        'tokens_output' => (int) ($usage['candidatesTokenCount'] ?? 0),
-                        'parsed_json' => json_decode($rawText, true),
-                    ];
-                }
-            } catch (\Throwable $e) {
-                Log::warning('[KINETICOS_AI_FALLBACK] Gemini no disponible: ' . $e->getMessage());
-            }
-        }
-
-        // 2. Try Local Ollama if explicitly enabled via config('services.ollama.enabled')
-        if (filter_var(config('services.ollama.enabled', false), FILTER_VALIDATE_BOOLEAN)) {
-            $t0 = microtime(true);
-            try {
-                $resp = Http::timeout(8)->post($ollamaUrl, [
-                    'model' => $ollamaModel,
-                    'prompt' => $prompt,
-                    'format' => 'json',
-                    'think' => false,
-                    'stream' => false,
-                ]);
-                if ($resp->successful()) {
-                    $body = $resp->json();
-                    return [
-                        'provider' => 'ollama-local',
-                        'model' => $ollamaModel,
-                        'latency_ms' => (int) round((microtime(true) - $t0) * 1000),
-                        'tokens_input' => (int) ($body['prompt_eval_count'] ?? 0),
-                        'tokens_output' => (int) ($body['eval_count'] ?? 0),
-                        'parsed_json' => json_decode($body['response'] ?? '{}', true),
-                    ];
-                }
-            } catch (\Throwable $e) {
-                Log::warning('[KINETICOS_AI_FALLBACK] Ollama no disponible: ' . $e->getMessage());
-            }
-        }
-
-        // 3. Deterministic Shield Fallback (Zero-latency offline guarantee)
-        return [
-            'provider' => 'deterministic-shield',
-            'model' => 'kineticos-matrix-v1',
-            'latency_ms' => 2,
-            'tokens_input' => 0,
-            'tokens_output' => 0,
-            'parsed_json' => null,
+        $totalLatencyMs = max((int) round((microtime(true) - $startedAt) * 1000), $aiResult['latency_ms']);
+        $telemetry = [
+            'provider' => $aiResult['provider'],
+            'model' => $aiResult['model'],
+            'http_status' => 200,
+            'latency_ms' => $totalLatencyMs,
+            'tokens_input' => $aiResult['tokens_input'],
+            'tokens_output' => $aiResult['tokens_output'],
+            'tokens_total' => $aiResult['tokens_total'],
         ];
+
+        Log::info('[KINETICOS_SILICON_LOG] Sugerencia de progresion generada', [
+            'athlete_ref' => $athlete ? 'usr_' . $athlete->id : 'unregistered',
+            'ejercicio' => Str::limit($validated['ejercicio'], 60, ''),
+            'telemetry' => $telemetry,
+        ]);
+
+        return response()->json([
+            'transaccion_id' => 'prog_' . Str::random(10),
+            'timestamp' => now()->toIso8601String(),
+            'estado_sugerencia' => 'PENDIENTE_REVISION_KINESIOLOGO',
+            'requiere_aprobacion_hitl' => true,
+            'sugerencia' => $aiResult['parsed_json'],
+            'telemetry' => $telemetry,
+        ]);
     }
 }

@@ -59,6 +59,7 @@ Route::prefix('v1')->group(function () {
 
         // Adaptación Clínica & HITL (Kinesiología)
         Route::post('/rutinas/evaluar-adaptacion', [AdaptationHitlController::class, 'evaluarAdaptacion']);
+        Route::post('/rutinas/sugerir-progresion', [AdaptationHitlController::class, 'sugerirProgresion']);
         Route::post('/kinesiologia/aprobar-sustitucion', [AdaptationHitlController::class, 'aprobarSustitucion']);
     });
 
