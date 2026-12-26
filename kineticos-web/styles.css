@@ -21,10 +21,15 @@
   --ko-font-sans: 'Inter', system-ui, sans-serif;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   font-family: var(--ko-font-sans);
   background-color: var(--ko-bg);
   color: var(--ko-text);
+  overflow-x: hidden;
 }
 
 h1, h2, h3, .font-display {
@@ -35,26 +40,98 @@ h1, h2, h3, .font-display {
   font-variant-numeric: tabular-nums;
 }
 
+/* Fondo arquitectónico estilo Linear */
+.ko-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(167, 139, 250, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(167, 139, 250, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+@keyframes koAuraPulse {
+  0%, 100% { opacity: 0.55; transform: scale(1) translateY(0px); }
+  50% { opacity: 0.85; transform: scale(1.06) translateY(-8px); }
+}
+
+@keyframes koFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes koShimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+
+.ko-aura {
+  animation: koAuraPulse 7s ease-in-out infinite;
+}
+
+.ko-float {
+  animation: koFloat 5s ease-in-out infinite;
+}
+
 .ko-card {
   background-color: var(--ko-surface);
   border: 1px solid var(--ko-border);
-  border-radius: 0.75rem;
+  border-radius: 0.875rem;
+  position: relative;
+  overflow: hidden;
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), border-color 240ms ease, background-color 240ms ease;
+}
+
+.ko-card-interactive::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(360px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(139, 92, 246, 0.14), transparent 65%);
+  opacity: 0;
+  transition: opacity 250ms ease;
+  pointer-events: none;
+}
+
+.ko-card-interactive:hover::before {
+  opacity: 1;
+}
+
+.ko-card-interactive:hover {
+  transform: translateY(-3px);
+  border-color: rgba(139, 92, 246, 0.55);
+  background-color: var(--ko-surface-hover);
 }
 
 .ko-btn-primary {
   background-color: var(--ko-primary);
   color: #FFFFFF;
-  transition: background-color 150ms ease, box-shadow 150ms ease;
+  position: relative;
+  overflow: hidden;
+  transition: transform 160ms ease, background-color 160ms ease, box-shadow 200ms ease;
 }
 
 .ko-btn-primary:hover {
   background-color: var(--ko-primary-hover);
   box-shadow: var(--ko-primary-glow);
+  transform: translateY(-1px);
+}
+
+.ko-btn-primary::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  transform: translateX(-120%);
+}
+
+.ko-btn-primary:hover::after {
+  animation: koShimmer 0.75s ease forwards;
 }
 
 .ko-table tr {
   border-bottom: 1px solid var(--ko-border);
-  transition: background-color 120ms ease;
+  transition: background-color 140ms ease;
 }
 
 .ko-table tbody tr:hover {
@@ -74,4 +151,16 @@ h1, h2, h3, .font-display {
 .ko-badge-danger {
   color: var(--ko-status-danger-text);
   background-color: var(--ko-status-danger-bg);
+}
+
+/* Scroll reveal */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1), transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }

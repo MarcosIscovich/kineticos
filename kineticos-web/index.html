@@ -14,32 +14,34 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/styles.css">
 </head>
-<body class="min-h-screen antialiased selection:bg-[#8B5CF6] selection:text-white">
+<body class="min-h-screen bg-[#13111C] text-[#F5F3FF] antialiased selection:bg-[#8B5CF6] selection:text-white">
 
-  <!-- LANDING PÚBLICA DE KINETICOS (SOLO DEMOS + INSTALACIÓN, SIN LOGIN PÚBLICO) -->
-  <div id="landing-view">
-    <header class="sticky top-0 z-40 bg-[#13111C]/90 backdrop-blur-md border-b border-[#2E2844]">
+  <!-- LANDING PÚBLICA DE KINETICOS -->
+  <div id="landing-view" class="relative ko-grid-bg">
+    <!-- Glow ambiental superior -->
+    <div class="pointer-events-none fixed inset-x-0 -top-40 flex justify-center overflow-hidden z-0">
+      <div class="w-[780px] h-[380px] rounded-full bg-gradient-to-tr from-[#8B5CF6]/25 via-[#FB7185]/15 to-transparent blur-3xl ko-aura"></div>
+    </div>
+
+    <header class="sticky top-0 z-40 bg-[#13111C]/80 backdrop-blur-xl border-b border-[#2E2844]">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
           <img src="/logo-kineticos.png" alt="KineticOS" class="w-9 h-9 rounded-xl object-contain bg-[#13111C] border border-[#2E2844] p-1">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="font-display font-bold text-base tracking-tight text-[#F5F3FF]">Kinetic<span class="text-[#8B5CF6]">OS</span></span>
-              <span class="hidden sm:inline-block text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-[#1D192B] border border-[#2E2844] text-[#C4B5FD]">Plataforma SaaS</span>
-            </div>
-            <p class="text-[11px] text-[#A78BFA] hidden md:block">Sistema Operativo para Gimnasios &amp; Centros de Entrenamiento</p>
+          <div class="flex items-center gap-2.5">
+            <span class="font-display font-bold text-base sm:text-lg tracking-tight text-[#F5F3FF]">Kinetic<span class="text-[#8B5CF6]">OS</span></span>
+            <span class="hidden sm:inline-block text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-[#1D192B] border border-[#2E2844] text-[#A78BFA]">Plataforma SaaS</span>
           </div>
         </div>
 
-        <nav class="hidden md:flex items-center gap-6 text-xs font-semibold text-[#C4B5FD]">
-          <a href="#modulos" class="hover:text-white transition">Funcionalidades</a>
-          <a href="#demos" class="hover:text-white transition">Demo por Rol</a>
-          <a href="#alta-gimnasio" class="hover:text-white transition">Cómo Contratar</a>
-          <a href="#instalar" class="hover:text-white transition">Instalar App</a>
+        <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-[#A78BFA]">
+          <a href="#modulos" class="hover:text-[#F5F3FF] transition">Funcionalidades</a>
+          <a href="#demos" class="hover:text-[#F5F3FF] transition">Demo Interactiva</a>
+          <a href="#alta-gimnasio" class="hover:text-[#F5F3FF] transition">Cómo Arranca</a>
+          <a href="#instalar" class="hover:text-[#F5F3FF] transition">Instalar PWA</a>
         </nav>
 
         <div class="flex items-center gap-2">
-          <a href="#demos" class="px-3.5 py-2 rounded-xl bg-[#1D192B] hover:bg-[#2E2844] border border-[#2E2844] text-xs font-bold text-[#F5F3FF] transition">
+          <a href="#demos" class="px-3.5 py-2 rounded-xl bg-[#1D192B] hover:bg-[#241F36] border border-[#2E2844] text-xs font-semibold text-[#F5F3FF] transition">
             Ver Demo
           </a>
           <button onclick="triggerInstall()" class="ko-btn-primary px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">
@@ -50,276 +52,351 @@
     </header>
 
     <!-- Hero -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-14 pb-16 grid lg:grid-cols-12 gap-10 items-center">
-      <div class="lg:col-span-7 space-y-6">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1D192B] border border-[#2E2844] text-xs font-semibold text-[#FB7185]">
-          <span class="w-2 h-2 rounded-full bg-[#FB7185] animate-pulse"></span>
-          <span>Cupos en vivo · Rutinas anatómicas · Multi-gimnasio</span>
+    <section class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-14 pb-20 grid lg:grid-cols-12 gap-12 items-center">
+      <div class="lg:col-span-6 space-y-6" data-reveal>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1D192B] border border-[#2E2844] text-xs font-medium text-[#F5F3FF]">
+          <span class="w-2 h-2 rounded-full bg-[#FB7185] animate-ping"></span>
+          <span>Cupos · Rutinas Anatómicas · Multi-Gimnasio</span>
         </div>
 
-        <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-[1.1] text-[#F5F3FF]">
-          La App y Gestión Integral para
-          <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#8B5CF6] to-[#FB7185]">Gimnasios Modernos</span>
+        <h1 class="font-display text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-tight leading-[1.06] text-[#F5F3FF]">
+          El sistema operativo para
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#8B5CF6] via-[#C4B5FD] to-[#FB7185]">gimnasios que crecen en serio</span>
         </h1>
 
-        <p class="text-sm sm:text-base text-[#C4B5FD]/85 leading-relaxed max-w-2xl">
-          Administrá turnos con cupo estricto o no, vos elegís, entregá rutinas con <strong class="text-white">23 láminas anatómicas claras</strong>, controlá cuotas sin planillas y sumá <strong class="text-white">asistencia opcional con IA</strong> cuando un alumno declara una lesión. Cuando un gimnasio contrata KineticOS, recibe su cuenta inicial y su QR propio para instalar la app y personalizarla.
+        <p class="text-sm sm:text-base text-[#A78BFA] leading-relaxed max-w-xl">
+          Administrá turnos con cupo estricto o libre, armá rutinas personalizadas con <strong class="text-[#F5F3FF]">23 láminas anatómicas</strong>, seguí series, kilos y RPE desde el celular, y sumá <strong class="text-[#F5F3FF]">asistencia opcional con IA</strong> ante lesiones.
         </p>
 
         <div class="flex flex-wrap gap-3 pt-1">
-          <a href="#demos" class="px-6 py-3 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#7C3AED] hover:from-[#7C3AED] hover:to-[#6D28D9] text-white text-sm font-extrabold transition shadow-lg shadow-violet-500/30">
-            ▶ Explorar Demo por Rol
+          <a href="#demos" class="ko-btn-primary px-6 py-3 rounded-xl text-sm font-semibold inline-flex items-center gap-2">
+            <span>▶ Probar Demo por Rol</span>
           </a>
-          <button onclick="triggerInstall()" class="px-5 py-3 rounded-xl bg-[#1D192B] hover:bg-[#2E2844] border border-[#2E2844] text-[#F5F3FF] text-sm font-bold transition cursor-pointer">
+          <button onclick="triggerInstall()" class="px-5 py-3 rounded-xl bg-[#1D192B] hover:bg-[#241F36] border border-[#2E2844] text-[#F5F3FF] text-sm font-semibold transition cursor-pointer">
             ⬇ Instalar App (PWA)
           </button>
         </div>
 
-        <p class="text-xs text-[#A78BFA]/75">
-          ¿Ya contrataste KineticOS para tu gimnasio? Instalá la app con el QR que te enviamos, ingresá con tu contraseña temporal y definí tu clave personal en el primer acceso.
-        </p>
+        <!-- Métricas rápidas -->
+        <div class="grid grid-cols-3 gap-4 pt-4 border-t border-[#2E2844]/80 max-w-md">
+          <div>
+            <div class="font-display text-2xl font-bold text-[#F5F3FF] tabular-nums" data-count="23">0</div>
+            <div class="text-[11px] text-[#A78BFA]">Láminas anatómicas</div>
+          </div>
+          <div>
+            <div class="font-display text-2xl font-bold text-[#F5F3FF] tabular-nums" data-count="3">0</div>
+            <div class="text-[11px] text-[#A78BFA]">Roles integrados</div>
+          </div>
+          <div>
+            <div class="font-display text-2xl font-bold text-[#34D399] tabular-nums">100%</div>
+            <div class="text-[11px] text-[#A78BFA]">Marca adaptable</div>
+          </div>
+        </div>
       </div>
 
-      <!-- Flujo de Alta Real para Gimnasios -->
-      <div id="alta-gimnasio" class="lg:col-span-5">
-        <div class="bg-[#1D192B] border border-[#2E2844] rounded-3xl p-6 space-y-4 shadow-2xl shadow-violet-950/50">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-mono uppercase tracking-wider text-[#A78BFA]">Así arranca tu gimnasio</span>
-            <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-[#FB7185]/15 border border-[#FB7185]/40 text-[#FB7185] font-bold">Alta Guiada</span>
+      <!-- Mockup Interactivo Animado del Producto -->
+      <div class="lg:col-span-6 relative" data-reveal>
+        <div class="ko-card p-5 space-y-4 ko-float">
+          <!-- Barra superior ventana -->
+          <div class="flex items-center justify-between border-b border-[#2E2844] pb-3">
+            <div class="flex items-center gap-2.5">
+              <img src="/logo-kineticos.png" alt="KineticOS" class="w-6 h-6 rounded-lg bg-[#13111C] border border-[#2E2844] p-0.5">
+              <span class="font-display text-xs font-bold text-[#F5F3FF]">Kinetic<span class="text-[#8B5CF6]">OS</span> · Sala en Vivo</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-medium ko-badge-ok tabular-nums">● En vivo · 18:00 hs</span>
+            </div>
           </div>
 
-          <div class="space-y-3 text-xs">
-            <div class="bg-[#13111C] border border-[#2E2844] rounded-2xl p-4 flex items-start gap-3">
-              <div class="w-7 h-7 rounded-lg bg-[#8B5CF6]/20 text-[#8B5CF6] font-black flex items-center justify-center shrink-0">1</div>
-              <div>
-                <div class="font-bold text-white">Creamos tu gimnasio y tu cuenta Dueño</div>
-                <div class="text-[#C4B5FD]/75 mt-0.5">Cargamos tus datos iniciales (ej. correo + clave temporal) y te enviamos el <strong>QR exclusivo</strong> de tu gimnasio.</div>
-              </div>
+          <!-- KPIs mini -->
+          <div class="grid grid-cols-3 gap-3 tabular-nums">
+            <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-3">
+              <div class="text-[10px] text-[#A78BFA]">Cupo actual</div>
+              <div class="font-display text-lg font-bold text-[#F5F3FF] mt-0.5">10 / 12</div>
             </div>
-            <div class="bg-[#13111C] border border-[#2E2844] rounded-2xl p-4 flex items-start gap-3">
-              <div class="w-7 h-7 rounded-lg bg-[#8B5CF6]/20 text-[#8B5CF6] font-black flex items-center justify-center shrink-0">2</div>
-              <div>
-                <div class="font-bold text-white">Instalás por QR y cambiás tu contraseña</div>
-                <div class="text-[#C4B5FD]/75 mt-0.5">En tu primer ingreso el sistema te pide definir una contraseña personal antes de abrir tu panel.</div>
-              </div>
+            <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-3">
+              <div class="text-[10px] text-[#A78BFA]">Cuotas al día</div>
+              <div class="font-display text-lg font-bold text-[#34D399] mt-0.5">94%</div>
             </div>
-            <div class="bg-[#13111C] border border-[#2E2844] rounded-2xl p-4 flex items-start gap-3">
-              <div class="w-7 h-7 rounded-lg bg-[#FB7185]/20 text-[#FB7185] font-black flex items-center justify-center shrink-0">3</div>
-              <div>
-                <div class="font-bold text-white">Configurás paleta, logo, staff y alumnos</div>
-                <div class="text-[#C4B5FD]/75 mt-0.5">Solo ves los módulos de tu rol. Si no cargás una página web, la app no muestra enlaces web externos.</div>
-              </div>
+            <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-3">
+              <div class="text-[10px] text-[#A78BFA]">RPE promedio</div>
+              <div class="font-display text-lg font-bold text-[#FB7185] mt-0.5">7.4</div>
             </div>
+          </div>
+
+          <!-- Filas vivas -->
+          <div class="bg-[#13111C] border border-[#2E2844] rounded-xl overflow-hidden">
+            <table class="w-full text-left text-xs ko-table">
+              <thead>
+                <tr class="text-[10px] uppercase text-[#A78BFA]">
+                  <th class="px-3.5 py-2.5">Alumno</th>
+                  <th class="px-3.5 py-2.5">Rutina</th>
+                  <th class="px-3.5 py-2.5">Estado</th>
+                </tr>
+              </thead>
+              <tbody class="tabular-nums">
+                <tr>
+                  <td class="px-3.5 py-2.5 font-medium text-[#F5F3FF]">Lucas Martínez</td>
+                  <td class="px-3.5 py-2.5 text-[#A78BFA]">Día A · 4×10 (60 kg)</td>
+                  <td class="px-3.5 py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] ko-badge-ok">Al día</span></td>
+                </tr>
+                <tr>
+                  <td class="px-3.5 py-2.5 font-medium text-[#F5F3FF]">Ana Suárez</td>
+                  <td class="px-3.5 py-2.5 text-[#A78BFA]">Adaptada · Lumbar</td>
+                  <td class="px-3.5 py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] ko-badge-warn">Por vencer</span></td>
+                </tr>
+                <tr>
+                  <td class="px-3.5 py-2.5 font-medium text-[#F5F3FF]">Felipe Gómez</td>
+                  <td class="px-3.5 py-2.5 text-[#A78BFA]">Fuerza Base · Sem 3</td>
+                  <td class="px-3.5 py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] ko-badge-danger">Vencida</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Notificación IA flotante -->
+          <div class="bg-[#241F36] border border-[#8B5CF6]/40 rounded-xl p-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-2 h-2 rounded-full bg-[#FB7185] shrink-0"></span>
+              <span class="text-[11px] text-[#F5F3FF] truncate"><strong>Sugerencia IA:</strong> Sustituir Peso Muerto por Hip Thrust (molestia lumbar).</span>
+            </div>
+            <span class="text-[10px] font-mono text-[#A78BFA] shrink-0">Opcional</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Funcionalidades -->
-    <section id="modulos" class="max-w-7xl mx-auto px-4 sm:px-6 py-12 border-t border-[#2E2844]">
-      <div class="mb-8">
+    <!-- Bento Grid de Funcionalidades -->
+    <section id="modulos" class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-16 border-t border-[#2E2844]">
+      <div class="mb-10" data-reveal>
         <span class="text-xs font-mono uppercase tracking-wider text-[#FB7185]">Todo lo que puede hacer el sistema</span>
-        <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">Funciones reales para operar todo tu gimnasio</h2>
+        <h2 class="font-display text-2xl sm:text-4xl font-bold text-[#F5F3FF] mt-1">Funciones reales para operar todo tu gimnasio</h2>
       </div>
 
       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div class="bg-[#1D192B] border border-[#2E2844] rounded-2xl p-5 space-y-2">
-          <div class="text-xs font-mono font-bold text-[#8B5CF6]">01 · RUTINAS PERSONALIZADAS</div>
-          <h3 class="text-base font-bold text-white">Planificación por alumno y por bloques</h3>
-          <p class="text-xs text-[#C4B5FD]/80 leading-relaxed">Armá rutinas a medida por alumno con bloques de entrenamiento, series, repeticiones, tiempos de descanso, cargas sugeridas en kg, RIR/RPE y control de vigencia por semanas con historial de fases.</p>
+        <!-- Destacada 2 cols: Rutinas Personalizadas & Plantillas -->
+        <div class="sm:col-span-2 ko-card ko-card-interactive p-6 flex flex-col justify-between gap-4" data-reveal>
+          <div class="space-y-2">
+            <div class="text-xs font-mono font-semibold text-[#8B5CF6]">01 · RUTINAS PERSONALIZADAS Y ESTÁNDAR</div>
+            <h3 class="font-display text-lg font-bold text-[#F5F3FF]">Planificación por bloques, plantillas globales y vigencia por semanas</h3>
+            <p class="text-xs sm:text-sm text-[#A78BFA] leading-relaxed max-w-2xl">Armá rutinas personalizadas por alumno (series, repeticiones, descanso, kilos sugeridos y RIR/RPE) o creá rutinas estándar reutilizables en tu biblioteca global con historial de fases.</p>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5 pt-2 text-[11px] tabular-nums">
+            <div class="bg-[#13111C] border border-[#2E2844] rounded-lg px-3 py-2">
+              <span class="text-[#A78BFA] block">Bloque 1</span>
+              <strong class="text-[#F5F3FF]">Activación · 3×12</strong>
+            </div>
+            <div class="bg-[#13111C] border border-[#2E2844] rounded-lg px-3 py-2">
+              <span class="text-[#A78BFA] block">Bloque 2</span>
+              <strong class="text-[#F5F3FF]">Fuerza · 4×8 (75 kg)</strong>
+            </div>
+            <div class="bg-[#13111C] border border-[#2E2844] rounded-lg px-3 py-2">
+              <span class="text-[#A78BFA] block">Vigencia</span>
+              <strong class="text-[#34D399]">Semana 3 / 6</strong>
+            </div>
+          </div>
         </div>
 
-        <div class="bg-[#1D192B] border border-[#2E2844] rounded-2xl p-5 space-y-2">
-          <div class="text-xs font-mono font-bold text-[#8B5CF6]">02 · RUTINAS ESTÁNDAR (PLANTILLAS)</div>
-          <h3 class="text-base font-bold text-white">Biblioteca de plantillas reutilizables</h3>
-          <p class="text-xs text-[#C4B5FD]/80 leading-relaxed">Creá rutinas estándar y guardalas en tu biblioteca global para asignarlas en segundos a nuevos socios o usarlas como base para personalizarlas.</p>
+        <div class="ko-card ko-card-interactive p-6 space-y-2" data-reveal>
+          <div class="text-xs font-mono font-semibold text-[#8B5CF6]">02 · EJERCICIOS PROPIOS</div>
+          <h3 class="font-display text-base font-bold text-[#F5F3FF]">Banco propio + 23 láminas</h3>
+          <p class="text-xs text-[#A78BFA] leading-relaxed">Creá tus propios ejercicios y grupos musculares, sumá explicaciones simples para principiantes y láminas anatómicas uniformes.</p>
         </div>
 
-        <div class="bg-[#1D192B] border border-[#2E2844] rounded-2xl p-5 space-y-2">
-          <div class="text-xs font-mono font-bold text-[#8B5CF6]">03 · EJERCICIOS PROPIOS &amp; LÁMINAS</div>
-          <h3 class="text-base font-bold text-white">Banco de ejercicios propio + 23 láminas</h3>
-          <p class="text-xs text-[#C4B5FD]/80 leading-relaxed">Creá tus propios ejercicios y grupos musculares, sumá indicaciones simples para principiantes y mostrá láminas anatómicas uniformes con el músculo activo.</p>
+        <div class="ko-card ko-card-interactive p-6 space-y-2" data-reveal>
+          <div class="text-xs font-mono font-semibold text-[#FB7185]">03 · SEGUIMIENTO DE ALUMNOS</div>
+          <h3 class="font-display text-base font-bold text-[#F5F3FF]">Series, kilos, RPE y asistencia</h3>
+          <p class="text-xs text-[#A78BFA] leading-relaxed">El alumno tilda cada serie en su celular, registra peso real (kg), RPE y descanso; el profe sigue vigencia, lesiones y cuotas.</p>
         </div>
 
-        <div class="bg-[#1D192B] border border-[#2E2844] rounded-2xl p-5 space-y-2">
-          <div class="text-xs font-mono font-bold text-[#FB7185]">04 · SEGUIMIENTO DE ALUMNOS</div>
-          <h3 class="text-base font-bold text-white">Series, kilos, RPE, ficha y asistencia</h3>
-          <p class="text-xs text-[#C4B5FD]/80 leading-relaxed">El alumno registra en el celular cada serie tildada, peso real levantado (kg), esfuerzo percibido (RPE), cronómetro de sesión y descanso; y el profe sigue vigencia de rutina, lesiones, asistencia y cuotas.</p>
+        <div class="ko-card ko-card-interactive p-6 space-y-2" data-reveal>
+          <div class="text-xs font-mono font-semibold text-[#8B5CF6]">04 · SALA EN VIVO &amp; CUPOS</div>
+          <h3 class="font-display text-base font-bold text-[#F5F3FF]">Cupo estricto o libre por turno</h3>
+          <p class="text-xs text-[#A78BFA] leading-relaxed">Configurá el máximo de alumnos por horario si trabajás con cupo, gestioná reservas fijas o puntuales y controlá sala en vivo.</p>
         </div>
 
-        <div class="bg-[#1D192B] border border-[#2E2844] rounded-2xl p-5 space-y-2">
-          <div class="text-xs font-mono font-bold text-[#8B5CF6]">05 · SALA EN VIVO &amp; CUPOS</div>
-          <h3 class="text-base font-bold text-white">Control estricto de cupos por horario</h3>
-          <p class="text-xs text-[#C4B5FD]/80 leading-relaxed">Configurá el máximo de alumnos por turno (ej. 12 por hora), gestioná reservas fijas o puntuales y visualizá en vivo quién está entrenando en sala.</p>
+        <div class="ko-card ko-card-interactive p-6 space-y-2" data-reveal>
+          <div class="text-xs font-mono font-semibold text-[#FB7185]">05 · ASISTENCIA IA OPCIONAL</div>
+          <h3 class="font-display text-base font-bold text-[#F5F3FF]">Sugerencias ante lesiones</h3>
+          <p class="text-xs text-[#A78BFA] leading-relaxed">Si un alumno tiene cargada una molestia o limitación, la IA sugiere alternativas seguras y progresiones al profesor.</p>
         </div>
 
-        <div class="bg-[#1D192B] border border-[#2E2844] rounded-2xl p-5 space-y-2">
-          <div class="text-xs font-mono font-bold text-[#FB7185]">06 · ASISTENCIA IA OPCIONAL</div>
-          <h3 class="text-base font-bold text-white">Sugerencias ante lesiones o limitaciones</h3>
-          <p class="text-xs text-[#C4B5FD]/80 leading-relaxed">Si un alumno tiene cargada una molestia o lesión, el sistema alerta al profesor y la IA sugiere ejercicios alternativos y progresiones seguras.</p>
+        <div class="ko-card ko-card-interactive p-6 space-y-2" data-reveal>
+          <div class="text-xs font-mono font-semibold text-[#8B5CF6]">06 · COBRANZAS &amp; ACUERDOS</div>
+          <h3 class="font-display text-base font-bold text-[#F5F3FF]">Cuotas, pagos y excepciones</h3>
+          <p class="text-xs text-[#A78BFA] leading-relaxed">Registrá cobros en efectivo o transferencia, aplicá aranceles diferenciados con motivo y controlá vencimientos sin Excel.</p>
         </div>
 
-        <div class="bg-[#1D192B] border border-[#2E2844] rounded-2xl p-5 space-y-2">
-          <div class="text-xs font-mono font-bold text-[#8B5CF6]">07 · COBRANZAS &amp; EXCEPCIONES</div>
-          <h3 class="text-base font-bold text-white">Cuotas, medios de pago y acuerdos</h3>
-          <p class="text-xs text-[#C4B5FD]/80 leading-relaxed">Registrá pagos en efectivo o transferencia, aplicá aranceles diferenciados con motivo y controlá vencimientos sin planillas externas.</p>
-        </div>
-
-        <div class="bg-[#1D192B] border border-[#2E2844] rounded-2xl p-5 space-y-2">
-          <div class="text-xs font-mono font-bold text-[#8B5CF6]">08 · STAFF, AVISOS &amp; LOGROS</div>
-          <h3 class="text-base font-bold text-white">Gestión de profesores y comunidad</h3>
-          <p class="text-xs text-[#C4B5FD]/80 leading-relaxed">Administrá tu equipo de profesores, publicá avisos en cartelera, reconocimientos a atletas y seguimiento de nuevos interesados.</p>
-        </div>
-
-        <div class="bg-[#1D192B] border border-[#2E2844] rounded-2xl p-5 space-y-2">
-          <div class="text-xs font-mono font-bold text-[#FB7185]">09 · BRANDING, QR &amp; WEB PROPIA</div>
-          <h3 class="text-base font-bold text-white">Paleta de colores, logo y QR propios</h3>
-          <p class="text-xs text-[#C4B5FD]/80 leading-relaxed">Elegí los colores y logo de tu gimnasio, descargá un QR fijo para recepción y enlazá tu página web (si tenés una) directo en el menú de la app.</p>
+        <div class="sm:col-span-2 ko-card ko-card-interactive p-6 flex flex-col justify-between gap-3" data-reveal>
+          <div class="space-y-2">
+            <div class="text-xs font-mono font-semibold text-[#FB7185]">07 · BRANDING PROPIO, QR Y WEB OPCIONAL</div>
+            <h3 class="font-display text-lg font-bold text-[#F5F3FF]">Tu paleta de colores, tu logo y tu QR en recepción</h3>
+            <p class="text-xs sm:text-sm text-[#A78BFA] leading-relaxed">Cada gimnasio elige sus colores desde una paleta, sube su logo y descarga su QR fijo para instalar la app. Si además tenés página web, podés enlazarla directo en el menú interno.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1 text-[11px]">
+            <span class="px-2.5 py-1 rounded-lg bg-[#13111C] border border-[#2E2844] text-[#F5F3FF]">Paleta configurable</span>
+            <span class="px-2.5 py-1 rounded-lg bg-[#13111C] border border-[#2E2844] text-[#F5F3FF]">Logo propio en DB</span>
+            <span class="px-2.5 py-1 rounded-lg bg-[#13111C] border border-[#2E2844] text-[#F5F3FF]">QR PNG descargable</span>
+            <span class="px-2.5 py-1 rounded-lg bg-[#13111C] border border-[#2E2844] text-[#F5F3FF]">Staff, Avisos y Logros</span>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Demo Interactiva por Rol (sin necesidad de login) -->
-    <section id="demos" class="max-w-7xl mx-auto px-4 sm:px-6 py-12 border-t border-[#2E2844]">
-      <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <!-- Demo Interactiva por Rol -->
+    <section id="demos" class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-16 border-t border-[#2E2844]">
+      <div class="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4" data-reveal>
         <div>
-          <span class="text-xs font-mono uppercase tracking-wider text-[#8B5CF6]">Demo Interactiva Sin Registro</span>
-          <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">Qué ve cada rol dentro de la app</h2>
+          <span class="text-xs font-mono uppercase tracking-wider text-[#8B5CF6]">Demo Interactiva</span>
+          <h2 class="font-display text-2xl sm:text-4xl font-bold text-[#F5F3FF] mt-1">Probá cómo ve la app cada rol</h2>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="selectDemoRole('admin')" id="demo-tab-admin" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#8B5CF6] text-white cursor-pointer transition">Dueño / Admin</button>
-          <button onclick="selectDemoRole('staff')" id="demo-tab-staff" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#1D192B] border border-[#2E2844] text-[#C4B5FD] cursor-pointer transition">Profesor</button>
-          <button onclick="selectDemoRole('socio')" id="demo-tab-socio" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#1D192B] border border-[#2E2844] text-[#C4B5FD] cursor-pointer transition">Alumno</button>
+          <button onclick="selectDemoRole('admin')" id="demo-tab-admin" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#8B5CF6] text-white cursor-pointer transition">Dueño / Admin</button>
+          <button onclick="selectDemoRole('staff')" id="demo-tab-staff" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#1D192B] border border-[#2E2844] text-[#A78BFA] hover:text-[#F5F3FF] cursor-pointer transition">Profesor</button>
+          <button onclick="selectDemoRole('socio')" id="demo-tab-socio" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#1D192B] border border-[#2E2844] text-[#A78BFA] hover:text-[#F5F3FF] cursor-pointer transition">Alumno (Interactivo)</button>
         </div>
       </div>
 
-      <div id="demo-panel" class="bg-[#1D192B] border border-[#2E2844] rounded-3xl p-6 sm:p-8 grid lg:grid-cols-12 gap-6 items-center">
+      <div id="demo-panel" class="ko-card p-6 sm:p-8 grid lg:grid-cols-12 gap-8 items-center transition-opacity duration-200" data-reveal>
         <div class="lg:col-span-6 space-y-4">
-          <span id="demo-role-badge" class="inline-block text-[10px] font-mono uppercase px-2.5 py-1 rounded-full bg-[#8B5CF6]/20 text-[#C4B5FD] border border-[#8B5CF6]/40">Vista Dueño / Administrador</span>
-          <h3 id="demo-role-title" class="text-xl font-black text-white">Control total del gimnasio, cuotas e identidad</h3>
-          <p id="demo-role-desc" class="text-sm text-[#C4B5FD]/85 leading-relaxed">Gestioná el padrón de socios, cobros y excepciones, profesores, cupos por horario, rutinas estándar/personalizadas y la paleta de colores + QR de tu gimnasio.</p>
-          <ul id="demo-role-list" class="space-y-2 text-xs text-gray-200">
-            <li>• Sala en Vivo con límite de cupo por turno</li>
+          <span id="demo-role-badge" class="inline-block text-[10px] font-mono uppercase px-2.5 py-1 rounded-full bg-[#8B5CF6]/20 text-[#F5F3FF] border border-[#8B5CF6]/40">Vista Dueño / Administrador</span>
+          <h3 id="demo-role-title" class="font-display text-2xl font-bold text-[#F5F3FF]">Control total del gimnasio, cuotas e identidad</h3>
+          <p id="demo-role-desc" class="text-sm text-[#A78BFA] leading-relaxed">Gestioná el padrón de socios, cobros y excepciones, profesores, cupos por horario, rutinas estándar/personalizadas y la paleta de colores + QR de tu gimnasio.</p>
+          <ul id="demo-role-list" class="space-y-2 text-xs text-[#F5F3FF]">
+            <li>• Sala en Vivo con límite de cupo o modo libre</li>
             <li>• Padrón de Socios, Cobranzas y Acuerdos especiales</li>
             <li>• Identidad Visual (paleta, logo, QR descargable y URL web opcional)</li>
           </ul>
+          <div class="pt-2">
+            <a href="/dashboard.html" class="inline-flex items-center gap-2 text-xs font-semibold text-[#8B5CF6] hover:text-[#FB7185] transition">
+              Abrir vista completa del Layout Base →
+            </a>
+          </div>
         </div>
         <div class="lg:col-span-6 bg-[#13111C] border border-[#2E2844] rounded-2xl p-5 space-y-3">
           <div class="flex items-center justify-between text-xs border-b border-[#2E2844] pb-3">
-            <span id="demo-mock-header" class="font-bold text-white">FitnesPro · Panel Admin</span>
-            <a href="/dashboard.html" class="text-[11px] font-semibold text-[#8B5CF6] hover:text-[#FB7185] transition">Abrir Layout Base →</a>
+            <span id="demo-mock-header" class="font-display font-bold text-[#F5F3FF]">FitnesPro · Panel Admin</span>
+            <span class="text-[10px] font-mono text-[#FB7185]">Interactivo</span>
           </div>
           <div id="demo-mock-cards" class="grid grid-cols-2 gap-3 text-xs tabular-nums">
             <div class="bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844]">
-              <div class="text-[#A78BFA] text-[10px] uppercase font-bold">Sala 18:00 hs</div>
-              <div class="text-lg font-black text-white mt-1">10 / 12 cupos</div>
+              <div class="text-[#A78BFA] text-[10px] uppercase font-semibold">Sala 18:00 hs</div>
+              <div class="font-display text-lg font-bold text-[#F5F3FF] mt-1">10 / 12 cupos</div>
             </div>
             <div class="bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844]">
-              <div class="text-[#A78BFA] text-[10px] uppercase font-bold">Cuotas al día</div>
-              <div class="text-lg font-black text-emerald-400 mt-1">94% activas</div>
+              <div class="text-[#A78BFA] text-[10px] uppercase font-semibold">Cuotas al día</div>
+              <div class="font-display text-lg font-bold text-[#34D399] mt-1">94% activas</div>
             </div>
             <div class="col-span-2 bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844] flex items-center justify-between">
-              <span class="text-gray-200 font-semibold">QR fijo del gimnasio listo para recepción</span>
-              <span class="px-2 py-1 rounded bg-[#8B5CF6]/20 text-[#C4B5FD] font-mono text-[10px]">PNG 320px</span>
+              <span class="text-[#F5F3FF] font-medium">QR fijo del gimnasio listo para recepción</span>
+              <span class="px-2 py-1 rounded bg-[#8B5CF6]/20 text-[#F5F3FF] font-mono text-[10px]">PNG 320px</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Guía Instalación -->
-    <section id="instalar" class="max-w-7xl mx-auto px-4 sm:px-6 py-12 border-t border-[#2E2844]">
-      <div class="bg-[#1D192B] border border-[#2E2844] rounded-3xl p-6 sm:p-8 space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <span class="text-xs font-mono uppercase tracking-wider text-[#FB7185]">Instalación directa PWA</span>
-            <h2 class="text-xl sm:text-2xl font-black text-white mt-1">Instalá KineticOS en tu celular o PC</h2>
-            <p class="text-xs text-[#C4B5FD]/80 mt-1">Si tu gimnasio ya usa KineticOS, instalá la app y entrá con la cuenta que te entregó tu entrenador o dueño.</p>
-          </div>
-          <button onclick="triggerInstall()" class="px-5 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-xs font-extrabold transition shrink-0 cursor-pointer">
-            ⬇ Instalar Ahora
-          </button>
+    <!-- Cómo arranca un gimnasio + Instalación PWA -->
+    <section id="alta-gimnasio" class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-16 border-t border-[#2E2844] grid lg:grid-cols-2 gap-6">
+      <div class="ko-card p-6 sm:p-8 space-y-5" data-reveal>
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-[#8B5CF6]">Onboarding Real</span>
+          <h2 class="font-display text-2xl font-bold text-[#F5F3FF] mt-1">Así arranca tu gimnasio</h2>
         </div>
-
-        <div class="grid sm:grid-cols-3 gap-4 text-xs text-[#C4B5FD]/85">
-          <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-4">
-            <strong class="text-white block mb-1">Android (Chrome)</strong>
-            Tocá el menú <code class="text-[#FB7185]">⋮</code> → <em>"Instalar aplicación"</em> o <em>"Agregar a pantalla principal"</em>.
+        <div class="space-y-3 text-xs">
+          <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-4 flex items-start gap-3">
+            <span class="w-6 h-6 rounded-lg bg-[#8B5CF6]/20 text-[#8B5CF6] font-bold flex items-center justify-center shrink-0 tabular-nums">1</span>
+            <div><strong class="text-[#F5F3FF] block">Alta de tu cuenta Dueño</strong><span class="text-[#A78BFA]">Creamos tu gimnasio, tu usuario inicial y te enviamos tu QR exclusivo.</span></div>
           </div>
-          <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-4">
-            <strong class="text-white block mb-1">iPhone / iPad (Safari)</strong>
-            Abrí en Safari → tocá Compartir → <em>"Agregar a inicio"</em>.
+          <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-4 flex items-start gap-3">
+            <span class="w-6 h-6 rounded-lg bg-[#8B5CF6]/20 text-[#8B5CF6] font-bold flex items-center justify-center shrink-0 tabular-nums">2</span>
+            <div><strong class="text-[#F5F3FF] block">Primer ingreso seguro</strong><span class="text-[#A78BFA]">Instalás por QR, cambiás la contraseña temporal por tu clave personal y entrás a tu panel.</span></div>
           </div>
-          <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-4">
-            <strong class="text-white block mb-1">PC / Mac (Chrome o Edge)</strong>
-            Hacé clic en el ícono <code class="text-[#FB7185]">⊕</code> de la barra de direcciones → <em>"Instalar"</em>.
+          <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-4 flex items-start gap-3">
+            <span class="w-6 h-6 rounded-lg bg-[#FB7185]/20 text-[#FB7185] font-bold flex items-center justify-center shrink-0 tabular-nums">3</span>
+            <div><strong class="text-[#F5F3FF] block">Tu marca en minutos</strong><span class="text-[#A78BFA]">Elegís tu paleta de colores, subís tu logo y cargás tus rutinas y socios.</span></div>
           </div>
         </div>
       </div>
+
+      <div id="instalar" class="ko-card p-6 sm:p-8 flex flex-col justify-between space-y-5" data-reveal>
+        <div class="space-y-2">
+          <span class="text-xs font-mono uppercase tracking-wider text-[#FB7185]">Instalación PWA Directa</span>
+          <h2 class="font-display text-2xl font-bold text-[#F5F3FF]">Instalá KineticOS sin tiendas</h2>
+          <p class="text-xs text-[#A78BFA] leading-relaxed">Si tu gimnasio ya usa KineticOS, instalá la app en segundos desde el navegador y entrá con la cuenta que te entregó tu entrenador o dueño.</p>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-3 text-xs text-[#A78BFA]">
+          <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-3.5"><strong class="text-[#F5F3FF] block mb-1">Android</strong>Menú <code class="text-[#FB7185]">⋮</code> → <em>Instalar aplicación</em>.</div>
+          <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-3.5"><strong class="text-[#F5F3FF] block mb-1">iPhone / Safari</strong>Compartir → <em>Agregar a inicio</em>.</div>
+          <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-3.5"><strong class="text-[#F5F3FF] block mb-1">PC / Mac</strong>Ícono <code class="text-[#FB7185]">⊕</code> → <em>Instalar</em>.</div>
+        </div>
+
+        <button onclick="triggerInstall()" class="ko-btn-primary w-full py-3 rounded-xl text-sm font-semibold cursor-pointer">
+          ⬇ Instalar App Ahora
+        </button>
+      </div>
     </section>
 
-    <footer class="border-t border-[#2E2844] py-8 text-center text-xs text-[#A78BFA]/70">
-      <strong class="text-white">KineticOS</strong> · Plataforma Multi-Tenant para Gimnasios y Centros de Entrenamiento · © 2026
+    <footer class="relative z-10 border-t border-[#2E2844] py-8 text-center text-xs text-[#A78BFA]">
+      <strong class="font-display text-[#F5F3FF]">Kinetic<span class="text-[#8B5CF6]">OS</span></strong> · Plataforma Multi-Tenant para Gimnasios y Centros de Entrenamiento · © 2026
     </footer>
   </div>
 
   <!-- VISTA APP INSTALADA (?mode=pwa o QR del gimnasio) -->
-  <div id="app-view" class="hidden min-h-screen flex items-center justify-center p-4">
-    <div id="app-card" class="w-full max-w-md bg-[#1D192B] border border-[#2E2844] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+  <div id="app-view" class="hidden min-h-screen flex items-center justify-center p-4 ko-grid-bg">
+    <div id="app-card" class="w-full max-w-md ko-card p-6 sm:p-8 space-y-6">
       <div class="flex items-center gap-3">
         <img id="tenant-logo" src="/logo-kineticos.png" alt="Logo" class="w-11 h-11 rounded-xl object-contain bg-[#13111C] p-1 border border-[#2E2844]">
         <div>
-          <h2 id="tenant-title" class="text-lg font-black text-white">KineticOS</h2>
+          <h2 id="tenant-title" class="font-display text-lg font-bold text-[#F5F3FF]">Kinetic<span class="text-[#8B5CF6]">OS</span></h2>
           <p id="tenant-subtitle" class="text-xs text-[#A78BFA]">Acceso a tu gimnasio</p>
         </div>
       </div>
 
-      <!-- Formulario Login -->
       <form id="login-form" class="space-y-4" onsubmit="handleAppLogin(event)">
         <div>
-          <label class="block text-xs font-bold uppercase text-[#C4B5FD] mb-1">DNI o Correo Electrónico</label>
-          <input id="login-identifier" type="text" required placeholder="Ej: pepejuares@mail.com" class="w-full bg-[#13111C] border border-[#2E2844] focus:border-[#8B5CF6] rounded-xl px-4 py-3 text-sm text-white outline-none">
+          <label class="block text-xs font-medium uppercase text-[#A78BFA] mb-1">DNI o Correo Electrónico</label>
+          <input id="login-identifier" type="text" required placeholder="Ej: pepejuares@mail.com" class="w-full bg-[#13111C] border border-[#2E2844] focus:border-[#8B5CF6] rounded-xl px-4 py-3 text-sm text-[#F5F3FF] outline-none">
         </div>
         <div>
-          <label class="block text-xs font-bold uppercase text-[#C4B5FD] mb-1">Contraseña</label>
-          <input id="login-password" type="password" required placeholder="••••••••" class="w-full bg-[#13111C] border border-[#2E2844] focus:border-[#8B5CF6] rounded-xl px-4 py-3 text-sm text-white outline-none">
+          <label class="block text-xs font-medium uppercase text-[#A78BFA] mb-1">Contraseña</label>
+          <input id="login-password" type="password" required placeholder="••••••••" class="w-full bg-[#13111C] border border-[#2E2844] focus:border-[#8B5CF6] rounded-xl px-4 py-3 text-sm text-[#F5F3FF] outline-none">
         </div>
-        <div id="login-error" class="hidden text-xs text-[#FB7185] bg-[#FB7185]/10 border border-[#FB7185]/30 rounded-xl p-3"></div>
-        <button id="login-submit" type="submit" class="w-full py-3 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white font-extrabold text-sm transition cursor-pointer">
+        <div id="login-error" class="hidden text-xs text-[#FB7185] bg-[#FB7185]/15 border border-[#FB7185]/30 rounded-xl p-3"></div>
+        <button id="login-submit" type="submit" class="ko-btn-primary w-full py-3 rounded-xl font-semibold text-sm cursor-pointer">
           Ingresar a mi Gimnasio
         </button>
       </form>
 
-      <!-- Cambio Obligatorio de Contraseña en Primer Ingreso -->
       <form id="change-password-form" class="hidden space-y-4" onsubmit="handleFirstLoginPasswordChange(event)">
-        <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200">
+        <div class="p-3 rounded-xl ko-badge-warn text-xs">
           Primer ingreso detectado. Definí tu contraseña personal (mínimo 8 caracteres) para continuar.
         </div>
         <div>
-          <label class="block text-xs font-bold uppercase text-[#C4B5FD] mb-1">Nueva Contraseña</label>
-          <input id="new-pass-1" type="password" minlength="8" required class="w-full bg-[#13111C] border border-[#2E2844] rounded-xl px-4 py-3 text-sm text-white outline-none">
+          <label class="block text-xs font-medium uppercase text-[#A78BFA] mb-1">Nueva Contraseña</label>
+          <input id="new-pass-1" type="password" minlength="8" required class="w-full bg-[#13111C] border border-[#2E2844] rounded-xl px-4 py-3 text-sm text-[#F5F3FF] outline-none">
         </div>
         <div>
-          <label class="block text-xs font-bold uppercase text-[#C4B5FD] mb-1">Confirmar Contraseña</label>
-          <input id="new-pass-2" type="password" minlength="8" required class="w-full bg-[#13111C] border border-[#2E2844] rounded-xl px-4 py-3 text-sm text-white outline-none">
+          <label class="block text-xs font-medium uppercase text-[#A78BFA] mb-1">Confirmar Contraseña</label>
+          <input id="new-pass-2" type="password" minlength="8" required class="w-full bg-[#13111C] border border-[#2E2844] rounded-xl px-4 py-3 text-sm text-[#F5F3FF] outline-none">
         </div>
-        <div id="change-pass-error" class="hidden text-xs text-[#FB7185] bg-[#FB7185]/10 border border-[#FB7185]/30 rounded-xl p-3"></div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white font-extrabold text-sm transition cursor-pointer">
+        <div id="change-pass-error" class="hidden text-xs ko-badge-danger rounded-xl p-3"></div>
+        <button type="submit" class="ko-btn-primary w-full py-3 rounded-xl font-semibold text-sm cursor-pointer">
           Guardar Contraseña y Entrar
         </button>
       </form>
 
-      <!-- Estado Post-Login -->
       <div id="tenant-session-box" class="hidden space-y-4">
         <div class="p-4 rounded-2xl border border-white/10 bg-black/25 space-y-1">
-          <div id="session-user-name" class="text-base font-black text-white"></div>
+          <div id="session-user-name" class="font-display text-base font-bold text-white"></div>
           <div id="session-user-role" class="text-xs font-mono uppercase opacity-80"></div>
         </div>
         <div class="space-y-2">
-          <a id="open-tenant-portal-btn" href="#" class="block w-full text-center py-3 rounded-xl font-extrabold text-sm text-black transition">
+          <a id="open-tenant-portal-btn" href="#" class="block w-full text-center py-3 rounded-xl font-bold text-sm text-black transition">
             Abrir mis Módulos →
           </a>
-          <a id="open-tenant-web-btn" href="#" target="_blank" rel="noopener" class="hidden block w-full text-center py-2.5 rounded-xl border border-white/20 text-xs font-bold text-white hover:bg-white/10 transition">
+          <a id="open-tenant-web-btn" href="#" target="_blank" rel="noopener" class="hidden block w-full text-center py-2.5 rounded-xl border border-white/20 text-xs font-semibold text-white hover:bg-white/10 transition">
             🌐 Ver Página Web del Gimnasio
           </a>
           <button onclick="logoutApp()" class="w-full py-2 text-xs text-gray-300 hover:text-white underline cursor-pointer">
@@ -334,6 +411,7 @@
     const API_BASE = 'https://kineticos-backend-production.up.railway.app';
     let deferredPrompt = null;
     let activeToken = null;
+    let pendingLoginData = null;
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -353,26 +431,59 @@
       document.getElementById('instalar').scrollIntoView({ behavior: 'smooth' });
     }
 
+    // Spotlight interactivo en tarjetas Bento
+    document.querySelectorAll('.ko-card-interactive').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+      });
+    });
+
+    // Scroll reveal + Count-up
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          entry.target.querySelectorAll('[data-count]').forEach((el) => {
+            if (el.dataset.counted) return;
+            el.dataset.counted = '1';
+            const target = parseInt(el.dataset.count, 10);
+            let cur = 0;
+            const step = Math.max(1, Math.ceil(target / 18));
+            const timer = setInterval(() => {
+              cur = Math.min(target, cur + step);
+              el.textContent = cur;
+              if (cur >= target) clearInterval(timer);
+            }, 28);
+          });
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('[data-reveal]').forEach((el) => revealObserver.observe(el));
+
+    // Demo Interactiva por Rol
     const demoData = {
       admin: {
         badge: 'Vista Dueño / Administrador',
         title: 'Control total del gimnasio, cuotas e identidad',
-        desc: 'Gestioná el padrón de socios, cobros y excepciones, profesores, cupos por horario, rutinas estándar/personalizadas y la paleta de colores + QR de tu gimnasio.',
+        desc: 'Gestioná el padrón de socios, cobros y excepciones, profesores, cupos por horario (estricto o libre), rutinas estándar/personalizadas y la paleta de colores + QR de tu gimnasio.',
         list: [
-          '• Sala en Vivo con límite de cupo por turno',
+          '• Sala en Vivo con límite de cupo o modo libre',
           '• Padrón de Socios, Cobranzas y Acuerdos especiales',
           '• Identidad Visual (paleta, logo, QR descargable y URL web opcional)'
         ],
         header: 'FitnesPro · Panel Admin',
         cards: `
-          <div class="bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844]"><div class="text-[#A78BFA] text-[10px] uppercase font-bold">Sala 18:00 hs</div><div class="text-lg font-black text-white mt-1">10 / 12 cupos</div></div>
-          <div class="bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844]"><div class="text-[#A78BFA] text-[10px] uppercase font-bold">Cuotas al día</div><div class="text-lg font-black text-emerald-400 mt-1">94% activas</div></div>
-          <div class="col-span-2 bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844] flex items-center justify-between"><span class="text-gray-200 font-semibold">QR fijo del gimnasio listo para recepción</span><span class="px-2 py-1 rounded bg-[#8B5CF6]/20 text-[#C4B5FD] font-mono text-[10px]">PNG 320px</span></div>`
+          <div class="bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844]"><div class="text-[#A78BFA] text-[10px] uppercase font-semibold">Sala 18:00 hs</div><div class="font-display text-lg font-bold text-[#F5F3FF] mt-1">10 / 12 cupos</div></div>
+          <div class="bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844]"><div class="text-[#A78BFA] text-[10px] uppercase font-semibold">Cuotas al día</div><div class="font-display text-lg font-bold text-[#34D399] mt-1">94% activas</div></div>
+          <div class="col-span-2 bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844] flex items-center justify-between"><span class="text-[#F5F3FF] font-medium">QR fijo del gimnasio listo para recepción</span><span class="px-2 py-1 rounded bg-[#8B5CF6]/20 text-[#F5F3FF] font-mono text-[10px]">PNG 320px</span></div>`
       },
       staff: {
         badge: 'Vista Profesor / Coach',
         title: 'Rutinas a medida, ejercicios propios y seguimiento',
-        desc: 'Creá tus propios ejercicios, usá plantillas estándar o personalizá bloques por alumno, con alertas automáticas y sugerencias de IA si el alumno tiene una lesión.',
+        desc: 'Creá tus propios ejercicios, usá plantillas estándar o personalizá bloques por alumno, con alertas y sugerencias opcionales de IA si el alumno tiene una lesión.',
         list: [
           '• Armado de rutinas estándar y personalizadas por semanas',
           '• Banco de ejercicios propios + 23 láminas anatómicas',
@@ -380,14 +491,14 @@
         ],
         header: 'FitnesPro · Panel Profesor',
         cards: `
-          <div class="bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844]"><div class="text-[#A78BFA] text-[10px] uppercase font-bold">Rutinas activas</div><div class="text-lg font-black text-white mt-1">38 alumnos</div></div>
-          <div class="bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844]"><div class="text-[#A78BFA] text-[10px] uppercase font-bold">Banco propio</div><div class="text-lg font-black text-[#FB7185] mt-1">23+ ejercicios</div></div>
-          <div class="col-span-2 bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844] flex items-center justify-between"><span class="text-gray-200 font-semibold">Sugerencia IA activa por molestia lumbar</span><span class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[10px]">Opcional</span></div>`
+          <div class="bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844]"><div class="text-[#A78BFA] text-[10px] uppercase font-semibold">Rutinas activas</div><div class="font-display text-lg font-bold text-[#F5F3FF] mt-1">38 alumnos</div></div>
+          <div class="bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844]"><div class="text-[#A78BFA] text-[10px] uppercase font-semibold">Banco propio</div><div class="font-display text-lg font-bold text-[#FB7185] mt-1">23+ ejercicios</div></div>
+          <div class="col-span-2 bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844] flex items-center justify-between"><span class="text-[#F5F3FF] font-medium">Sugerencia IA activa por molestia lumbar</span><span class="px-2 py-1 rounded ko-badge-ok font-mono text-[10px]">Opcional</span></div>`
       },
       socio: {
         badge: 'Vista Alumno / Socio',
         title: 'Entrenamiento guiado desde el celular',
-        desc: 'El alumno reserva su turno según cupo disponible, ve su rutina con láminas anatómicas claras, marca cada serie completada y registra kilos y RPE.',
+        desc: 'El alumno reserva su turno, ve su rutina con láminas anatómicas claras, marca cada serie completada y registra kilos y RPE. ¡Probá tildar las series abajo!',
         list: [
           '• Checklist táctil de series + cronómetro de descanso',
           '• Registro de peso levantado (kg) y esfuerzo percibido (RPE)',
@@ -395,26 +506,39 @@
         ],
         header: 'FitnesPro · Portal del Alumno',
         cards: `
-          <div class="bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844]"><div class="text-[#A78BFA] text-[10px] uppercase font-bold">Día A · Empuje</div><div class="text-lg font-black text-white mt-1">4 × 10 reps</div></div>
-          <div class="bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844]"><div class="text-[#A78BFA] text-[10px] uppercase font-bold">Descanso</div><div class="text-lg font-black text-[#8B5CF6] mt-1">90 seg</div></div>
-          <div class="col-span-2 bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844] flex items-center justify-between"><span class="text-gray-200 font-semibold">Lámina anatómica + explicación simple</span><span class="px-2 py-1 rounded bg-[#FB7185]/20 text-[#FB7185] font-mono text-[10px]">RPE 7/10</span></div>`
+          <div class="bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844]"><div class="text-[#A78BFA] text-[10px] uppercase font-semibold">Día A · Empuje</div><div class="font-display text-lg font-bold text-[#F5F3FF] mt-1">4 × 10 reps</div></div>
+          <div class="bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844]"><div class="text-[#A78BFA] text-[10px] uppercase font-semibold">Carga / RPE</div><div class="font-display text-lg font-bold text-[#8B5CF6] mt-1">60 kg · RPE 7</div></div>
+          <div class="col-span-2 bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844] space-y-2">
+            <div class="flex items-center justify-between"><span class="text-[#F5F3FF] font-medium">Marcá tus series:</span><span class="text-[10px] text-[#34D399] font-mono">Descanso 90s</span></div>
+            <div class="grid grid-cols-4 gap-2">
+              <button type="button" onclick="this.classList.toggle('bg-[#8B5CF6]'); this.classList.toggle('text-white')" class="py-1.5 rounded-lg border border-[#2E2844] bg-[#8B5CF6] text-white font-bold cursor-pointer transition">S1 ✓</button>
+              <button type="button" onclick="this.classList.toggle('bg-[#8B5CF6]'); this.classList.toggle('text-white')" class="py-1.5 rounded-lg border border-[#2E2844] bg-[#8B5CF6] text-white font-bold cursor-pointer transition">S2 ✓</button>
+              <button type="button" onclick="this.classList.toggle('bg-[#8B5CF6]'); this.classList.toggle('text-white')" class="py-1.5 rounded-lg border border-[#2E2844] bg-[#13111C] text-[#A78BFA] font-bold cursor-pointer transition">S3</button>
+              <button type="button" onclick="this.classList.toggle('bg-[#8B5CF6]'); this.classList.toggle('text-white')" class="py-1.5 rounded-lg border border-[#2E2844] bg-[#13111C] text-[#A78BFA] font-bold cursor-pointer transition">S4</button>
+            </div>
+          </div>`
       }
     };
 
     function selectDemoRole(role) {
       const d = demoData[role];
-      ['admin', 'staff', 'socio'].forEach((r) => {
-        const b = document.getElementById('demo-tab-' + r);
-        b.className = r === role
-          ? 'px-4 py-2 rounded-xl text-xs font-bold bg-[#8B5CF6] text-white cursor-pointer transition'
-          : 'px-4 py-2 rounded-xl text-xs font-bold bg-[#1D192B] border border-[#2E2844] text-[#C4B5FD] cursor-pointer transition';
-      });
-      document.getElementById('demo-role-badge').textContent = d.badge;
-      document.getElementById('demo-role-title').textContent = d.title;
-      document.getElementById('demo-role-desc').textContent = d.desc;
-      document.getElementById('demo-role-list').innerHTML = d.list.map((i) => `<li>${i}</li>`).join('');
-      document.getElementById('demo-mock-header').textContent = d.header;
-      document.getElementById('demo-mock-cards').innerHTML = d.cards;
+      const panel = document.getElementById('demo-panel');
+      panel.style.opacity = '0.35';
+      setTimeout(() => {
+        ['admin', 'staff', 'socio'].forEach((r) => {
+          const b = document.getElementById('demo-tab-' + r);
+          b.className = r === role
+            ? 'px-4 py-2 rounded-xl text-xs font-semibold bg-[#8B5CF6] text-white cursor-pointer transition'
+            : 'px-4 py-2 rounded-xl text-xs font-semibold bg-[#1D192B] border border-[#2E2844] text-[#A78BFA] hover:text-[#F5F3FF] cursor-pointer transition';
+        });
+        document.getElementById('demo-role-badge').textContent = d.badge;
+        document.getElementById('demo-role-title').textContent = d.title;
+        document.getElementById('demo-role-desc').textContent = d.desc;
+        document.getElementById('demo-role-list').innerHTML = d.list.map((i) => `<li>${i}</li>`).join('');
+        document.getElementById('demo-mock-header').textContent = d.header;
+        document.getElementById('demo-mock-cards').innerHTML = d.cards;
+        panel.style.opacity = '1';
+      }, 140);
     }
 
     if (new URLSearchParams(window.location.search).get('mode') === 'pwa') {
@@ -458,8 +582,6 @@
       document.getElementById('change-password-form').classList.add('hidden');
       document.getElementById('tenant-session-box').classList.remove('hidden');
     }
-
-    let pendingLoginData = null;
 
     async function handleAppLogin(e) {
       e.preventDefault();
@@ -541,7 +663,7 @@
       const card = document.getElementById('app-card');
       card.style.backgroundColor = '#1D192B';
       card.style.borderColor = '#2E2844';
-      document.getElementById('tenant-title').textContent = 'KineticOS';
+      document.getElementById('tenant-title').innerHTML = 'Kinetic<span class="text-[#8B5CF6]">OS</span>';
       document.getElementById('tenant-subtitle').textContent = 'Acceso a tu gimnasio';
       document.getElementById('tenant-logo').src = '/logo-kineticos.png';
       document.getElementById('tenant-session-box').classList.add('hidden');
