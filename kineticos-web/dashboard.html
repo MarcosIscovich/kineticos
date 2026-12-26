@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KineticOS — Panel Base</title>
   <meta name="theme-color" content="#8B5CF6">
-  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="icon" type="image/png" href="/logo-kineticos.png">
+  <link rel="apple-touch-icon" href="/logo-kineticos.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -18,16 +19,14 @@
   <aside id="ko-sidebar" class="w-64 shrink-0 bg-[#1D192B] border-r border-[#2E2844] flex flex-col transition-all duration-200">
     <div class="h-16 px-4 border-b border-[#2E2844] flex items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
-        <!-- Isotipo "K" geométrico minimalista -->
-        <div class="w-9 h-9 rounded-xl bg-[#13111C] border border-[#2E2844] flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" aria-label="KineticOS">
-            <path d="M7 4V20" stroke="#F5F3FF" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M17 5L9.5 12L17 19" stroke="#8B5CF6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="9.5" cy="12" r="2.1" fill="#FB7185"/>
-          </svg>
-        </div>
-        <span id="ko-brand-wordmark" class="font-display font-bold text-base tracking-tight text-[#F5F3FF] truncate">
-          Kinetic<span class="text-[#8B5CF6]">OS</span>
+        <!-- Isotipo "K" definitivo (Opción C — El Vínculo Biométrico) -->
+        <img
+          src="/logo-kineticos.png"
+          alt="KineticOS"
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-contain bg-[#13111C] border border-[#2E2844] p-1 shrink-0"
+        >
+        <span id="ko-brand-wordmark" class="font-display font-bold text-base tracking-tight truncate">
+          <span class="text-[#F5F3FF]">Kinetic</span><span class="text-[#8B5CF6]">OS</span>
         </span>
       </div>
       <button

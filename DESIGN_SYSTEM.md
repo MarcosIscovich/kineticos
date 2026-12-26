@@ -8,18 +8,20 @@ Este documento define la identidad visual oficial y las reglas de interfaz de us
 
 ## 1. Marca y Reglas de Uso del Logo
 
-### Construcción del Isotipo `"K"`
-- **Formato:** Isotipo geométrico minimalista de la letra `"K"` dentro de contenedor `rounded-xl`.
-- **Trazo vertical izquierdo:** `#F5F3FF` (Blanco Lavanda).
-- **Brazos diagonales:** `#8B5CF6` (Violeta Vibrante).
-- **Punto focal en el vértice:** `#FB7185` (Coral Suave).
+### Logotipo Oficial (Opción C — *"El Vínculo Biométrico"*)
+- **Archivo del isotipo:** `/logo-kineticos.png`
+- **Concepto:** Isotipo geométrico `"K"` que integra un pulso/checkmark y un nodo circular de datos.
+- **Colores del isotipo:**
+  - Asta vertical izquierda: `#F5F3FF` (Blanco Lavanda).
+  - Trazo diagonal / checkmark: `#8B5CF6` (Violeta Vibrante).
+  - Nodo circular focal en el vértice: `#FB7185` (Coral Suave).
 
-### Reglas por Contexto
+### Reglas de Uso
 | Contexto | Logo Permitido | Badge `"PLATAFORMA SAAS"` |
 | :--- | :--- | :--- |
-| **Sidebar colapsado, Favicon e Ícono Móvil (PWA)** | Solo isotipo `"K"` | **No** |
-| **Dashboard (sidebar expandido), Login y Correos** | `"K"` + wordmark `KineticOS` | **No** |
-| **Landing Page pública** | `"K"` + wordmark `KineticOS` | **Permitido** |
+| **Sidebar colapsado, Favicon e Ícono de App Móvil (PWA)** | Solo isotipo (`/logo-kineticos.png`) | **No** |
+| **Dashboard (sidebar expandido), Login y Correos** | Isotipo (`/logo-kineticos.png`) + wordmark `KineticOS` (`Kinetic` en `#F5F3FF`, `OS` en `#8B5CF6`) | **No** |
+| **Landing Page pública** | Isotipo + wordmark `KineticOS` | **Permitido** |
 
 ---
 

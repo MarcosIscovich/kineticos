@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KineticOS — Sistema Operativo Inteligente para Gimnasios</title>
   <meta name="theme-color" content="#8B5CF6">
-  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="icon" type="image/png" href="/logo-kineticos.png">
+  <link rel="apple-touch-icon" href="/logo-kineticos.png">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,10 +21,10 @@
     <header class="sticky top-0 z-40 bg-[#13111C]/90 backdrop-blur-md border-b border-[#2E2844]">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-          <img src="/icon.svg" alt="KineticOS" class="w-9 h-9 rounded-xl shadow-lg shadow-violet-500/20">
+          <img src="/logo-kineticos.png" alt="KineticOS" class="w-9 h-9 rounded-xl object-contain bg-[#13111C] border border-[#2E2844] p-1">
           <div>
             <div class="flex items-center gap-2">
-              <span class="font-extrabold text-base tracking-tight text-[#F5F3FF]">Kinetic<span class="text-[#8B5CF6]">OS</span></span>
+              <span class="font-display font-bold text-base tracking-tight text-[#F5F3FF]">Kinetic<span class="text-[#8B5CF6]">OS</span></span>
               <span class="hidden sm:inline-block text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-[#1D192B] border border-[#2E2844] text-[#C4B5FD]">Plataforma SaaS</span>
             </div>
             <p class="text-[11px] text-[#A78BFA] hidden md:block">Sistema Operativo para Gimnasios &amp; Centros de Entrenamiento</p>
@@ -266,7 +267,7 @@
   <div id="app-view" class="hidden min-h-screen flex items-center justify-center p-4">
     <div id="app-card" class="w-full max-w-md bg-[#1D192B] border border-[#2E2844] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
       <div class="flex items-center gap-3">
-        <img id="tenant-logo" src="/icon.svg" alt="Logo" class="w-11 h-11 rounded-xl object-contain bg-[#13111C] p-1 border border-[#2E2844]">
+        <img id="tenant-logo" src="/logo-kineticos.png" alt="Logo" class="w-11 h-11 rounded-xl object-contain bg-[#13111C] p-1 border border-[#2E2844]">
         <div>
           <h2 id="tenant-title" class="text-lg font-black text-white">KineticOS</h2>
           <p id="tenant-subtitle" class="text-xs text-[#A78BFA]">Acceso a tu gimnasio</p>
@@ -542,7 +543,7 @@
       card.style.borderColor = '#2E2844';
       document.getElementById('tenant-title').textContent = 'KineticOS';
       document.getElementById('tenant-subtitle').textContent = 'Acceso a tu gimnasio';
-      document.getElementById('tenant-logo').src = '/icon.svg';
+      document.getElementById('tenant-logo').src = '/logo-kineticos.png';
       document.getElementById('tenant-session-box').classList.add('hidden');
       document.getElementById('change-password-form').classList.add('hidden');
       document.getElementById('login-form').classList.remove('hidden');
