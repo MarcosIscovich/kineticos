@@ -1,5 +1,5 @@
 // Service Worker - EN.MOVIMIENTO PWA
-const CACHE_NAME = 'enmovimiento-cache-v2.8';
+const CACHE_NAME = 'enmovimiento-cache-v2.9';
 const ASSETS_TO_CACHE = [
   '/',
   '/?mode=pwa',

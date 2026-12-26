@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: kineticos-backend
+    runtime: docker
+    plan: free
+    region: ohio
+    dockerfilePath: ./kinetic-os/Dockerfile
+    dockerContext: ./kinetic-os
+    healthCheckPath: /api/v1/room/live
+    autoDeploy: true
+    envVars:
+      - key: APP_NAME
+        value: KineticOS
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: CACHE_STORE
+        value: file
+      - key: SESSION_DRIVER
+        value: file
+      - key: PHP_CLI_SERVER_WORKERS
+        value: "8"
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_SSLMODE
+        value: require
+      - key: DB_PERSISTENT
+        value: "true"
+      - key: APP_KEY
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_DATABASE
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

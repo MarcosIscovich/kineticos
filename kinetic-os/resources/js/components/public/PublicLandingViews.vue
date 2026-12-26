@@ -5,6 +5,7 @@ const {
   isMobileDrawerOpen,
   selectedPhoto,
   isBrowsingPublic,
+  showKineticOsLanding,
   activeReviewIndex,
   showAllReviews,
   isAuthModalOpen,
@@ -1326,7 +1327,7 @@ const {
             <div class="flex flex-wrap items-center justify-center gap-2 text-xs text-gray-500">
               <span>EN.MOVIMIENTO</span>
               <span>•</span>
-              <span>Powered by <strong class="text-[#FF6B00]">KineticOS</strong></span>
+              <button type="button" @click="showKineticOsLanding = true" class="hover:underline cursor-pointer">Powered by <strong class="text-[#FF6B00]">KineticOS</strong></button>
               <span>•</span>
               <span>© 2026. Todos los derechos reservados.</span>
             </div>

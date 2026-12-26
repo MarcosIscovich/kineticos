@@ -287,4 +287,38 @@ class KineticOsApiTest extends TestCase
             ->assertJsonPath('telemetry.tokens_output', 44)
             ->assertJsonPath('telemetry.tokens_total', 162);
     }
+
+    /**
+     * Test dynamic PWA manifest and admin tenant branding persistence.
+     */
+    public function test_tenant_manifest_and_admin_branding_update(): void
+    {
+        $this->getJson('/api/v1/tenants/en-movimiento/manifest.webmanifest')
+            ->assertStatus(200)
+            ->assertJsonPath('short_name', 'EN.MOVIMIENTO');
+
+        $socio = User::where('role', 'socio')->firstOrFail();
+        Sanctum::actingAs($socio);
+        $this->postJson('/api/v1/admin/tenant/branding', [
+            'primary_color' => '#06B6D4',
+            'bg_color' => '#090D16',
+            'surface_color' => '#111827',
+            'accent_color' => '#10B981',
+        ])->assertStatus(403);
+
+        $admin = User::where('role', 'admin')->firstOrFail();
+        Sanctum::actingAs($admin);
+        $this->postJson('/api/v1/admin/tenant/branding', [
+            'brand_name' => 'EN.MOVIMIENTO',
+            'primary_color' => '#FF6B00',
+            'bg_color' => '#000000',
+            'surface_color' => '#141414',
+            'accent_color' => '#10B981',
+            'has_public_landing' => true,
+            'ai_injury_suggestions_enabled' => true,
+        ])
+            ->assertStatus(200)
+            ->assertJsonPath('tenant.primary_color', '#FF6B00')
+            ->assertJsonPath('tenant.bg_color', '#000000');
+    }
 }
