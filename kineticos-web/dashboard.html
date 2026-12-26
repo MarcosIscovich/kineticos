@@ -254,61 +254,93 @@
         </div>
 
         <div id="ejercicios-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div class="ko-card p-4 space-y-2" data-group="Pierna">
-            <span class="text-[10px] font-mono uppercase text-[#8B5CF6]">Pierna / Bisagra</span>
-            <h3 class="font-display font-bold text-sm">Hip Thrust con Barra</h3>
-            <p class="text-xs text-[#A78BFA]">Explicación simple: apoyá la parte alta de la espalda en el banco, empujá desde los talones y apretá glúteos arriba.</p>
+          <div class="ko-card overflow-hidden flex flex-col" data-group="Pierna">
+            <img src="/images/exercises/ex_2_anat.jpg" alt="Prensa Inclinada 45°" class="w-full h-44 object-cover bg-[#13111C] border-b border-[#2E2844]">
+            <div class="p-4 space-y-2">
+              <span class="text-[10px] font-mono uppercase text-[#8B5CF6]">Cuádriceps · Glúteos</span>
+              <h3 class="font-display font-bold text-sm">Prensa Inclinada 45°</h3>
+              <p class="text-xs text-[#A78BFA]">Apoyá los pies al ancho de los hombros en la plataforma y empujá sin trabar del todo las rodillas al final.</p>
+            </div>
           </div>
-          <div class="ko-card p-4 space-y-2" data-group="Empuje">
-            <span class="text-[10px] font-mono uppercase text-[#8B5CF6]">Empuje Horizontal</span>
-            <h3 class="font-display font-bold text-sm">Press con Mancuernas</h3>
-            <p class="text-xs text-[#A78BFA]">Explicación simple: bajá controlado con codos a 45° sin abrir demasiado los hombros y empujá firme.</p>
+          <div class="ko-card overflow-hidden flex flex-col" data-group="Empuje">
+            <img src="/images/exercises/ex_14_anat.jpg" alt="Press Militar de Pie con Barra" class="w-full h-44 object-cover bg-[#13111C] border-b border-[#2E2844]">
+            <div class="p-4 space-y-2">
+              <span class="text-[10px] font-mono uppercase text-[#8B5CF6]">Empuje Vertical · Hombros</span>
+              <h3 class="font-display font-bold text-sm">Press Militar de Pie con Barra</h3>
+              <p class="text-xs text-[#A78BFA]">De pie con el abdomen firme, empujá la barra por encima de la cabeza sin arquear la espalda baja.</p>
+            </div>
           </div>
-          <div class="ko-card p-4 space-y-2" data-group="Tracción">
-            <span class="text-[10px] font-mono uppercase text-[#FB7185]">Ejercicio Propio</span>
-            <h3 class="font-display font-bold text-sm">Face Pull con Cuerda</h3>
-            <p class="text-xs text-[#A78BFA]">Explicación simple: tirá la cuerda hacia la frente separando las manos para activar espalda alta y hombro posterior.</p>
+          <div class="ko-card overflow-hidden flex flex-col" data-group="Tracción">
+            <img src="/images/exercises/ex_16_anat.jpg" alt="Face Pull con Cuerda" class="w-full h-44 object-cover bg-[#13111C] border-b border-[#2E2844]">
+            <div class="p-4 space-y-2">
+              <span class="text-[10px] font-mono uppercase text-[#FB7185]">Ejercicio Propio · Tracción</span>
+              <h3 class="font-display font-bold text-sm">Face Pull con Cuerda en Polea Alta</h3>
+              <p class="text-xs text-[#A78BFA]">Tirá de la cuerda hacia tu frente abriendo los codos y rotando los pulgares hacia atrás para cuidar tus hombros.</p>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- MÓDULO 5: VISTA DEL ALUMNO -->
+      <!-- MÓDULO 5: VISTA DEL ALUMNO EN FORMATO CELULAR -->
       <section id="mod-alumno" class="ko-module hidden">
-        <div class="max-w-md mx-auto ko-card p-6 space-y-5">
-          <div class="flex items-center justify-between border-b border-[#2E2844] pb-3">
-            <div>
-              <span class="text-[10px] font-mono uppercase text-[#8B5CF6]">Portal Móvil del Alumno</span>
-              <h3 class="font-display font-bold text-base">Hip Thrust con Barra</h3>
+        <div class="flex flex-col lg:flex-row items-center justify-center gap-8">
+          <!-- Marco realista de Celular -->
+          <div class="w-[340px] max-w-full rounded-[2.4rem] border-[6px] border-[#2E2844] bg-[#13111C] p-4 space-y-4 shrink-0">
+            <div class="flex items-center justify-between px-2 pt-1">
+              <span class="text-[10px] font-mono text-[#A78BFA] tabular-nums">18:05</span>
+              <div class="w-16 h-1.5 rounded-full bg-[#2E2844]"></div>
+              <span class="text-[10px] font-mono text-[#34D399]">PWA</span>
             </div>
-            <span class="px-2.5 py-0.5 rounded-full text-xs ko-badge-ok tabular-nums">4 × 8 reps</span>
-          </div>
 
-          <div class="grid grid-cols-2 gap-3 text-xs tabular-nums">
-            <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-3">
-              <span class="text-[#A78BFA] block">Peso registrado (kg)</span>
-              <div class="flex items-center justify-between mt-1.5">
-                <button type="button" onclick="adjustDemoWeight(-2.5)" class="px-2 py-0.5 rounded bg-[#1D192B] border border-[#2E2844] cursor-pointer">-</button>
-                <strong id="demo-weight" class="font-display text-lg">75 kg</strong>
-                <button type="button" onclick="adjustDemoWeight(2.5)" class="px-2 py-0.5 rounded bg-[#1D192B] border border-[#2E2844] cursor-pointer">+</button>
+            <div class="flex items-center justify-between border-b border-[#2E2844] pb-2.5">
+              <div>
+                <span class="text-[10px] font-mono uppercase text-[#8B5CF6]">Día A · Paso 2 / 5</span>
+                <h3 class="font-display font-bold text-sm text-[#F5F3FF]">Prensa Inclinada 45°</h3>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] ko-badge-ok tabular-nums">4 × 10</span>
+            </div>
+
+            <!-- Lámina anatómica real en el celular -->
+            <div class="rounded-xl overflow-hidden border border-[#2E2844] bg-[#1D192B]">
+              <img src="/images/exercises/ex_2_anat.jpg" alt="Prensa Inclinada 45°" class="w-full h-36 object-cover">
+              <div class="px-3 py-2 text-[11px] text-[#A78BFA] border-t border-[#2E2844]">
+                Apoyá los pies al ancho de hombros y empujá sin trabar las rodillas al final.
               </div>
             </div>
-            <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-3">
-              <span class="text-[#A78BFA] block">Esfuerzo (RPE)</span>
-              <strong class="font-display text-lg text-[#FB7185] block mt-1.5">7 / 10</strong>
+
+            <div class="grid grid-cols-2 gap-2.5 text-xs tabular-nums">
+              <div class="bg-[#1D192B] border border-[#2E2844] rounded-xl p-2.5">
+                <span class="text-[#A78BFA] text-[10px] block">Peso (kg)</span>
+                <div class="flex items-center justify-between mt-1">
+                  <button type="button" onclick="adjustDemoWeight(-2.5)" class="px-2 py-0.5 rounded bg-[#13111C] border border-[#2E2844] cursor-pointer">-</button>
+                  <strong id="demo-weight" class="font-display text-base">75 kg</strong>
+                  <button type="button" onclick="adjustDemoWeight(2.5)" class="px-2 py-0.5 rounded bg-[#13111C] border border-[#2E2844] cursor-pointer">+</button>
+                </div>
+              </div>
+              <div class="bg-[#1D192B] border border-[#2E2844] rounded-xl p-2.5">
+                <span class="text-[#A78BFA] text-[10px] block">Esfuerzo (RPE)</span>
+                <strong class="font-display text-base text-[#FB7185] block mt-1">7 / 10</strong>
+              </div>
+            </div>
+
+            <div class="space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-medium text-[#A78BFA]">Marcá tus series:</span>
+                <span id="demo-rest" class="font-mono text-[#34D399] tabular-nums">Descanso: 90s</span>
+              </div>
+              <div class="grid grid-cols-4 gap-2 tabular-nums">
+                <button type="button" onclick="toggleDemoSeries(this)" class="py-2 rounded-xl border border-[#2E2844] bg-[#8B5CF6] text-white font-bold cursor-pointer">S1 ✓</button>
+                <button type="button" onclick="toggleDemoSeries(this)" class="py-2 rounded-xl border border-[#2E2844] bg-[#8B5CF6] text-white font-bold cursor-pointer">S2 ✓</button>
+                <button type="button" onclick="toggleDemoSeries(this)" class="py-2 rounded-xl border border-[#2E2844] bg-[#1D192B] text-[#A78BFA] font-bold cursor-pointer">S3</button>
+                <button type="button" onclick="toggleDemoSeries(this)" class="py-2 rounded-xl border border-[#2E2844] bg-[#1D192B] text-[#A78BFA] font-bold cursor-pointer">S4</button>
+              </div>
             </div>
           </div>
 
-          <div class="space-y-2 text-xs">
-            <div class="flex items-center justify-between">
-              <span class="font-medium text-[#A78BFA]">Tocá cada serie al completarla:</span>
-              <span id="demo-rest" class="font-mono text-[#34D399] tabular-nums">Descanso: 90s</span>
-            </div>
-            <div class="grid grid-cols-4 gap-2 tabular-nums">
-              <button type="button" onclick="toggleDemoSeries(this)" class="py-2 rounded-xl border border-[#2E2844] bg-[#8B5CF6] text-white font-bold cursor-pointer">S1 ✓</button>
-              <button type="button" onclick="toggleDemoSeries(this)" class="py-2 rounded-xl border border-[#2E2844] bg-[#8B5CF6] text-white font-bold cursor-pointer">S2 ✓</button>
-              <button type="button" onclick="toggleDemoSeries(this)" class="py-2 rounded-xl border border-[#2E2844] bg-[#13111C] text-[#A78BFA] font-bold cursor-pointer">S3</button>
-              <button type="button" onclick="toggleDemoSeries(this)" class="py-2 rounded-xl border border-[#2E2844] bg-[#13111C] text-[#A78BFA] font-bold cursor-pointer">S4</button>
-            </div>
+          <div class="max-w-sm ko-card p-5 space-y-3 text-xs">
+            <span class="text-[10px] font-mono uppercase text-[#FB7185]">Pensado 100% para el celular</span>
+            <h4 class="font-display font-bold text-base text-[#F5F3FF]">Por qué el alumno lo usa en su teléfono</h4>
+            <p class="text-[#A78BFA] leading-relaxed">Mientras entrena en sala, el alumno abre la app instalada en su celular, ve la lámina anatómica del ejercicio, tilda cada serie y registra kilos reales + RPE sin distraerse.</p>
           </div>
         </div>
       </section>
