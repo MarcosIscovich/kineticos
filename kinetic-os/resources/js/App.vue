@@ -73,6 +73,9 @@ import axios from 'axios';
         const isAuthModalOpen = ref(false);
         const authModalTab = ref('login');
         const recoveryInput = ref('');
+        const isForcePasswordChangeModalOpen = ref(false);
+        const isChangingPassword = ref(false);
+        const forcePasswordForm = ref({ password: '', passwordConfirmation: '' });
 
         // Formularios
         const loginInput = ref({
@@ -842,6 +845,11 @@ import axios from 'axios';
           initProfileForm();
           persistUserSession(user);
 
+          if (user.must_change_password) {
+            forcePasswordForm.value = { password: '', passwordConfirmation: '' };
+            isForcePasswordChangeModalOpen.value = true;
+          }
+
           if (user.role === 'superadmin') {
             appCurrentModule.value = 'superadmin_tenants';
             syncAdminMembersFromApi();
@@ -968,6 +976,48 @@ import axios from 'axios';
         const handleRecovery = () => {
           notifyInfo('Recuperación Enviada', 'Si el DNI o correo existe, recibirás instrucciones para restablecer tu contraseña.');
           authModalTab.value = 'login';
+        };
+
+        const handleForcePasswordChange = async () => {
+          if (isChangingPassword.value) return;
+          const p1 = (forcePasswordForm.value.password || '').trim();
+          const p2 = (forcePasswordForm.value.passwordConfirmation || '').trim();
+          if (p1.length < 8) {
+            notifyError('Contraseña corta', 'La nueva contraseña debe tener al menos 8 caracteres.');
+            return;
+          }
+          if (p1 !== p2) {
+            notifyError('No coinciden', 'La confirmación debe ser igual a la nueva contraseña.');
+            return;
+          }
+          isChangingPassword.value = true;
+          try {
+            if (apiToken.value) {
+              const resp = await fetch(apiUrl('/api/v1/auth/change-password'), {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Accept': 'application/json',
+                  'Authorization': 'Bearer ' + apiToken.value,
+                },
+                body: JSON.stringify({ password: p1, password_confirmation: p2 }),
+              });
+              const data = await resp.json().catch(() => ({}));
+              if (!resp.ok) {
+                const firstErr = data?.errors ? Object.values(data.errors).flat()[0] : null;
+                notifyError('Error', firstErr || data.message || 'No se pudo actualizar la contraseña.');
+                return;
+              }
+            }
+            if (currentUser.value) {
+              currentUser.value.must_change_password = false;
+              persistUserSession(currentUser.value);
+            }
+            isForcePasswordChangeModalOpen.value = false;
+            notifySuccess('¡Contraseña Actualizada!', 'Ya podés operar con tu clave personal.');
+          } finally {
+            isChangingPassword.value = false;
+          }
         };
 
         const logout = () => {
@@ -2289,6 +2339,10 @@ import axios from 'axios';
           apiUrl,
           activeTenant,
           applyTenantTheme,
+          isForcePasswordChangeModalOpen,
+          isChangingPassword,
+          forcePasswordForm,
+          handleForcePasswordChange,
           syncSanctumTokenInBackground,
           hitlAuditResult,
           isAuditingHitl,

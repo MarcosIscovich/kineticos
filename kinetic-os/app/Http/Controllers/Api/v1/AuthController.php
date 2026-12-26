@@ -57,6 +57,7 @@ class AuthController extends Controller
                 'terms_accepted_at' => $user->terms_accepted_at?->toIso8601String(),
                 'terms_version' => $user->terms_version,
                 'medical_waiver_accepted' => (bool) $user->medical_waiver_accepted,
+                'must_change_password' => (bool) $user->must_change_password,
             ],
             'tenant' => $tenant,
         ]);
@@ -138,6 +139,32 @@ class AuthController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Sesión revocada correctamente.',
+        ]);
+    }
+
+    /**
+     * Force password update on first login when provisioned with a temporary password.
+     */
+    public function changePassword(Request $request)
+    {
+        $validated = $request->validate([
+            'password' => 'required|string|min:8|confirmed',
+        ], [
+            'password.required' => 'Ingresá tu nueva contraseña.',
+            'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
+            'password.confirmed' => 'Las contraseñas no coinciden.',
+        ]);
+
+        $user = $request->user();
+        $user->update([
+            'password' => Hash::make($validated['password']),
+            'must_change_password' => false,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Contraseña actualizada correctamente.',
+            'must_change_password' => false,
         ]);
     }
 }

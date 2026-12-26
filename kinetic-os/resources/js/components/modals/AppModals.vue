@@ -8,6 +8,10 @@ const {
   activeReviewIndex,
   showAllReviews,
   isAuthModalOpen,
+  isForcePasswordChangeModalOpen,
+  isChangingPassword,
+  forcePasswordForm,
+  handleForcePasswordChange,
   authModalTab,
   recoveryInput,
   loginInput,
@@ -2426,6 +2430,30 @@ const {
             <svg class="w-3.5 h-3.5 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2"/><circle cx="12" cy="14" r="2"/><polyline points="14 4 14 8 8 8 8 4"/></svg> Guardar Configuración
           </button>
         </div>
+      </div>
+    </div>
+
+    <!-- MODAL OBLIGATORIO: CAMBIO DE CONTRASEÑA EN PRIMER INGRESO -->
+    <div v-if="isForcePasswordChangeModalOpen" class="fixed inset-0 z-[70] bg-black/95 backdrop-blur-md flex items-center justify-center p-4">
+      <div class="bg-[#161616] border border-[#FF6B00]/60 w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl">
+        <div>
+          <span class="text-[10px] font-mono uppercase tracking-wider text-[#FF6B00]">Primer Ingreso Seguro</span>
+          <h3 class="text-lg font-black text-white mt-0.5">Cambiá tu contraseña inicial</h3>
+          <p class="text-xs text-gray-400 mt-1">Por seguridad, definí tu contraseña personal antes de ingresar al panel de tu gimnasio.</p>
+        </div>
+        <form @submit.prevent="handleForcePasswordChange" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-300 uppercase mb-1">Nueva Contraseña (mínimo 8 caracteres)</label>
+            <input v-model="forcePasswordForm.password" type="password" minlength="8" required class="w-full bg-[#1C1C1C] border border-[#2E2E2E] rounded-xl px-3 py-2.5 text-sm text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-300 uppercase mb-1">Repetir Nueva Contraseña</label>
+            <input v-model="forcePasswordForm.passwordConfirmation" type="password" minlength="8" required class="w-full bg-[#1C1C1C] border border-[#2E2E2E] rounded-xl px-3 py-2.5 text-sm text-white">
+          </div>
+          <button type="submit" :disabled="isChangingPassword" class="w-full py-3 rounded-xl bg-[#FF6B00] hover:bg-orange-500 disabled:opacity-50 text-black font-black text-sm transition cursor-pointer">
+            {{ isChangingPassword ? 'Actualizando...' : 'Guardar y Entrar al Gimnasio' }}
+          </button>
+        </form>
       </div>
     </div>
   </div>

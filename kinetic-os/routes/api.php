@@ -24,6 +24,7 @@ Route::prefix('v1')->group(function () {
     // 1. Rutas Autenticadas Generales (Socios, Staff, Admin, SuperAdmin)
     Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
+        Route::post('/auth/change-password', [AuthController::class, 'changePassword']);
 
         // Portal del Atleta / Socio (con control BOLA/IDOR en AthleteController)
         Route::get('/athlete/{id}/routine', [AthleteController::class, 'getActiveRoutine']);

@@ -321,4 +321,33 @@ class KineticOsApiTest extends TestCase
             ->assertJsonPath('tenant.primary_color', '#FF6B00')
             ->assertJsonPath('tenant.bg_color', '#000000');
     }
+
+    /**
+     * Test first-login temporary password flow forces password change.
+     */
+    public function test_first_login_temporary_password_requires_change(): void
+    {
+        $admin = User::where('role', 'admin')->firstOrFail();
+        $admin->update(['must_change_password' => true]);
+
+        $loginRes = $this->postJson('/api/v1/auth/login', [
+            'identifier' => $admin->email,
+            'password' => 'admin123',
+        ]);
+
+        $loginRes->assertStatus(200)
+            ->assertJsonPath('user.must_change_password', true);
+
+        $token = $loginRes->json('token');
+
+        $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->postJson('/api/v1/auth/change-password', [
+                'password' => 'NuevaClave2026!',
+                'password_confirmation' => 'NuevaClave2026!',
+            ])
+            ->assertStatus(200)
+            ->assertJsonPath('must_change_password', false);
+
+        $this->assertFalse((bool) $admin->fresh()->must_change_password);
+    }
 }

@@ -16,7 +16,7 @@
 </head>
 <body class="min-h-screen antialiased selection:bg-[#8B5CF6] selection:text-white">
 
-  <!-- LANDING PÚBLICA DE KINETICOS -->
+  <!-- LANDING PÚBLICA DE KINETICOS (SOLO DEMOS + INSTALACIÓN, SIN LOGIN PÚBLICO) -->
   <div id="landing-view">
     <header class="sticky top-0 z-40 bg-[#13111C]/90 backdrop-blur-md border-b border-[#2E2844]">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -33,14 +33,15 @@
 
         <nav class="hidden md:flex items-center gap-6 text-xs font-semibold text-[#C4B5FD]">
           <a href="#modulos" class="hover:text-white transition">Funcionalidades</a>
-          <a href="#multi-gimnasio" class="hover:text-white transition">Identidad Propia</a>
+          <a href="#demos" class="hover:text-white transition">Demo por Rol</a>
+          <a href="#alta-gimnasio" class="hover:text-white transition">Cómo Contratar</a>
           <a href="#instalar" class="hover:text-white transition">Instalar App</a>
         </nav>
 
         <div class="flex items-center gap-2">
-          <button onclick="openAppLogin()" class="px-3.5 py-2 rounded-xl bg-[#1D192B] hover:bg-[#2E2844] border border-[#2E2844] text-xs font-bold text-[#F5F3FF] transition cursor-pointer">
-            Abrir App
-          </button>
+          <a href="#demos" class="px-3.5 py-2 rounded-xl bg-[#1D192B] hover:bg-[#2E2844] border border-[#2E2844] text-xs font-bold text-[#F5F3FF] transition">
+            Ver Demo
+          </a>
           <button onclick="triggerInstall()" class="px-4 py-2 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-xs font-extrabold transition shadow-lg shadow-violet-500/25 cursor-pointer">
             ⬇ Instalar App
           </button>
@@ -62,51 +63,51 @@
         </h1>
 
         <p class="text-sm sm:text-base text-[#C4B5FD]/85 leading-relaxed max-w-2xl">
-          Administrá turnos con cupo estricto, entregá rutinas con <strong class="text-white">23 láminas anatómicas claras</strong>, controlá cuotas sin planillas y sumá <strong class="text-white">asistencia opcional con IA</strong> cuando un alumno declara una lesión. Instalás una sola app y, al iniciar sesión, cada gimnasio carga sus propios colores, logo y módulos.
+          Administrá turnos con cupo estricto, entregá rutinas con <strong class="text-white">23 láminas anatómicas claras</strong>, controlá cuotas sin planillas y sumá <strong class="text-white">asistencia opcional con IA</strong> cuando un alumno declara una lesión. Cuando un gimnasio contrata KineticOS, recibe su cuenta inicial y su QR propio para instalar la app y personalizarla.
         </p>
 
         <div class="flex flex-wrap gap-3 pt-1">
-          <button onclick="triggerInstall()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#7C3AED] hover:from-[#7C3AED] hover:to-[#6D28D9] text-white text-sm font-extrabold transition shadow-lg shadow-violet-500/30 cursor-pointer">
+          <a href="#demos" class="px-6 py-3 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#7C3AED] hover:from-[#7C3AED] hover:to-[#6D28D9] text-white text-sm font-extrabold transition shadow-lg shadow-violet-500/30">
+            ▶ Explorar Demo por Rol
+          </a>
+          <button onclick="triggerInstall()" class="px-5 py-3 rounded-xl bg-[#1D192B] hover:bg-[#2E2844] border border-[#2E2844] text-[#F5F3FF] text-sm font-bold transition cursor-pointer">
             ⬇ Instalar App (PWA)
-          </button>
-          <button onclick="openAppLogin()" class="px-5 py-3 rounded-xl bg-[#1D192B] hover:bg-[#2E2844] border border-[#2E2844] text-[#F5F3FF] text-sm font-bold transition cursor-pointer">
-            Iniciar Sesión en la App →
           </button>
         </div>
 
         <p class="text-xs text-[#A78BFA]/75">
-          Login unificado: al ingresar con tu DNI o correo, el servidor reconoce tu gimnasio y adapta automáticamente la interfaz a su identidad visual.
+          ¿Ya contrataste KineticOS para tu gimnasio? Instalá la app con el QR que te enviamos, ingresá con tu contraseña temporal y definí tu clave personal en el primer acceso.
         </p>
       </div>
 
-      <!-- Tarjeta Preview Neutro -->
-      <div class="lg:col-span-5">
-        <div class="bg-[#1D192B] border border-[#2E2844] rounded-3xl p-6 space-y-5 shadow-2xl shadow-violet-950/50">
+      <!-- Flujo de Alta Real para Gimnasios -->
+      <div id="alta-gimnasio" class="lg:col-span-5">
+        <div class="bg-[#1D192B] border border-[#2E2844] rounded-3xl p-6 space-y-4 shadow-2xl shadow-violet-950/50">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-mono uppercase tracking-wider text-[#A78BFA]">Flujo Multi-Gimnasio</span>
-            <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-[#FB7185]/15 border border-[#FB7185]/40 text-[#FB7185] font-bold">Conexión vía API</span>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-[#A78BFA]">Así arranca tu gimnasio</span>
+            <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-[#FB7185]/15 border border-[#FB7185]/40 text-[#FB7185] font-bold">Alta Guiada</span>
           </div>
 
           <div class="space-y-3 text-xs">
             <div class="bg-[#13111C] border border-[#2E2844] rounded-2xl p-4 flex items-start gap-3">
               <div class="w-7 h-7 rounded-lg bg-[#8B5CF6]/20 text-[#8B5CF6] font-black flex items-center justify-center shrink-0">1</div>
               <div>
-                <div class="font-bold text-white">Instalá KineticOS desde acá</div>
-                <div class="text-[#C4B5FD]/75 mt-0.5">Sin pasar por App Store ni Play Store. Ocupa menos de 2 MB.</div>
+                <div class="font-bold text-white">Creamos tu gimnasio y tu cuenta Dueño</div>
+                <div class="text-[#C4B5FD]/75 mt-0.5">Cargamos tus datos iniciales (ej. correo + clave temporal) y te enviamos el <strong>QR exclusivo</strong> de tu gimnasio.</div>
               </div>
             </div>
             <div class="bg-[#13111C] border border-[#2E2844] rounded-2xl p-4 flex items-start gap-3">
               <div class="w-7 h-7 rounded-lg bg-[#8B5CF6]/20 text-[#8B5CF6] font-black flex items-center justify-center shrink-0">2</div>
               <div>
-                <div class="font-bold text-white">Iniciá sesión con tu cuenta</div>
-                <div class="text-[#C4B5FD]/75 mt-0.5">El backend identifica tu rol (Dueño, Profe o Alumno) y tu gimnasio.</div>
+                <div class="font-bold text-white">Instalás por QR y cambiás tu contraseña</div>
+                <div class="text-[#C4B5FD]/75 mt-0.5">En tu primer ingreso el sistema te pide definir una contraseña personal antes de abrir tu panel.</div>
               </div>
             </div>
             <div class="bg-[#13111C] border border-[#2E2844] rounded-2xl p-4 flex items-start gap-3">
               <div class="w-7 h-7 rounded-lg bg-[#FB7185]/20 text-[#FB7185] font-black flex items-center justify-center shrink-0">3</div>
               <div>
-                <div class="font-bold text-white">La app adopta la marca de tu gym</div>
-                <div class="text-[#C4B5FD]/75 mt-0.5">Colores, logo y enlace a la web del gimnasio (si tiene una cargada).</div>
+                <div class="font-bold text-white">Configurás paleta, logo, staff y alumnos</div>
+                <div class="text-[#C4B5FD]/75 mt-0.5">Solo ves los módulos de tu rol. Si no cargás una página web, la app no muestra enlaces web externos.</div>
               </div>
             </div>
           </div>
@@ -164,7 +165,7 @@
           <p class="text-xs text-[#C4B5FD]/80 leading-relaxed">Registrá pagos en efectivo o transferencia, aplicá aranceles diferenciados con motivo y controlá vencimientos sin planillas externas.</p>
         </div>
 
-        <div id="multi-gimnasio" class="bg-[#1D192B] border border-[#2E2844] rounded-2xl p-5 space-y-2">
+        <div class="bg-[#1D192B] border border-[#2E2844] rounded-2xl p-5 space-y-2">
           <div class="text-xs font-mono font-bold text-[#8B5CF6]">08 · STAFF, AVISOS &amp; LOGROS</div>
           <h3 class="text-base font-bold text-white">Gestión de profesores y comunidad</h3>
           <p class="text-xs text-[#C4B5FD]/80 leading-relaxed">Administrá tu equipo de profesores, publicá avisos en cartelera, reconocimientos a atletas y seguimiento de nuevos interesados.</p>
@@ -178,6 +179,54 @@
       </div>
     </section>
 
+    <!-- Demo Interactiva por Rol (sin necesidad de login) -->
+    <section id="demos" class="max-w-7xl mx-auto px-4 sm:px-6 py-12 border-t border-[#2E2844]">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-[#8B5CF6]">Demo Interactiva Sin Registro</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">Qué ve cada rol dentro de la app</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="selectDemoRole('admin')" id="demo-tab-admin" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#8B5CF6] text-white cursor-pointer transition">Dueño / Admin</button>
+          <button onclick="selectDemoRole('staff')" id="demo-tab-staff" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#1D192B] border border-[#2E2844] text-[#C4B5FD] cursor-pointer transition">Profesor</button>
+          <button onclick="selectDemoRole('socio')" id="demo-tab-socio" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#1D192B] border border-[#2E2844] text-[#C4B5FD] cursor-pointer transition">Alumno</button>
+        </div>
+      </div>
+
+      <div id="demo-panel" class="bg-[#1D192B] border border-[#2E2844] rounded-3xl p-6 sm:p-8 grid lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-6 space-y-4">
+          <span id="demo-role-badge" class="inline-block text-[10px] font-mono uppercase px-2.5 py-1 rounded-full bg-[#8B5CF6]/20 text-[#C4B5FD] border border-[#8B5CF6]/40">Vista Dueño / Administrador</span>
+          <h3 id="demo-role-title" class="text-xl font-black text-white">Control total del gimnasio, cuotas e identidad</h3>
+          <p id="demo-role-desc" class="text-sm text-[#C4B5FD]/85 leading-relaxed">Gestioná el padrón de socios, cobros y excepciones, profesores, cupos por horario, rutinas estándar/personalizadas y la paleta de colores + QR de tu gimnasio.</p>
+          <ul id="demo-role-list" class="space-y-2 text-xs text-gray-200">
+            <li>• Sala en Vivo con límite de cupo por turno</li>
+            <li>• Padrón de Socios, Cobranzas y Acuerdos especiales</li>
+            <li>• Identidad Visual (paleta, logo, QR descargable y URL web opcional)</li>
+          </ul>
+        </div>
+        <div class="lg:col-span-6 bg-[#13111C] border border-[#2E2844] rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between text-xs border-b border-[#2E2844] pb-3">
+            <span id="demo-mock-header" class="font-bold text-white">FitnesPro · Panel Admin</span>
+            <span class="text-[10px] font-mono text-[#FB7185]">Demo en vivo</span>
+          </div>
+          <div id="demo-mock-cards" class="grid grid-cols-2 gap-3 text-xs">
+            <div class="bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844]">
+              <div class="text-[#A78BFA] text-[10px] uppercase font-bold">Sala 18:00 hs</div>
+              <div class="text-lg font-black text-white mt-1">10 / 12 cupos</div>
+            </div>
+            <div class="bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844]">
+              <div class="text-[#A78BFA] text-[10px] uppercase font-bold">Cuotas al día</div>
+              <div class="text-lg font-black text-emerald-400 mt-1">94% activas</div>
+            </div>
+            <div class="col-span-2 bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844] flex items-center justify-between">
+              <span class="text-gray-200 font-semibold">QR fijo del gimnasio listo para recepción</span>
+              <span class="px-2 py-1 rounded bg-[#8B5CF6]/20 text-[#C4B5FD] font-mono text-[10px]">PNG 320px</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Guía Instalación -->
     <section id="instalar" class="max-w-7xl mx-auto px-4 sm:px-6 py-12 border-t border-[#2E2844]">
       <div class="bg-[#1D192B] border border-[#2E2844] rounded-3xl p-6 sm:p-8 space-y-6">
@@ -185,7 +234,7 @@
           <div>
             <span class="text-xs font-mono uppercase tracking-wider text-[#FB7185]">Instalación directa PWA</span>
             <h2 class="text-xl sm:text-2xl font-black text-white mt-1">Instalá KineticOS en tu celular o PC</h2>
-            <p class="text-xs text-[#C4B5FD]/80 mt-1">Abrila desde tu pantalla de inicio y logueate con tu cuenta para entrar a tu gimnasio.</p>
+            <p class="text-xs text-[#C4B5FD]/80 mt-1">Si tu gimnasio ya usa KineticOS, instalá la app y entrá con la cuenta que te entregó tu entrenador o dueño.</p>
           </div>
           <button onclick="triggerInstall()" class="px-5 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-xs font-extrabold transition shrink-0 cursor-pointer">
             ⬇ Instalar Ahora
@@ -214,25 +263,22 @@
     </footer>
   </div>
 
-  <!-- VISTA APP / LOGIN UNIFICADO KINETICOS -->
+  <!-- VISTA APP INSTALADA (?mode=pwa o QR del gimnasio) -->
   <div id="app-view" class="hidden min-h-screen flex items-center justify-center p-4">
     <div id="app-card" class="w-full max-w-md bg-[#1D192B] border border-[#2E2844] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <img id="tenant-logo" src="/icon.svg" alt="Logo" class="w-11 h-11 rounded-xl object-contain bg-[#13111C] p-1 border border-[#2E2844]">
-          <div>
-            <h2 id="tenant-title" class="text-lg font-black text-white">KineticOS</h2>
-            <p id="tenant-subtitle" class="text-xs text-[#A78BFA]">Acceso unificado multi-gimnasio</p>
-          </div>
+      <div class="flex items-center gap-3">
+        <img id="tenant-logo" src="/icon.svg" alt="Logo" class="w-11 h-11 rounded-xl object-contain bg-[#13111C] p-1 border border-[#2E2844]">
+        <div>
+          <h2 id="tenant-title" class="text-lg font-black text-white">KineticOS</h2>
+          <p id="tenant-subtitle" class="text-xs text-[#A78BFA]">Acceso a tu gimnasio</p>
         </div>
-        <button onclick="backToLanding()" class="text-xs text-[#C4B5FD] hover:text-white underline cursor-pointer">Volver</button>
       </div>
 
       <!-- Formulario Login -->
       <form id="login-form" class="space-y-4" onsubmit="handleAppLogin(event)">
         <div>
           <label class="block text-xs font-bold uppercase text-[#C4B5FD] mb-1">DNI o Correo Electrónico</label>
-          <input id="login-identifier" type="text" required placeholder="Ej: 38450123 o tu@email.com" class="w-full bg-[#13111C] border border-[#2E2844] focus:border-[#8B5CF6] rounded-xl px-4 py-3 text-sm text-white outline-none">
+          <input id="login-identifier" type="text" required placeholder="Ej: pepejuares@mail.com" class="w-full bg-[#13111C] border border-[#2E2844] focus:border-[#8B5CF6] rounded-xl px-4 py-3 text-sm text-white outline-none">
         </div>
         <div>
           <label class="block text-xs font-bold uppercase text-[#C4B5FD] mb-1">Contraseña</label>
@@ -244,7 +290,26 @@
         </button>
       </form>
 
-      <!-- Estado Post-Login (Reconoció el Tenant desde la DB) -->
+      <!-- Cambio Obligatorio de Contraseña en Primer Ingreso -->
+      <form id="change-password-form" class="hidden space-y-4" onsubmit="handleFirstLoginPasswordChange(event)">
+        <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200">
+          Primer ingreso detectado. Definí tu contraseña personal (mínimo 8 caracteres) para continuar.
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-[#C4B5FD] mb-1">Nueva Contraseña</label>
+          <input id="new-pass-1" type="password" minlength="8" required class="w-full bg-[#13111C] border border-[#2E2844] rounded-xl px-4 py-3 text-sm text-white outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-[#C4B5FD] mb-1">Confirmar Contraseña</label>
+          <input id="new-pass-2" type="password" minlength="8" required class="w-full bg-[#13111C] border border-[#2E2844] rounded-xl px-4 py-3 text-sm text-white outline-none">
+        </div>
+        <div id="change-pass-error" class="hidden text-xs text-[#FB7185] bg-[#FB7185]/10 border border-[#FB7185]/30 rounded-xl p-3"></div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white font-extrabold text-sm transition cursor-pointer">
+          Guardar Contraseña y Entrar
+        </button>
+      </form>
+
+      <!-- Estado Post-Login -->
       <div id="tenant-session-box" class="hidden space-y-4">
         <div class="p-4 rounded-2xl border border-white/10 bg-black/25 space-y-1">
           <div id="session-user-name" class="text-base font-black text-white"></div>
@@ -268,6 +333,7 @@
   <script>
     const API_BASE = 'https://kineticos-backend-production.up.railway.app';
     let deferredPrompt = null;
+    let activeToken = null;
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -287,19 +353,113 @@
       document.getElementById('instalar').scrollIntoView({ behavior: 'smooth' });
     }
 
-    function openAppLogin() {
+    const demoData = {
+      admin: {
+        badge: 'Vista Dueño / Administrador',
+        title: 'Control total del gimnasio, cuotas e identidad',
+        desc: 'Gestioná el padrón de socios, cobros y excepciones, profesores, cupos por horario, rutinas estándar/personalizadas y la paleta de colores + QR de tu gimnasio.',
+        list: [
+          '• Sala en Vivo con límite de cupo por turno',
+          '• Padrón de Socios, Cobranzas y Acuerdos especiales',
+          '• Identidad Visual (paleta, logo, QR descargable y URL web opcional)'
+        ],
+        header: 'FitnesPro · Panel Admin',
+        cards: `
+          <div class="bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844]"><div class="text-[#A78BFA] text-[10px] uppercase font-bold">Sala 18:00 hs</div><div class="text-lg font-black text-white mt-1">10 / 12 cupos</div></div>
+          <div class="bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844]"><div class="text-[#A78BFA] text-[10px] uppercase font-bold">Cuotas al día</div><div class="text-lg font-black text-emerald-400 mt-1">94% activas</div></div>
+          <div class="col-span-2 bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844] flex items-center justify-between"><span class="text-gray-200 font-semibold">QR fijo del gimnasio listo para recepción</span><span class="px-2 py-1 rounded bg-[#8B5CF6]/20 text-[#C4B5FD] font-mono text-[10px]">PNG 320px</span></div>`
+      },
+      staff: {
+        badge: 'Vista Profesor / Coach',
+        title: 'Rutinas a medida, ejercicios propios y seguimiento',
+        desc: 'Creá tus propios ejercicios, usá plantillas estándar o personalizá bloques por alumno, con alertas automáticas y sugerencias de IA si el alumno tiene una lesión.',
+        list: [
+          '• Armado de rutinas estándar y personalizadas por semanas',
+          '• Banco de ejercicios propios + 23 láminas anatómicas',
+          '• Seguimiento de vigencia, cargas y lesiones activas'
+        ],
+        header: 'FitnesPro · Panel Profesor',
+        cards: `
+          <div class="bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844]"><div class="text-[#A78BFA] text-[10px] uppercase font-bold">Rutinas activas</div><div class="text-lg font-black text-white mt-1">38 alumnos</div></div>
+          <div class="bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844]"><div class="text-[#A78BFA] text-[10px] uppercase font-bold">Banco propio</div><div class="text-lg font-black text-[#FB7185] mt-1">23+ ejercicios</div></div>
+          <div class="col-span-2 bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844] flex items-center justify-between"><span class="text-gray-200 font-semibold">Sugerencia IA activa por molestia lumbar</span><span class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[10px]">Opcional</span></div>`
+      },
+      socio: {
+        badge: 'Vista Alumno / Socio',
+        title: 'Entrenamiento guiado desde el celular',
+        desc: 'El alumno reserva su turno según cupo disponible, ve su rutina con láminas anatómicas claras, marca cada serie completada y registra kilos y RPE.',
+        list: [
+          '• Checklist táctil de series + cronómetro de descanso',
+          '• Registro de peso levantado (kg) y esfuerzo percibido (RPE)',
+          '• Reserva de turnos y estado de cuota en un toque'
+        ],
+        header: 'FitnesPro · Portal del Alumno',
+        cards: `
+          <div class="bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844]"><div class="text-[#A78BFA] text-[10px] uppercase font-bold">Día A · Empuje</div><div class="text-lg font-black text-white mt-1">4 × 10 reps</div></div>
+          <div class="bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844]"><div class="text-[#A78BFA] text-[10px] uppercase font-bold">Descanso</div><div class="text-lg font-black text-[#8B5CF6] mt-1">90 seg</div></div>
+          <div class="col-span-2 bg-[#1D192B] p-3.5 rounded-xl border border-[#2E2844] flex items-center justify-between"><span class="text-gray-200 font-semibold">Lámina anatómica + explicación simple</span><span class="px-2 py-1 rounded bg-[#FB7185]/20 text-[#FB7185] font-mono text-[10px]">RPE 7/10</span></div>`
+      }
+    };
+
+    function selectDemoRole(role) {
+      const d = demoData[role];
+      ['admin', 'staff', 'socio'].forEach((r) => {
+        const b = document.getElementById('demo-tab-' + r);
+        b.className = r === role
+          ? 'px-4 py-2 rounded-xl text-xs font-bold bg-[#8B5CF6] text-white cursor-pointer transition'
+          : 'px-4 py-2 rounded-xl text-xs font-bold bg-[#1D192B] border border-[#2E2844] text-[#C4B5FD] cursor-pointer transition';
+      });
+      document.getElementById('demo-role-badge').textContent = d.badge;
+      document.getElementById('demo-role-title').textContent = d.title;
+      document.getElementById('demo-role-desc').textContent = d.desc;
+      document.getElementById('demo-role-list').innerHTML = d.list.map((i) => `<li>${i}</li>`).join('');
+      document.getElementById('demo-mock-header').textContent = d.header;
+      document.getElementById('demo-mock-cards').innerHTML = d.cards;
+    }
+
+    if (new URLSearchParams(window.location.search).get('mode') === 'pwa') {
       document.getElementById('landing-view').classList.add('hidden');
       document.getElementById('app-view').classList.remove('hidden');
     }
 
-    function backToLanding() {
-      document.getElementById('app-view').classList.add('hidden');
-      document.getElementById('landing-view').classList.remove('hidden');
+    function applySessionData(data) {
+      const tenant = data.tenant || {};
+      const primary = tenant.primary_color || '#8B5CF6';
+      const bg = tenant.bg_color || '#13111C';
+      const surface = tenant.surface_color || '#1D192B';
+
+      document.body.style.backgroundColor = bg;
+      const card = document.getElementById('app-card');
+      card.style.backgroundColor = surface;
+      card.style.borderColor = primary;
+
+      document.getElementById('tenant-title').textContent = tenant.brand_name || 'KineticOS';
+      document.getElementById('tenant-subtitle').textContent = 'Sesión activa';
+      if (tenant.logo_url) {
+        document.getElementById('tenant-logo').src = tenant.logo_url;
+      }
+
+      document.getElementById('session-user-name').textContent = data.user.name;
+      document.getElementById('session-user-role').textContent = 'Rol: ' + data.user.role;
+
+      const portalBtn = document.getElementById('open-tenant-portal-btn');
+      portalBtn.style.backgroundColor = primary;
+      portalBtn.href = (tenant.website_url || 'https://enmovimiento-gym.netlify.app') + '/?mode=pwa';
+
+      const webBtn = document.getElementById('open-tenant-web-btn');
+      if (tenant.website_url) {
+        webBtn.href = tenant.website_url;
+        webBtn.classList.remove('hidden');
+      } else {
+        webBtn.classList.add('hidden');
+      }
+
+      document.getElementById('login-form').classList.add('hidden');
+      document.getElementById('change-password-form').classList.add('hidden');
+      document.getElementById('tenant-session-box').classList.remove('hidden');
     }
 
-    if (new URLSearchParams(window.location.search).get('mode') === 'pwa') {
-      openAppLogin();
-    }
+    let pendingLoginData = null;
 
     async function handleAppLogin(e) {
       e.preventDefault();
@@ -307,7 +467,7 @@
       const btn = document.getElementById('login-submit');
       errBox.classList.add('hidden');
       btn.disabled = true;
-      btn.textContent = 'Identificando gimnasio...';
+      btn.textContent = 'Verificando cuenta...';
 
       try {
         const resp = await fetch(API_BASE + '/api/v1/auth/login', {
@@ -325,39 +485,16 @@
           return;
         }
 
-        const tenant = data.tenant || {};
-        const primary = tenant.primary_color || '#8B5CF6';
-        const bg = tenant.bg_color || '#13111C';
-        const surface = tenant.surface_color || '#1D192B';
+        activeToken = data.token;
+        pendingLoginData = data;
 
-        document.body.style.backgroundColor = bg;
-        const card = document.getElementById('app-card');
-        card.style.backgroundColor = surface;
-        card.style.borderColor = primary;
-
-        document.getElementById('tenant-title').textContent = tenant.brand_name || 'KineticOS';
-        document.getElementById('tenant-subtitle').textContent = 'Identidad cargada desde la base de datos';
-        if (tenant.logo_url) {
-          document.getElementById('tenant-logo').src = tenant.logo_url;
+        if (data.user.must_change_password) {
+          document.getElementById('login-form').classList.add('hidden');
+          document.getElementById('change-password-form').classList.remove('hidden');
+          return;
         }
 
-        document.getElementById('session-user-name').textContent = data.user.name;
-        document.getElementById('session-user-role').textContent = 'Rol: ' + data.user.role;
-
-        const portalBtn = document.getElementById('open-tenant-portal-btn');
-        portalBtn.style.backgroundColor = primary;
-        portalBtn.href = (tenant.website_url || 'https://enmovimiento-gym.netlify.app') + '/?mode=pwa';
-
-        const webBtn = document.getElementById('open-tenant-web-btn');
-        if (tenant.website_url) {
-          webBtn.href = tenant.website_url;
-          webBtn.classList.remove('hidden');
-        } else {
-          webBtn.classList.add('hidden');
-        }
-
-        document.getElementById('login-form').classList.add('hidden');
-        document.getElementById('tenant-session-box').classList.remove('hidden');
+        applySessionData(data);
       } catch (err) {
         errBox.textContent = 'No se pudo conectar con el servidor.';
         errBox.classList.remove('hidden');
@@ -367,15 +504,48 @@
       }
     }
 
+    async function handleFirstLoginPasswordChange(e) {
+      e.preventDefault();
+      const p1 = document.getElementById('new-pass-1').value.trim();
+      const p2 = document.getElementById('new-pass-2').value.trim();
+      const errBox = document.getElementById('change-pass-error');
+      errBox.classList.add('hidden');
+
+      if (p1.length < 8 || p1 !== p2) {
+        errBox.textContent = 'Las contraseñas deben coincidir y tener al menos 8 caracteres.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const resp = await fetch(API_BASE + '/api/v1/auth/change-password', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Authorization': 'Bearer ' + activeToken,
+        },
+        body: JSON.stringify({ password: p1, password_confirmation: p2 }),
+      });
+      if (!resp.ok) {
+        errBox.textContent = 'No se pudo actualizar la contraseña.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      applySessionData(pendingLoginData);
+    }
+
     function logoutApp() {
+      activeToken = null;
+      pendingLoginData = null;
       document.body.style.backgroundColor = '#13111C';
       const card = document.getElementById('app-card');
       card.style.backgroundColor = '#1D192B';
       card.style.borderColor = '#2E2844';
       document.getElementById('tenant-title').textContent = 'KineticOS';
-      document.getElementById('tenant-subtitle').textContent = 'Acceso unificado multi-gimnasio';
+      document.getElementById('tenant-subtitle').textContent = 'Acceso a tu gimnasio';
       document.getElementById('tenant-logo').src = '/icon.svg';
       document.getElementById('tenant-session-box').classList.add('hidden');
+      document.getElementById('change-password-form').classList.add('hidden');
       document.getElementById('login-form').classList.remove('hidden');
     }
   </script>

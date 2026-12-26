@@ -27,6 +27,7 @@ class User extends Authenticatable
         'medical_waiver_accepted',
         'legal_accepted_ip',
         'birthdate',
+        'must_change_password',
         'password',
     ];
 
@@ -41,6 +42,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'terms_accepted_at' => 'datetime',
             'medical_waiver_accepted' => 'boolean',
+            'must_change_password' => 'boolean',
             'birthdate' => 'date',
             'password' => 'hashed',
         ];
