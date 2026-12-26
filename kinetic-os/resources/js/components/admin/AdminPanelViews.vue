@@ -1,5 +1,6 @@
 <script setup>
 import { inject } from 'vue';
+import AdminBrandingModule from './AdminBrandingModule.vue';
 const {
   currentModule,
   isMobileDrawerOpen,
@@ -555,6 +556,8 @@ const {
               </div>
             </div>
           </div>
+
+          <AdminBrandingModule v-if="appCurrentModule === 'admin_branding'" />
 
         </template>
 
@@ -2175,6 +2178,8 @@ const {
               </div>
             </div>
           </div>
+
+          <AdminBrandingModule v-if="appCurrentModule === 'admin_branding'" />
 
         </template>
 

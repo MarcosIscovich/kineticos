@@ -26,6 +26,17 @@ class Tenant extends Model
         'plan_name',
         'status',
         'primary_color',
+        'bg_color',
+        'surface_color',
+        'accent_color',
+        'logo_url',
+        'has_public_landing',
+        'ai_injury_suggestions_enabled',
+    ];
+
+    protected $casts = [
+        'has_public_landing' => 'boolean',
+        'ai_injury_suggestions_enabled' => 'boolean',
     ];
 
     public function users()

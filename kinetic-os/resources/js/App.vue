@@ -3,6 +3,7 @@ import { ref, computed, onMounted, watch, provide } from 'vue';
 import PwaLoginScreen from './components/layout/PwaLoginScreen.vue';
 import SidebarDrawer from './components/layout/SidebarDrawer.vue';
 import PublicLandingViews from './components/public/PublicLandingViews.vue';
+import KineticOsLanding from './components/public/KineticOsLanding.vue';
 import AdminPanelViews from './components/admin/AdminPanelViews.vue';
 import SocioPortalViews from './components/socio/SocioPortalViews.vue';
 import AppModals from './components/modals/AppModals.vue';
@@ -36,6 +37,38 @@ import axios from 'axios';
         const isMobileDrawerOpen = ref(false);
         const selectedPhoto = ref(null);
         const isBrowsingPublic = ref(false);
+        const showKineticOsLanding = ref(
+          typeof window !== 'undefined' &&
+          (new URLSearchParams(window.location.search).get('view') === 'kineticos' ||
+           window.location.pathname.includes('/kineticos'))
+        );
+
+        const activeTenant = ref({
+          slug: 'en-movimiento',
+          brand_name: 'EN.MOVIMIENTO',
+          primary_color: '#FF6B00',
+          bg_color: '#000000',
+          surface_color: '#141414',
+          accent_color: '#10B981',
+          logo_url: '/images/logoEnMovimientoV2.png',
+          has_public_landing: true,
+          ai_injury_suggestions_enabled: true,
+        });
+
+        const applyTenantTheme = (tenant) => {
+          if (!tenant || typeof document === 'undefined') return;
+          const root = document.documentElement;
+          if (tenant.primary_color) root.style.setProperty('--brand-primary', tenant.primary_color);
+          if (tenant.bg_color) root.style.setProperty('--brand-bg', tenant.bg_color);
+          if (tenant.surface_color) root.style.setProperty('--brand-surface', tenant.surface_color);
+          if (tenant.accent_color) root.style.setProperty('--brand-accent', tenant.accent_color);
+          if (tenant.slug) {
+            const manifestLink = document.querySelector('link[rel="manifest"]');
+            if (manifestLink && new URLSearchParams(window.location.search).get('tenant')) {
+              manifestLink.setAttribute('href', apiUrl(`/api/v1/tenants/${tenant.slug}/manifest.webmanifest`));
+            }
+          }
+        };
 
         // Carrusel de Opiniones
         const activeReviewIndex = ref(0);
@@ -785,6 +818,10 @@ import axios from 'axios';
               }
               if (data.user) {
                 user = upsertSystemUser(data.user);
+              }
+              if (data.tenant) {
+                activeTenant.value = { ...activeTenant.value, ...data.tenant };
+                applyTenantTheme(activeTenant.value);
               }
             } else if (resp.status === 401 || resp.status === 422) {
               backendResponded = true;
@@ -2254,6 +2291,9 @@ import axios from 'axios';
           toggleSelectedAthleteInjury,
           replaceRoutineExerciseWithSafe,
           apiToken,
+          activeTenant,
+          applyTenantTheme,
+          showKineticOsLanding,
           syncSanctumTokenInBackground,
           hitlAuditResult,
           isAuditingHitl,
@@ -2536,7 +2576,8 @@ import axios from 'axios';
         </div>
       </header>
 
-            <PublicLandingViews v-if="!currentUser || isBrowsingPublic" />
+            <KineticOsLanding v-if="showKineticOsLanding && !currentUser" />
+            <PublicLandingViews v-else-if="!currentUser || isBrowsingPublic" />
 
       <!-- ================= CONTENIDO PRINCIPAL: MÓDULOS DE LA APLICACIÓN (LOGUEADO) ================= -->
       <div v-else class="flex-1 p-4 sm:p-6 lg:p-8 animate-fadeIn max-w-7xl mx-auto w-full flex flex-col">

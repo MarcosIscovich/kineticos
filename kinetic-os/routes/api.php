@@ -16,6 +16,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/auth/login', [AuthController::class, 'login']);
         Route::post('/auth/register', [AuthController::class, 'register']);
         Route::get('/tenant', [TenantController::class, 'show']);
+        Route::get('/tenants/{slug}/manifest.webmanifest', [TenantController::class, 'manifest']);
         Route::get('/recognitions', [AdminManagementController::class, 'getRecognitions']);
         Route::get('/room/live', [RoomSessionController::class, 'getLiveStatus']);
     });
@@ -33,6 +34,7 @@ Route::prefix('v1')->group(function () {
     Route::middleware(['auth:sanctum', 'role:admin,staff,superadmin', 'throttle:60,1'])->group(function () {
         // Panel Admin: Dashboard, Padrón y Fichas Clínicas
         Route::get('/admin/dashboard', [AdminManagementController::class, 'getDashboard']);
+        Route::post('/admin/tenant/branding', [TenantController::class, 'updateBranding']);
         Route::get('/admin/members', [AdminManagementController::class, 'getMembers']);
         Route::post('/admin/members', [AdminManagementController::class, 'storeMember']);
         Route::post('/admin/members/{id}/pricing', [AdminManagementController::class, 'updateMemberPricing']);
