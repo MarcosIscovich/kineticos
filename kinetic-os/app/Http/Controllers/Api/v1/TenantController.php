@@ -38,6 +38,7 @@ class TenantController extends Controller
             'surface_color' => $tenant->surface_color ?? '#111827',
             'accent_color' => $tenant->accent_color ?? '#10B981',
             'logo_url' => $tenant->logo_url,
+            'website_url' => $tenant->website_url,
             'has_public_landing' => (bool) $tenant->has_public_landing,
             'ai_injury_suggestions_enabled' => (bool) ($tenant->ai_injury_suggestions_enabled ?? true),
             'operating_hours' => [
@@ -105,6 +106,7 @@ class TenantController extends Controller
             'surface_color' => ['required', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'accent_color' => ['required', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'logo_url' => 'nullable|string|max:350000',
+            'website_url' => 'nullable|url|max:255',
             'has_public_landing' => 'nullable|boolean',
             'ai_injury_suggestions_enabled' => 'nullable|boolean',
         ]);
@@ -125,6 +127,7 @@ class TenantController extends Controller
             'surface_color' => strtoupper($validated['surface_color']),
             'accent_color' => strtoupper($validated['accent_color']),
             'logo_url' => array_key_exists('logo_url', $validated) ? $validated['logo_url'] : $tenant->logo_url,
+            'website_url' => array_key_exists('website_url', $validated) ? $validated['website_url'] : $tenant->website_url,
             'has_public_landing' => $validated['has_public_landing'] ?? $tenant->has_public_landing,
             'ai_injury_suggestions_enabled' => $validated['ai_injury_suggestions_enabled'] ?? $tenant->ai_injury_suggestions_enabled,
         ]);

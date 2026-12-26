@@ -1,44 +1,36 @@
 <script setup>
 import { ref, inject, onMounted, onUnmounted } from 'vue';
 
-const {
-  openLoginModal,
-  quickLogin,
-  showKineticOsLanding,
-  showSweetAlert
-} = inject('appCtx');
+const { showSweetAlert } = inject('appCtx');
 
-const previewTheme = ref('kineticos');
+const previewTheme = ref('cyan');
 const installPlatform = ref('android');
 const deferredPrompt = ref(null);
 
 const themePresets = {
-  kineticos: {
-    name: 'KineticOS Base',
-    badge: 'Identidad Neutra B2B',
+  cyan: {
+    name: 'Azul Eléctrico',
     bg: '#090D16',
     surface: '#111827',
     primary: '#06B6D4',
     accent: '#10B981',
-    tagline: 'Login neutro y panel estándar para gimnasios sin web propia'
+    tagline: 'Identidad base neutra de KineticOS'
   },
-  enmovimiento: {
-    name: 'EN.MOVIMIENTO',
-    badge: 'Tenant #1 · Córdoba',
-    bg: '#000000',
+  amber: {
+    name: 'Naranja Energía',
+    bg: '#0A0A0A',
     surface: '#141414',
     primary: '#FF6B00',
     accent: '#10B981',
-    tagline: 'Colores negro + naranja cargados automáticamente desde Supabase'
+    tagline: 'Personalización cargada desde la base de datos del gimnasio'
   },
-  studio: {
-    name: 'Box Norte Studio',
-    badge: 'Ejemplo White-Label',
+  emerald: {
+    name: 'Verde Deportivo',
     bg: '#0B1310',
     surface: '#13201B',
     primary: '#10B981',
     accent: '#38BDF8',
-    tagline: 'Tema personalizado desde el Panel Admin en 1 clic'
+    tagline: 'Cada gimnasio define sus colores, logo y enlace web'
   }
 };
 
@@ -70,23 +62,18 @@ const triggerPwaInstall = async () => {
   if (el) el.scrollIntoView({ behavior: 'smooth' });
   showSweetAlert(
     'Instalar KineticOS (PWA)',
-    'Seguí los 3 pasos indicados abajo según tu celular o PC. Luego iniciá sesión y la app tomará automáticamente los colores y logo de tu gimnasio.',
+    'Seguí los 3 pasos indicados abajo según tu celular o PC. Cuando abras la app e inicies sesión, se cargan automáticamente los colores y el logo de tu gimnasio.',
     'info'
   );
-};
-
-const goToTenantDemo = () => {
-  showKineticOsLanding.value = false;
 };
 </script>
 
 <template>
   <div class="min-h-screen w-full bg-[#090D16] text-[#F8FAFC] font-sans selection:bg-[#06B6D4] selection:text-[#090D16]">
-    <!-- Navbar Sticky -->
-    <header class="sticky top-0 z-40 bg-[#090D16]/90 backdrop-blur-md border-b border-[#263248]">
+    <!-- Navbar Sticky exclusiva de KineticOS -->
+    <header class="sticky top-0 z-40 bg-[#090D16]/95 backdrop-blur-md border-b border-[#263248]">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-          <!-- Isotipo The Vector Pivot -->
           <div class="w-9 h-9 rounded-xl bg-[#111827] border border-[#263248] flex items-center justify-center shadow-lg shadow-cyan-500/10">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
               <path d="M6 4V20" stroke="#F8FAFC" stroke-width="2.5" stroke-linecap="round" />
@@ -97,33 +84,25 @@ const goToTenantDemo = () => {
           <div>
             <div class="flex items-center gap-2">
               <span class="font-extrabold text-base tracking-tight text-[#F8FAFC]">Kinetic<span class="text-[#06B6D4]">OS</span></span>
-              <span class="hidden sm:inline-block text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-[#111827] border border-[#263248] text-[#94A3B8]">SaaS Multi-Tenant</span>
+              <span class="hidden sm:inline-block text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-[#111827] border border-[#263248] text-[#94A3B8]">Plataforma para Gimnasios</span>
             </div>
-            <p class="text-[11px] text-[#94A3B8] hidden md:block">Sistema Operativo para Gimnasios &amp; Centros de Entrenamiento</p>
+            <p class="text-[11px] text-[#94A3B8] hidden md:block">Sistema Operativo Inteligente para Centros de Entrenamiento</p>
           </div>
         </div>
 
         <nav class="hidden md:flex items-center gap-6 text-xs font-semibold text-[#94A3B8]">
-          <a href="#kineticos-modulos" class="hover:text-[#06B6D4] transition">Módulos</a>
+          <a href="#kineticos-modulos" class="hover:text-[#06B6D4] transition">Qué incluye</a>
           <a href="#kineticos-ia" class="hover:text-[#06B6D4] transition">IA &amp; Lesiones</a>
-          <a href="#kineticos-install-guide" class="hover:text-[#06B6D4] transition">Instalar App</a>
-          <button type="button" @click="goToTenantDemo" class="hover:text-white transition cursor-pointer">Ver Ejemplo (EN.MOVIMIENTO)</button>
+          <a href="#kineticos-install-guide" class="hover:text-[#06B6D4] transition">Cómo instalar</a>
         </nav>
 
         <div class="flex items-center gap-2">
           <button
             type="button"
-            @click="openLoginModal('login')"
-            class="px-3.5 py-2 rounded-xl bg-[#1A2333] hover:bg-[#263248] border border-[#263248] text-xs font-semibold text-[#F8FAFC] transition cursor-pointer"
-          >
-            Ya tengo cuenta
-          </button>
-          <button
-            type="button"
             @click="triggerPwaInstall"
-            class="px-4 py-2 rounded-xl bg-[#06B6D4] hover:bg-[#22D3EE] text-[#090D16] text-xs font-extrabold transition shadow-lg shadow-cyan-500/20 cursor-pointer"
+            class="px-4 py-2 rounded-xl bg-[#06B6D4] hover:bg-[#22D3EE] text-[#090D16] text-xs font-extrabold transition shadow-lg shadow-cyan-500/20 cursor-pointer whitespace-nowrap"
           >
-            Instalar App
+            ⬇ Instalar App
           </button>
         </div>
       </div>
@@ -150,38 +129,30 @@ const goToTenantDemo = () => {
           <button
             type="button"
             @click="triggerPwaInstall"
-            class="px-5 py-3 rounded-xl bg-[#06B6D4] hover:bg-[#22D3EE] text-[#090D16] text-sm font-extrabold transition shadow-lg shadow-cyan-500/25 flex items-center gap-2 cursor-pointer"
+            class="px-6 py-3 rounded-xl bg-[#06B6D4] hover:bg-[#22D3EE] text-[#090D16] text-sm font-extrabold transition shadow-lg shadow-cyan-500/25 flex items-center gap-2 cursor-pointer"
           >
             <span>⬇ Instalar App (PWA)</span>
           </button>
-          <button
-            type="button"
-            @click="openLoginModal('login')"
-            class="px-5 py-3 rounded-xl bg-[#111827] hover:bg-[#1A2333] border border-[#263248] text-[#F8FAFC] text-sm font-bold transition cursor-pointer"
+          <a
+            href="#kineticos-modulos"
+            class="px-5 py-3 rounded-xl bg-[#111827] hover:bg-[#1A2333] border border-[#263248] text-[#F8FAFC] text-sm font-bold transition"
           >
-            ▶ Probar Demo 1-Clic
-          </button>
-          <button
-            type="button"
-            @click="goToTenantDemo"
-            class="px-4 py-3 rounded-xl bg-transparent hover:bg-[#111827] border border-[#263248] text-[#94A3B8] hover:text-white text-xs font-semibold transition cursor-pointer"
-          >
-            Ver Web de EN.MOVIMIENTO →
-          </button>
+            Explorar Funcionalidades
+          </a>
         </div>
 
         <p class="text-xs text-[#64748B]">
-          Login neutro unificado: al ingresar con tu DNI o correo, la app consulta tu gimnasio en la base de datos y aplica sus colores y logo automáticamente.
+          Desde esta página solo instalás la aplicación. Al abrirla e iniciar sesión con tu cuenta, el sistema identifica tu gimnasio y carga automáticamente sus colores, su logo y tus módulos por rol.
         </p>
       </div>
 
-      <!-- Theme Switcher Preview -->
+      <!-- Vista Previa Adaptable -->
       <div class="lg:col-span-5">
         <div class="bg-[#111827] border border-[#263248] rounded-3xl p-5 space-y-4 shadow-2xl">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-mono uppercase tracking-wider text-[#94A3B8]">Vista Previa Multi-Marca</span>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-[#94A3B8]">Adaptación Visual por Gimnasio</span>
             <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#1A2333] border border-[#263248] text-[#06B6D4] font-semibold">
-              {{ themePresets[previewTheme].badge }}
+              Multi-Tenant
             </span>
           </div>
 
@@ -215,10 +186,10 @@ const goToTenantDemo = () => {
                   class="w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs text-black"
                   :style="{ backgroundColor: themePresets[previewTheme].primary }"
                 >
-                  {{ themePresets[previewTheme].name.slice(0, 2).toUpperCase() }}
+                  GYM
                 </div>
                 <div>
-                  <div class="text-sm font-bold text-white">{{ themePresets[previewTheme].name }}</div>
+                  <div class="text-sm font-bold text-white">Tu Gimnasio</div>
                   <div class="text-[10px] text-gray-400">Sala en Vivo · 10/12 cupos</div>
                 </div>
               </div>
@@ -295,13 +266,13 @@ const goToTenantDemo = () => {
         <div class="bg-[#111827] border border-[#263248] rounded-2xl p-5 space-y-2">
           <div class="text-xs font-mono font-bold text-[#06B6D4]">05 · BRANDING &amp; QR</div>
           <h3 class="text-base font-bold text-white">Colores, logo y QR propios por gimnasio</h3>
-          <p class="text-xs text-[#94A3B8] leading-relaxed">Cada gimnasio configura sus colores y logo desde el panel Admin y descarga un QR fijo para pegar en recepción.</p>
+          <p class="text-xs text-[#94A3B8] leading-relaxed">Cada gimnasio configura sus colores, su logo y el enlace a su página web desde el panel Admin, más un QR fijo para recepción.</p>
         </div>
 
         <div class="bg-[#111827] border border-[#263248] rounded-2xl p-5 space-y-2">
-          <div class="text-xs font-mono font-bold text-[#10B981]">06 · CON O SIN WEB PROPIA</div>
-          <h3 class="text-base font-bold text-white">Modo "Solo App" o "App + Landing"</h3>
-          <p class="text-xs text-[#94A3B8] leading-relaxed">Podés usar únicamente la app instalada en el celular o activar una página pública completa con tu marca, como EN.MOVIMIENTO.</p>
+          <div class="text-xs font-mono font-bold text-[#10B981]">06 · INDEPENDENCIA TOTAL</div>
+          <h3 class="text-base font-bold text-white">Con o sin página web propia</h3>
+          <p class="text-xs text-[#94A3B8] leading-relaxed">Si el gimnasio no tiene web propia, opera directo desde la app instalada. Si tiene página web, puede enlazarla desde el menú interno.</p>
         </div>
       </div>
     </section>
@@ -313,7 +284,7 @@ const goToTenantDemo = () => {
           <div>
             <span class="text-xs font-mono uppercase tracking-wider text-[#06B6D4]">Instalación directa sin Play Store ni App Store</span>
             <h2 class="text-xl sm:text-2xl font-black text-white mt-1">Instalá KineticOS en 10 segundos</h2>
-            <p class="text-xs text-[#94A3B8] mt-1">Cuando abras la app e inicies sesión, se cargan automáticamente los colores y el logo de tu gimnasio.</p>
+            <p class="text-xs text-[#94A3B8] mt-1">Al abrir la app instalada e iniciar sesión, el sistema identifica tu gimnasio y aplica automáticamente su identidad.</p>
           </div>
           <button
             type="button"
@@ -344,19 +315,19 @@ const goToTenantDemo = () => {
         <div v-if="installPlatform === 'android'" class="grid sm:grid-cols-3 gap-4 text-xs text-[#94A3B8]">
           <div class="bg-[#090D16] border border-[#263248] rounded-xl p-4"><strong class="text-white block mb-1">1. Abrí en Chrome</strong>Tocá el menú <code class="text-[#06B6D4]">⋮</code> arriba a la derecha.</div>
           <div class="bg-[#090D16] border border-[#263248] rounded-xl p-4"><strong class="text-white block mb-1">2. Instalar aplicación</strong>Elegí <em>"Instalar aplicación"</em> o <em>"Agregar a pantalla principal"</em>.</div>
-          <div class="bg-[#090D16] border border-[#263248] rounded-xl p-4"><strong class="text-white block mb-1">3. Iniciá sesión</strong>Entrá con tu DNI o correo y la app adapta la marca de tu gym.</div>
+          <div class="bg-[#090D16] border border-[#263248] rounded-xl p-4"><strong class="text-white block mb-1">3. Iniciá sesión en la app</strong>Al loguearte adentro, la app carga los colores y módulos de tu gimnasio.</div>
         </div>
 
         <div v-if="installPlatform === 'ios'" class="grid sm:grid-cols-3 gap-4 text-xs text-[#94A3B8]">
           <div class="bg-[#090D16] border border-[#263248] rounded-xl p-4"><strong class="text-white block mb-1">1. Abrí en Safari</strong>Importante: usá Safari (no el navegador de Instagram/WhatsApp).</div>
           <div class="bg-[#090D16] border border-[#263248] rounded-xl p-4"><strong class="text-white block mb-1">2. Compartir → Inicio</strong>Tocá el botón Compartir y elegí <em>"Agregar a inicio"</em>.</div>
-          <div class="bg-[#090D16] border border-[#263248] rounded-xl p-4"><strong class="text-white block mb-1">3. Listo en tu pantalla</strong>Si escaneaste el QR de tu gym, ya queda con su logo y nombre.</div>
+          <div class="bg-[#090D16] border border-[#263248] rounded-xl p-4"><strong class="text-white block mb-1">3. Listo en tu pantalla</strong>Abrí la app e iniciá sesión para entrar a tu gimnasio.</div>
         </div>
 
         <div v-if="installPlatform === 'desktop'" class="grid sm:grid-cols-3 gap-4 text-xs text-[#94A3B8]">
           <div class="bg-[#090D16] border border-[#263248] rounded-xl p-4"><strong class="text-white block mb-1">1. Barra de direcciones</strong>Hacé clic en el ícono de instalar (<code class="text-[#06B6D4]">⊕</code>) a la derecha de la URL.</div>
-          <div class="bg-[#090D16] border border-[#263248] rounded-xl p-4"><strong class="text-white block mb-1">2. Confirmá</strong>Presioná <em>"Instalar"</em> para abrirla como ventana independiente.</div>
-          <div class="bg-[#090D16] border border-[#263248] rounded-xl p-4"><strong class="text-white block mb-1">3. Acceso rápido</strong>Probá los 3 perfiles de demo (Admin, Profe y Socio) en 1 clic.</div>
+          <div class="bg-[#090D16] border border-[#263248] rounded-xl p-4"><strong class="text-white block mb-1">2. Confirmá</strong>Presioná <em>"Instalar"</em> para abrirla como aplicación independiente.</div>
+          <div class="bg-[#090D16] border border-[#263248] rounded-xl p-4"><strong class="text-white block mb-1">3. Entrá con tu cuenta</strong>Al iniciar sesión, la app carga la identidad de tu gimnasio.</div>
         </div>
       </div>
     </section>
@@ -367,13 +338,8 @@ const goToTenantDemo = () => {
         <div>
           <strong class="text-[#F8FAFC]">KineticOS</strong> · Plataforma Multi-Tenant para Gimnasios &amp; Entrenamiento
         </div>
-        <div class="flex items-center gap-4">
-          <button type="button" @click="goToTenantDemo" class="text-[#06B6D4] hover:underline cursor-pointer">
-            Ir al portal de EN.MOVIMIENTO →
-          </button>
-          <button type="button" @click="openLoginModal('login')" class="text-[#94A3B8] hover:text-white cursor-pointer">
-            Iniciar Sesión
-          </button>
+        <div>
+          © 2026 KineticOS · Instalación PWA y gestión integral multi-gimnasio
         </div>
       </div>
     </footer>

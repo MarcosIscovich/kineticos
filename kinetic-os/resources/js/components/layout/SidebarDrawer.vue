@@ -2,6 +2,7 @@
 import { inject } from 'vue';
 const {
   currentModule,
+  activeTenant,
   isMobileDrawerOpen,
   selectedPhoto,
   isBrowsingPublic,
@@ -586,6 +587,15 @@ const {
 
       <!-- 4. Footer inferior del Drawer -->
       <div v-if="currentUser" class="p-3 border-t border-[#2A2A2A] bg-black/60 shrink-0 space-y-2">
+        <a
+          v-if="activeTenant?.website_url"
+          :href="activeTenant.website_url"
+          target="_blank"
+          rel="noopener"
+          class="w-full py-2.5 px-3 rounded-xl bg-[#1A1A1A] hover:bg-[#242424] text-gray-200 border border-[#2E2E2E] text-xs font-bold flex items-center justify-center gap-2 transition"
+        >
+          <span>🌐 Ver Página Web</span>
+        </a>
         <button 
           @click="logout"
           class="w-full py-2.5 px-3 rounded-xl bg-[#202020] hover:bg-rose-950/40 text-gray-300 hover:text-rose-400 border border-[#2A2A2A] hover:border-rose-800/50 text-xs font-bold flex items-center justify-center gap-2 transition"

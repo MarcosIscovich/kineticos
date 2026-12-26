@@ -51,6 +51,7 @@ import axios from 'axios';
           surface_color: '#141414',
           accent_color: '#10B981',
           logo_url: '/images/logoEnMovimientoV2.png',
+          website_url: 'https://enmovimiento-gym.netlify.app',
           has_public_landing: true,
           ai_injury_suggestions_enabled: true,
         });
@@ -2494,8 +2495,11 @@ import axios from 'axios';
 
         <PwaLoginScreen />
 
-    <!-- CONTENIDO NORMAL (WEB O PWA LOGUEADO) -->
-    <template v-if="!(isPwaMode && !currentUser)">
+    <!-- LANDING INDEPENDIENTE DE KINETICOS (SIN HEADER NI SIDEBAR DE NINGUN GIMNASIO) -->
+    <KineticOsLanding v-if="showKineticOsLanding && !currentUser" />
+
+    <!-- CONTENIDO NORMAL DE TENANT (WEB O PWA LOGUEADO) -->
+    <template v-else-if="!(isPwaMode && !currentUser)">
 
           <SidebarDrawer />
 
@@ -2577,8 +2581,7 @@ import axios from 'axios';
         </div>
       </header>
 
-            <KineticOsLanding v-if="showKineticOsLanding && !currentUser" />
-            <PublicLandingViews v-else-if="!currentUser || isBrowsingPublic" />
+            <PublicLandingViews v-if="!currentUser || isBrowsingPublic" />
 
       <!-- ================= CONTENIDO PRINCIPAL: MÓDULOS DE LA APLICACIÓN (LOGUEADO) ================= -->
       <div v-else class="flex-1 p-4 sm:p-6 lg:p-8 animate-fadeIn max-w-7xl mx-auto w-full flex flex-col">

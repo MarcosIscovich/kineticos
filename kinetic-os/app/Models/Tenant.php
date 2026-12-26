@@ -30,6 +30,7 @@ class Tenant extends Model
         'surface_color',
         'accent_color',
         'logo_url',
+        'website_url',
         'has_public_landing',
         'ai_injury_suggestions_enabled',
     ];
