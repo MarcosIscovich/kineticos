@@ -3,7 +3,6 @@ import { ref, computed, onMounted, watch, provide } from 'vue';
 import PwaLoginScreen from './components/layout/PwaLoginScreen.vue';
 import SidebarDrawer from './components/layout/SidebarDrawer.vue';
 import PublicLandingViews from './components/public/PublicLandingViews.vue';
-import KineticOsLanding from './components/public/KineticOsLanding.vue';
 import AdminPanelViews from './components/admin/AdminPanelViews.vue';
 import SocioPortalViews from './components/socio/SocioPortalViews.vue';
 import AppModals from './components/modals/AppModals.vue';
@@ -37,11 +36,6 @@ import axios from 'axios';
         const isMobileDrawerOpen = ref(false);
         const selectedPhoto = ref(null);
         const isBrowsingPublic = ref(false);
-        const showKineticOsLanding = ref(
-          typeof window !== 'undefined' &&
-          (new URLSearchParams(window.location.search).get('view') === 'kineticos' ||
-           window.location.pathname.includes('/kineticos'))
-        );
 
         const activeTenant = ref({
           slug: 'en-movimiento',
@@ -2295,7 +2289,6 @@ import axios from 'axios';
           apiUrl,
           activeTenant,
           applyTenantTheme,
-          showKineticOsLanding,
           syncSanctumTokenInBackground,
           hitlAuditResult,
           isAuditingHitl,
@@ -2495,11 +2488,8 @@ import axios from 'axios';
 
         <PwaLoginScreen />
 
-    <!-- LANDING INDEPENDIENTE DE KINETICOS (SIN HEADER NI SIDEBAR DE NINGUN GIMNASIO) -->
-    <KineticOsLanding v-if="showKineticOsLanding && !currentUser" />
-
-    <!-- CONTENIDO NORMAL DE TENANT (WEB O PWA LOGUEADO) -->
-    <template v-else-if="!(isPwaMode && !currentUser)">
+    <!-- CONTENIDO NORMAL (WEB O PWA LOGUEADO) -->
+    <template v-if="!(isPwaMode && !currentUser)">
 
           <SidebarDrawer />
 
