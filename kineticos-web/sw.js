@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kineticos-web-v1.1';
+const CACHE_NAME = 'kineticos-web-v1.2';
 const ASSETS = ['/', '/index.html', '/dashboard.html', '/styles.css', '/manifest.webmanifest', '/logo-kineticos.png'];
 
 self.addEventListener('install', (e) => {

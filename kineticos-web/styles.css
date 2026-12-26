@@ -40,12 +40,14 @@ h1, h2, h3, .font-display {
   font-variant-numeric: tabular-nums;
 }
 
-/* Fondo arquitectónico estilo Linear */
+/* Fondo arquitectónico estilo Linear (con contraste visible en Chrome y pantallas estándar) */
 .ko-grid-bg {
+  background-color: #13111C;
   background-image:
-    linear-gradient(to right, rgba(167, 139, 250, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(167, 139, 250, 0.045) 1px, transparent 1px);
-  background-size: 44px 44px;
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(139, 92, 246, 0.28), rgba(251, 113, 133, 0.08) 45%, transparent 75%),
+    linear-gradient(to right, rgba(167, 139, 250, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(167, 139, 250, 0.09) 1px, transparent 1px);
+  background-size: 100% 100%, 44px 44px, 44px 44px;
 }
 
 @keyframes koAuraPulse {
