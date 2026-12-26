@@ -9,12 +9,12 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-gKkUJjqk.js",
+    "file": "assets/app-CcM7manm.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "css": [
-      "assets/app-DNcPArvE.css",
+      "assets/app-IrSOdbeT.css",
       "assets/app-BByzmPdb.css"
     ]
   }

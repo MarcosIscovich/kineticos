@@ -6,7 +6,7 @@ const {
   quickLogin,
   showKineticOsLanding,
   showSweetAlert
-} = inject('appState');
+} = inject('appCtx');
 
 const previewTheme = ref('kineticos');
 const installPlatform = ref('android');

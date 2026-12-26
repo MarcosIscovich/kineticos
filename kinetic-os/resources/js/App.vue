@@ -2291,6 +2291,7 @@ import axios from 'axios';
           toggleSelectedAthleteInjury,
           replaceRoutineExerciseWithSafe,
           apiToken,
+          apiUrl,
           activeTenant,
           applyTenantTheme,
           showKineticOsLanding,

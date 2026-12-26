@@ -8,7 +8,7 @@ const {
   apiToken,
   apiUrl,
   showSweetAlert
-} = inject('appState');
+} = inject('appCtx');
 
 const isSavingBranding = ref(false);
 const qrDataUrl = ref('');
