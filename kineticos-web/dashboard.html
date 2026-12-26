@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KineticOS — Panel Base</title>
+  <title>KineticOS — Recorrido Interactivo</title>
   <meta name="theme-color" content="#8B5CF6">
   <link rel="icon" type="image/png" href="/logo-kineticos.png">
   <link rel="apple-touch-icon" href="/logo-kineticos.png">
@@ -19,7 +19,6 @@
   <aside id="ko-sidebar" class="w-64 shrink-0 bg-[#1D192B] border-r border-[#2E2844] flex flex-col transition-all duration-200">
     <div class="h-16 px-4 border-b border-[#2E2844] flex items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
-        <!-- Isotipo "K" definitivo (Opción C — El Vínculo Biométrico) -->
         <img
           src="/logo-kineticos.png"
           alt="KineticOS"
@@ -41,25 +40,33 @@
     </div>
 
     <nav class="p-3 space-y-1 flex-1 text-sm">
-      <a href="#resumen" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-[#241F36] border border-[#2E2844] text-[#F5F3FF] font-medium">
-        <span class="w-2 h-2 rounded-full bg-[#8B5CF6] shrink-0"></span>
+      <button type="button" data-module="sala" onclick="switchModule('sala')" class="ko-nav-item w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl bg-[#241F36] border border-[#2E2844] text-[#F5F3FF] font-medium cursor-pointer transition">
+        <span class="ko-nav-dot w-2 h-2 rounded-full bg-[#8B5CF6] shrink-0"></span>
         <span class="ko-nav-label truncate">Sala en Vivo</span>
-      </a>
-      <a href="#socios" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#241F36] text-[#A78BFA] hover:text-[#F5F3FF] transition">
-        <span class="w-2 h-2 rounded-full bg-[#2E2844] shrink-0"></span>
+      </button>
+      <button type="button" data-module="socios" onclick="switchModule('socios')" class="ko-nav-item w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent hover:bg-[#241F36] text-[#A78BFA] hover:text-[#F5F3FF] cursor-pointer transition">
+        <span class="ko-nav-dot w-2 h-2 rounded-full bg-[#2E2844] shrink-0"></span>
         <span class="ko-nav-label truncate">Socios &amp; Cuotas</span>
-      </a>
-      <a href="#rutinas" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#241F36] text-[#A78BFA] hover:text-[#F5F3FF] transition">
-        <span class="w-2 h-2 rounded-full bg-[#2E2844] shrink-0"></span>
+      </button>
+      <button type="button" data-module="rutinas" onclick="switchModule('rutinas')" class="ko-nav-item w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent hover:bg-[#241F36] text-[#A78BFA] hover:text-[#F5F3FF] cursor-pointer transition">
+        <span class="ko-nav-dot w-2 h-2 rounded-full bg-[#2E2844] shrink-0"></span>
         <span class="ko-nav-label truncate">Rutinas &amp; Plantillas</span>
-      </a>
-      <a href="#ejercicios" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#241F36] text-[#A78BFA] hover:text-[#F5F3FF] transition">
-        <span class="w-2 h-2 rounded-full bg-[#2E2844] shrink-0"></span>
+      </button>
+      <button type="button" data-module="ejercicios" onclick="switchModule('ejercicios')" class="ko-nav-item w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent hover:bg-[#241F36] text-[#A78BFA] hover:text-[#F5F3FF] cursor-pointer transition">
+        <span class="ko-nav-dot w-2 h-2 rounded-full bg-[#2E2844] shrink-0"></span>
         <span class="ko-nav-label truncate">Banco de Ejercicios</span>
-      </a>
+      </button>
+      <button type="button" data-module="alumno" onclick="switchModule('alumno')" class="ko-nav-item w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent hover:bg-[#241F36] text-[#A78BFA] hover:text-[#F5F3FF] cursor-pointer transition">
+        <span class="ko-nav-dot w-2 h-2 rounded-full bg-[#2E2844] shrink-0"></span>
+        <span class="ko-nav-label truncate">Vista del Alumno</span>
+      </button>
+      <button type="button" data-module="branding" onclick="switchModule('branding')" class="ko-nav-item w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent hover:bg-[#241F36] text-[#A78BFA] hover:text-[#F5F3FF] cursor-pointer transition">
+        <span class="ko-nav-dot w-2 h-2 rounded-full bg-[#2E2844] shrink-0"></span>
+        <span class="ko-nav-label truncate">Identidad &amp; QR</span>
+      </button>
     </nav>
 
-    <div class="p-3 border-t border-[#2E2844]">
+    <div class="p-3 border-t border-[#2E2844] space-y-1">
       <a href="/index.html" class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#241F36] text-xs text-[#A78BFA] hover:text-[#F5F3FF] transition">
         <span class="w-2 h-2 rounded-full bg-[#FB7185] shrink-0"></span>
         <span class="ko-nav-label truncate">Volver a Landing</span>
@@ -71,93 +78,330 @@
   <div class="flex-1 min-w-0 flex flex-col">
     <!-- Header Limpio -->
     <header class="h-16 px-6 border-b border-[#2E2844] bg-[#13111C] flex items-center justify-between gap-4">
-      <div>
-        <h1 class="font-display font-bold text-lg text-[#F5F3FF]">Resumen Operativo</h1>
+      <div class="flex items-center gap-3 min-w-0">
+        <h1 id="ko-header-title" class="font-display font-bold text-lg text-[#F5F3FF] truncate">Sala en Vivo &amp; Cupos</h1>
+        <span class="hidden md:inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#1D192B] border border-[#2E2844] text-[#A78BFA]">
+          Recorrido Interactivo
+        </span>
       </div>
-      <div class="flex items-center gap-3">
-        <span class="text-xs text-[#A78BFA] hidden sm:inline">Turno 18:00 hs · <strong class="text-[#F5F3FF] tabular-nums">10/12</strong> cupos</span>
-        <button type="button" class="ko-btn-primary px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">
-          + Nuevo Alumno
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="nextModule()" class="px-3.5 py-2 rounded-xl bg-[#1D192B] hover:bg-[#241F36] border border-[#2E2844] text-xs font-medium text-[#F5F3FF] cursor-pointer transition">
+          Siguiente módulo →
         </button>
       </div>
     </header>
 
     <main class="p-6 space-y-6 max-w-6xl w-full mx-auto">
-      <!-- KPIs en tarjetas rounded-xl sin sombras pesadas -->
-      <section id="resumen" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="ko-card p-5">
-          <div class="text-xs font-medium text-[#A78BFA]">Ocupación en Sala</div>
-          <div class="font-display font-bold text-2xl text-[#F5F3FF] mt-2 tabular-nums">10 / 12</div>
-          <span class="inline-block mt-3 px-2.5 py-0.5 rounded-full text-[11px] font-medium ko-badge-ok">Acceso permitido</span>
+      <!-- Explicación contextual del módulo activo -->
+      <div class="ko-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-[#FB7185]">Qué podés hacer acá</div>
+          <p id="ko-module-help" class="text-xs sm:text-sm text-[#F5F3FF] leading-relaxed">
+            Controlá cuántos alumnos están entrenando por turno. Podés activar cupo estricto (ej. máximo 12 personas por hora) o dejarlo libre según la modalidad de tu gimnasio.
+          </p>
+        </div>
+        <span id="ko-module-step" class="text-xs font-mono text-[#A78BFA] shrink-0 tabular-nums">Módulo 1 / 6</span>
+      </div>
+
+      <!-- MÓDULO 1: SALA EN VIVO -->
+      <section id="mod-sala" class="ko-module space-y-5">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="ko-card p-5">
+            <div class="text-xs font-medium text-[#A78BFA]">Ocupación Turno 18:00 hs</div>
+            <div id="sala-count" class="font-display font-bold text-2xl text-[#F5F3FF] mt-2 tabular-nums">10 / 12</div>
+            <span id="sala-badge" class="inline-block mt-3 px-2.5 py-0.5 rounded-full text-[11px] font-medium ko-badge-ok">Acceso permitido</span>
+          </div>
+          <div class="ko-card p-5">
+            <div class="text-xs font-medium text-[#A78BFA]">Modalidad de Cupo</div>
+            <div id="sala-mode-label" class="font-display font-bold text-xl text-[#F5F3FF] mt-2">Cupo Estricto</div>
+            <button type="button" onclick="toggleCupoMode()" class="mt-3 text-xs font-semibold text-[#8B5CF6] hover:text-[#FB7185] cursor-pointer">
+              Cambiar a Libre / Estricto ⇄
+            </button>
+          </div>
+          <div class="ko-card p-5">
+            <div class="text-xs font-medium text-[#A78BFA]">Simular Ingreso / Egreso</div>
+            <div class="flex items-center gap-2 mt-3">
+              <button type="button" onclick="adjustOccupancy(-1)" class="px-3 py-1.5 rounded-lg bg-[#13111C] border border-[#2E2844] hover:bg-[#241F36] text-sm font-bold cursor-pointer tabular-nums">-1</button>
+              <button type="button" onclick="adjustOccupancy(1)" class="ko-btn-primary px-3 py-1.5 rounded-lg text-sm font-bold cursor-pointer tabular-nums">+1</button>
+            </div>
+          </div>
+          <div class="ko-card p-5">
+            <div class="text-xs font-medium text-[#A78BFA]">Turnos del Día</div>
+            <div class="font-display font-bold text-2xl text-[#F5F3FF] mt-2 tabular-nums">12 horarios</div>
+            <span class="inline-block mt-3 text-[11px] text-[#A78BFA] tabular-nums">07:00–12:00 · 15:00–22:00</span>
+          </div>
         </div>
 
-        <div class="ko-card p-5">
-          <div class="text-xs font-medium text-[#A78BFA]">Socios Activos</div>
-          <div class="font-display font-bold text-2xl text-[#F5F3FF] mt-2 tabular-nums">148</div>
-          <span class="inline-block mt-3 px-2.5 py-0.5 rounded-full text-[11px] font-medium ko-badge-ok tabular-nums">+12 este mes</span>
-        </div>
-
-        <div class="ko-card p-5">
-          <div class="text-xs font-medium text-[#A78BFA]">Por Vencer (7 días)</div>
-          <div class="font-display font-bold text-2xl text-[#F5F3FF] mt-2 tabular-nums">9</div>
-          <span class="inline-block mt-3 px-2.5 py-0.5 rounded-full text-[11px] font-medium ko-badge-warn">Próximo a vencer</span>
-        </div>
-
-        <div class="ko-card p-5">
-          <div class="text-xs font-medium text-[#A78BFA]">Recaudación Mensual</div>
-          <div class="font-display font-bold text-2xl text-[#F5F3FF] mt-2 tabular-nums">$ 4.850.000</div>
-          <span class="inline-block mt-3 px-2.5 py-0.5 rounded-full text-[11px] font-medium ko-badge-danger tabular-nums">3 cuotas vencidas</span>
-        </div>
-      </section>
-
-      <!-- Tabla con hover #241F36, divisores #2E2844 y tabular-nums -->
-      <section id="socios" class="ko-card overflow-hidden">
-        <div class="px-5 py-4 border-b border-[#2E2844] flex items-center justify-between">
-          <h2 class="font-display font-semibold text-base text-[#F5F3FF]">Control de Cuotas y Acceso</h2>
-          <span class="text-xs text-[#A78BFA] tabular-nums">Actualizado: 18:00 hs</span>
-        </div>
-        <div class="overflow-x-auto">
+        <div class="ko-card overflow-hidden">
+          <div class="px-5 py-4 border-b border-[#2E2844] flex items-center justify-between">
+            <h2 class="font-display font-semibold text-base text-[#F5F3FF]">Presentes en Sala (18:00 hs)</h2>
+            <span class="text-xs text-[#A78BFA] tabular-nums">Check-in en tiempo real</span>
+          </div>
           <table class="w-full text-left text-sm ko-table">
             <thead>
               <tr class="text-xs font-medium text-[#A78BFA]">
                 <th class="px-5 py-3">Alumno</th>
-                <th class="px-5 py-3">Plan</th>
+                <th class="px-5 py-3">Rutina Asignada</th>
+                <th class="px-5 py-3">Ingreso</th>
                 <th class="px-5 py-3">Cuota</th>
-                <th class="px-5 py-3">Último RPE</th>
-                <th class="px-5 py-3">Estado</th>
               </tr>
             </thead>
-            <tbody class="text-[#F5F3FF]">
-              <tr>
-                <td class="px-5 py-3.5 font-medium">Lucas Martínez</td>
-                <td class="px-5 py-3.5 text-[#A78BFA]">Pase Libre</td>
-                <td class="px-5 py-3.5 tabular-nums">$ 50.000</td>
-                <td class="px-5 py-3.5 tabular-nums">7 / 10</td>
-                <td class="px-5 py-3.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium ko-badge-ok">Al día</span></td>
-              </tr>
-              <tr>
-                <td class="px-5 py-3.5 font-medium">Ana Suárez</td>
-                <td class="px-5 py-3.5 text-[#A78BFA]">3 Días / Semana</td>
-                <td class="px-5 py-3.5 tabular-nums">$ 35.000</td>
-                <td class="px-5 py-3.5 tabular-nums">6 / 10</td>
-                <td class="px-5 py-3.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium ko-badge-warn">Próximo a vencer</span></td>
-              </tr>
-              <tr>
-                <td class="px-5 py-3.5 font-medium">Felipe Gómez</td>
-                <td class="px-5 py-3.5 text-[#A78BFA]">2 Días / Semana</td>
-                <td class="px-5 py-3.5 tabular-nums">$ 29.000</td>
-                <td class="px-5 py-3.5 tabular-nums">8 / 10</td>
-                <td class="px-5 py-3.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium ko-badge-danger">Vencido / Bloqueado</span></td>
-              </tr>
+            <tbody class="tabular-nums">
+              <tr><td class="px-5 py-3 font-medium">Lucas Martínez</td><td class="px-5 py-3 text-[#A78BFA]">Día A · Empuje</td><td class="px-5 py-3">18:02 hs</td><td class="px-5 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs ko-badge-ok">Al día</span></td></tr>
+              <tr><td class="px-5 py-3 font-medium">Ana Suárez</td><td class="px-5 py-3 text-[#A78BFA]">Adaptada Lumbar</td><td class="px-5 py-3">18:05 hs</td><td class="px-5 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs ko-badge-warn">Próximo a vencer</span></td></tr>
+              <tr><td class="px-5 py-3 font-medium">Cintia Rodríguez</td><td class="px-5 py-3 text-[#A78BFA]">Full Body 3D</td><td class="px-5 py-3">18:07 hs</td><td class="px-5 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs ko-badge-ok">Al día</span></td></tr>
             </tbody>
           </table>
+        </div>
+      </section>
+
+      <!-- MÓDULO 2: SOCIOS & CUOTAS -->
+      <section id="mod-socios" class="ko-module hidden space-y-5">
+        <div class="grid sm:grid-cols-3 gap-4 tabular-nums">
+          <div class="ko-card p-5"><div class="text-xs text-[#A78BFA]">Socios Activos</div><div class="font-display font-bold text-2xl mt-2">148</div><span class="inline-block mt-2 px-2.5 py-0.5 rounded-full text-[11px] ko-badge-ok">Al día: 136</span></div>
+          <div class="ko-card p-5"><div class="text-xs text-[#A78BFA]">Por Vencer (7 días)</div><div class="font-display font-bold text-2xl mt-2">9</div><span class="inline-block mt-2 px-2.5 py-0.5 rounded-full text-[11px] ko-badge-warn">Aviso automático</span></div>
+          <div class="ko-card p-5"><div class="text-xs text-[#A78BFA]">Recaudación Mensual</div><div class="font-display font-bold text-2xl mt-2">$ 4.850.000</div><span class="inline-block mt-2 px-2.5 py-0.5 rounded-full text-[11px] ko-badge-danger">3 cuotas vencidas</span></div>
+        </div>
+
+        <div class="ko-card overflow-hidden">
+          <div class="px-5 py-4 border-b border-[#2E2844] flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-display font-semibold text-base">Padrón de Socios, Cuotas y Acuerdos</h2>
+            <div class="flex gap-2 text-xs">
+              <button type="button" onclick="filterSocios('all')" class="px-3 py-1.5 rounded-lg bg-[#241F36] border border-[#2E2844] text-[#F5F3FF] cursor-pointer">Todos</button>
+              <button type="button" onclick="filterSocios('ok')" class="px-3 py-1.5 rounded-lg bg-[#13111C] border border-[#2E2844] text-[#34D399] cursor-pointer">Al día</button>
+              <button type="button" onclick="filterSocios('warn')" class="px-3 py-1.5 rounded-lg bg-[#13111C] border border-[#2E2844] text-[#FBBF24] cursor-pointer">Por vencer</button>
+              <button type="button" onclick="filterSocios('danger')" class="px-3 py-1.5 rounded-lg bg-[#13111C] border border-[#2E2844] text-[#FB7185] cursor-pointer">Vencidos</button>
+            </div>
+          </div>
+          <table class="w-full text-left text-sm ko-table">
+            <thead>
+              <tr class="text-xs font-medium text-[#A78BFA]">
+                <th class="px-5 py-3">Alumno</th><th class="px-5 py-3">Plan</th><th class="px-5 py-3">Arancel / Acuerdo</th><th class="px-5 py-3">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="socios-tbody" class="tabular-nums">
+              <tr data-status="ok"><td class="px-5 py-3.5 font-medium">Lucas Martínez</td><td class="px-5 py-3.5 text-[#A78BFA]">Pase Libre</td><td class="px-5 py-3.5">$ 50.000</td><td class="px-5 py-3.5"><span class="px-2.5 py-0.5 rounded-full text-xs ko-badge-ok">Al día</span></td></tr>
+              <tr data-status="warn"><td class="px-5 py-3.5 font-medium">Ana Suárez</td><td class="px-5 py-3.5 text-[#A78BFA]">3 Días / Semana</td><td class="px-5 py-3.5">$ 30.000 <span class="text-[11px] text-[#A78BFA]">(Acuerdo familiar)</span></td><td class="px-5 py-3.5"><span class="px-2.5 py-0.5 rounded-full text-xs ko-badge-warn">Próximo a vencer</span></td></tr>
+              <tr data-status="danger"><td class="px-5 py-3.5 font-medium">Felipe Gómez</td><td class="px-5 py-3.5 text-[#A78BFA]">2 Días / Semana</td><td class="px-5 py-3.5">$ 29.000</td><td class="px-5 py-3.5"><span class="px-2.5 py-0.5 rounded-full text-xs ko-badge-danger">Vencido / Bloqueado</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MÓDULO 3: RUTINAS & PLANTILLAS -->
+      <section id="mod-rutinas" class="ko-module hidden space-y-5">
+        <div class="grid lg:grid-cols-2 gap-5">
+          <div class="ko-card p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[11px] font-mono uppercase text-[#8B5CF6]">Rutina Personalizada</span>
+                <h3 class="font-display font-bold text-base mt-0.5">Lucas Martínez · Hipertrofia 4 Días</h3>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-xs ko-badge-ok tabular-nums">Semana 3 / 6</span>
+            </div>
+            <div class="space-y-2.5 text-xs tabular-nums">
+              <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-3.5 flex items-center justify-between">
+                <div><strong class="block text-[#F5F3FF]">Bloque 1 · Activación Escapular</strong><span class="text-[#A78BFA]">Face Pull con Cuerda · 3×15 · Descanso 60s</span></div>
+                <span class="font-mono text-[#A78BFA]">15 kg</span>
+              </div>
+              <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-3.5 flex items-center justify-between">
+                <div><strong class="block text-[#F5F3FF]">Bloque 2 · Fuerza Principal</strong><span class="text-[#A78BFA]">Hip Thrust con Barra · 4×8 · RPE 7 · 90s</span></div>
+                <span class="font-mono text-[#34D399]">75 kg</span>
+              </div>
+              <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-3.5 flex items-center justify-between">
+                <div><strong class="block text-[#F5F3FF]">Bloque 3 · Accesorios</strong><span class="text-[#A78BFA]">Remo en Polea Baja · 3×12 · 60s</span></div>
+                <span class="font-mono text-[#A78BFA]">45 kg</span>
+              </div>
+            </div>
+            <div class="p-3 rounded-xl bg-[#241F36] border border-[#8B5CF6]/40 text-xs text-[#F5F3FF]">
+              <strong class="text-[#FB7185]">Asistencia IA opcional:</strong> Si el alumno tiene una lesión declarada, el sistema sugiere alternativas seguras al profesor.
+            </div>
+          </div>
+
+          <div class="ko-card p-5 space-y-4">
+            <div>
+              <span class="text-[11px] font-mono uppercase text-[#FB7185]">Biblioteca Estándar</span>
+              <h3 class="font-display font-bold text-base mt-0.5">Plantillas Reutilizables</h3>
+            </div>
+            <div class="space-y-2.5 text-xs">
+              <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-3.5 flex items-center justify-between">
+                <div><strong class="text-[#F5F3FF] block">Principiante Full Body (3 Días)</strong><span class="text-[#A78BFA]">Ideal primeros 30 días · 10 ejercicios</span></div>
+                <span class="px-2.5 py-1 rounded-lg bg-[#8B5CF6]/20 text-[#F5F3FF] font-semibold">Asignar</span>
+              </div>
+              <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-3.5 flex items-center justify-between">
+                <div><strong class="text-[#F5F3FF] block">Empuje / Tracción / Pierna (4 Días)</strong><span class="text-[#A78BFA]">Nivel intermedio · Control RPE</span></div>
+                <span class="px-2.5 py-1 rounded-lg bg-[#8B5CF6]/20 text-[#F5F3FF] font-semibold">Asignar</span>
+              </div>
+              <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-3.5 flex items-center justify-between">
+                <div><strong class="text-[#F5F3FF] block">Acondicionamiento Funcional (2 Días)</strong><span class="text-[#A78BFA]">Mixto fuerza + metabólico</span></div>
+                <span class="px-2.5 py-1 rounded-lg bg-[#8B5CF6]/20 text-[#F5F3FF] font-semibold">Asignar</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MÓDULO 4: BANCO DE EJERCICIOS PROPIOS -->
+      <section id="mod-ejercicios" class="ko-module hidden space-y-5">
+        <div class="ko-card p-5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2 text-xs">
+            <button type="button" onclick="filterExercises('all')" class="px-3 py-1.5 rounded-lg bg-[#8B5CF6] text-white font-semibold cursor-pointer">Todos</button>
+            <button type="button" onclick="filterExercises('Pierna')" class="px-3 py-1.5 rounded-lg bg-[#13111C] border border-[#2E2844] text-[#A78BFA] hover:text-white cursor-pointer">Pierna / Glúteo</button>
+            <button type="button" onclick="filterExercises('Empuje')" class="px-3 py-1.5 rounded-lg bg-[#13111C] border border-[#2E2844] text-[#A78BFA] hover:text-white cursor-pointer">Empuje</button>
+            <button type="button" onclick="filterExercises('Tracción')" class="px-3 py-1.5 rounded-lg bg-[#13111C] border border-[#2E2844] text-[#A78BFA] hover:text-white cursor-pointer">Tracción</button>
+          </div>
+          <span class="text-xs text-[#A78BFA] tabular-nums">23 láminas incluidas + creación propia</span>
+        </div>
+
+        <div id="ejercicios-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="ko-card p-4 space-y-2" data-group="Pierna">
+            <span class="text-[10px] font-mono uppercase text-[#8B5CF6]">Pierna / Bisagra</span>
+            <h3 class="font-display font-bold text-sm">Hip Thrust con Barra</h3>
+            <p class="text-xs text-[#A78BFA]">Explicación simple: apoyá la parte alta de la espalda en el banco, empujá desde los talones y apretá glúteos arriba.</p>
+          </div>
+          <div class="ko-card p-4 space-y-2" data-group="Empuje">
+            <span class="text-[10px] font-mono uppercase text-[#8B5CF6]">Empuje Horizontal</span>
+            <h3 class="font-display font-bold text-sm">Press con Mancuernas</h3>
+            <p class="text-xs text-[#A78BFA]">Explicación simple: bajá controlado con codos a 45° sin abrir demasiado los hombros y empujá firme.</p>
+          </div>
+          <div class="ko-card p-4 space-y-2" data-group="Tracción">
+            <span class="text-[10px] font-mono uppercase text-[#FB7185]">Ejercicio Propio</span>
+            <h3 class="font-display font-bold text-sm">Face Pull con Cuerda</h3>
+            <p class="text-xs text-[#A78BFA]">Explicación simple: tirá la cuerda hacia la frente separando las manos para activar espalda alta y hombro posterior.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- MÓDULO 5: VISTA DEL ALUMNO -->
+      <section id="mod-alumno" class="ko-module hidden">
+        <div class="max-w-md mx-auto ko-card p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-[#2E2844] pb-3">
+            <div>
+              <span class="text-[10px] font-mono uppercase text-[#8B5CF6]">Portal Móvil del Alumno</span>
+              <h3 class="font-display font-bold text-base">Hip Thrust con Barra</h3>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs ko-badge-ok tabular-nums">4 × 8 reps</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs tabular-nums">
+            <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-3">
+              <span class="text-[#A78BFA] block">Peso registrado (kg)</span>
+              <div class="flex items-center justify-between mt-1.5">
+                <button type="button" onclick="adjustDemoWeight(-2.5)" class="px-2 py-0.5 rounded bg-[#1D192B] border border-[#2E2844] cursor-pointer">-</button>
+                <strong id="demo-weight" class="font-display text-lg">75 kg</strong>
+                <button type="button" onclick="adjustDemoWeight(2.5)" class="px-2 py-0.5 rounded bg-[#1D192B] border border-[#2E2844] cursor-pointer">+</button>
+              </div>
+            </div>
+            <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-3">
+              <span class="text-[#A78BFA] block">Esfuerzo (RPE)</span>
+              <strong class="font-display text-lg text-[#FB7185] block mt-1.5">7 / 10</strong>
+            </div>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-medium text-[#A78BFA]">Tocá cada serie al completarla:</span>
+              <span id="demo-rest" class="font-mono text-[#34D399] tabular-nums">Descanso: 90s</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2 tabular-nums">
+              <button type="button" onclick="toggleDemoSeries(this)" class="py-2 rounded-xl border border-[#2E2844] bg-[#8B5CF6] text-white font-bold cursor-pointer">S1 ✓</button>
+              <button type="button" onclick="toggleDemoSeries(this)" class="py-2 rounded-xl border border-[#2E2844] bg-[#8B5CF6] text-white font-bold cursor-pointer">S2 ✓</button>
+              <button type="button" onclick="toggleDemoSeries(this)" class="py-2 rounded-xl border border-[#2E2844] bg-[#13111C] text-[#A78BFA] font-bold cursor-pointer">S3</button>
+              <button type="button" onclick="toggleDemoSeries(this)" class="py-2 rounded-xl border border-[#2E2844] bg-[#13111C] text-[#A78BFA] font-bold cursor-pointer">S4</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MÓDULO 6: IDENTIDAD & QR -->
+      <section id="mod-branding" class="ko-module hidden grid md:grid-cols-2 gap-5">
+        <div class="ko-card p-5 space-y-4">
+          <h3 class="font-display font-bold text-base">Paleta de Colores y Logo Propio</h3>
+          <p class="text-xs text-[#A78BFA]">Probá tocar un color de la paleta para ver cómo la app se adapta al instante a la marca de tu gimnasio:</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="previewBrandColor('#8B5CF6')" class="w-8 h-8 rounded-full bg-[#8B5CF6] border-2 border-white cursor-pointer"></button>
+            <button type="button" onclick="previewBrandColor('#FF6B00')" class="w-8 h-8 rounded-full bg-[#FF6B00] border-2 border-transparent cursor-pointer"></button>
+            <button type="button" onclick="previewBrandColor('#10B981')" class="w-8 h-8 rounded-full bg-[#10B981] border-2 border-transparent cursor-pointer"></button>
+            <button type="button" onclick="previewBrandColor('#3B82F6')" class="w-8 h-8 rounded-full bg-[#3B82F6] border-2 border-transparent cursor-pointer"></button>
+            <button type="button" onclick="previewBrandColor('#FB7185')" class="w-8 h-8 rounded-full bg-[#FB7185] border-2 border-transparent cursor-pointer"></button>
+          </div>
+          <div id="branding-preview-box" class="bg-[#13111C] border-2 border-[#8B5CF6] rounded-xl p-4 space-y-1">
+            <div class="text-sm font-bold">Tu Gimnasio</div>
+            <div class="text-xs text-[#A78BFA]">Si cargás URL de página web, aparece el botón "Ver Página Web" en el menú. Si no cargás web, no se muestra.</div>
+          </div>
+        </div>
+        <div class="ko-card p-5 space-y-3">
+          <h3 class="font-display font-bold text-base">QR Fijo de Recepción</h3>
+          <p class="text-xs text-[#A78BFA]">Cada gimnasio descarga su QR único en PNG para que dueños, profes y alumnos instalen la app y entren directo con su cuenta.</p>
+          <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-4 text-xs font-mono text-[#F5F3FF]">
+            Estado: QR listo para descargar (320×320 PNG)
+          </div>
         </div>
       </section>
     </main>
   </div>
 
   <script>
+    const moduleOrder = ['sala', 'socios', 'rutinas', 'ejercicios', 'alumno', 'branding'];
+    const moduleMeta = {
+      sala: {
+        title: 'Sala en Vivo & Cupos',
+        help: 'Controlá cuántos alumnos están entrenando por turno. Podés activar cupo estricto (ej. máximo 12 personas por hora) o dejarlo libre según la modalidad de tu gimnasio.'
+      },
+      socios: {
+        title: 'Socios, Cuotas & Excepciones',
+        help: 'Administrá el padrón completo de alumnos, filtrá por estado de cuota (al día, próximo a vencer, vencido) y registrá acuerdos o aranceles especiales con motivo.'
+      },
+      rutinas: {
+        title: 'Rutinas Personalizadas & Plantillas',
+        help: 'Armá rutinas personalizadas por bloques y semanas de vigencia, usá tu biblioteca de rutinas estándar y activá sugerencias opcionales de IA si el alumno tiene lesiones.'
+      },
+      ejercicios: {
+        title: 'Banco de Ejercicios Propios & Láminas',
+        help: 'Creá tus propios ejercicios y grupos musculares, sumá explicaciones simples para principiantes y utilizá las 23 láminas anatómicas incluidas.'
+      },
+      alumno: {
+        title: 'Vista Móvil del Alumno (Seguimiento)',
+        help: 'Así entrena tu alumno desde el celular: tilda cada serie completada, registra kilos reales levantados, esfuerzo percibido (RPE) y usa el timer automático de descanso.'
+      },
+      branding: {
+        title: 'Identidad Visual, QR & Web Propia',
+        help: 'Personalizá los colores desde una paleta, subí tu logo, descargá el QR fijo para recepción y decidí si querés mostrar un enlace a tu propia página web.'
+      }
+    };
+
+    let currentIdx = 0;
     let collapsed = false;
+    let occupancy = 10;
+    let strictCupo = true;
+    let demoWeight = 75;
+
+    function switchModule(key) {
+      currentIdx = moduleOrder.indexOf(key);
+      if (currentIdx < 0) currentIdx = 0;
+      document.querySelectorAll('.ko-module').forEach((el) => el.classList.add('hidden'));
+      document.getElementById('mod-' + key).classList.remove('hidden');
+
+      document.querySelectorAll('.ko-nav-item').forEach((btn) => {
+        const active = btn.dataset.module === key;
+        btn.className = active
+          ? 'ko-nav-item w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl bg-[#241F36] border border-[#2E2844] text-[#F5F3FF] font-medium cursor-pointer transition'
+          : 'ko-nav-item w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent hover:bg-[#241F36] text-[#A78BFA] hover:text-[#F5F3FF] cursor-pointer transition';
+        btn.querySelector('.ko-nav-dot').className = active
+          ? 'ko-nav-dot w-2 h-2 rounded-full bg-[#8B5CF6] shrink-0'
+          : 'ko-nav-dot w-2 h-2 rounded-full bg-[#2E2844] shrink-0';
+      });
+
+      document.getElementById('ko-header-title').textContent = moduleMeta[key].title;
+      document.getElementById('ko-module-help').textContent = moduleMeta[key].help;
+      document.getElementById('ko-module-step').textContent = `Módulo ${currentIdx + 1} / ${moduleOrder.length}`;
+    }
+
+    function nextModule() {
+      const next = moduleOrder[(currentIdx + 1) % moduleOrder.length];
+      switchModule(next);
+    }
+
     function toggleSidebar() {
       collapsed = !collapsed;
       const sidebar = document.getElementById('ko-sidebar');
@@ -174,6 +418,59 @@
         wordmark.classList.remove('hidden');
         labels.forEach((el) => el.classList.remove('hidden'));
       }
+    }
+
+    function adjustOccupancy(delta) {
+      occupancy = Math.max(0, strictCupo ? Math.min(12, occupancy + delta) : occupancy + delta);
+      document.getElementById('sala-count').textContent = strictCupo ? `${occupancy} / 12` : `${occupancy} presentes`;
+      const badge = document.getElementById('sala-badge');
+      if (strictCupo && occupancy >= 12) {
+        badge.textContent = 'Cupo completo';
+        badge.className = 'inline-block mt-3 px-2.5 py-0.5 rounded-full text-[11px] font-medium ko-badge-danger';
+      } else {
+        badge.textContent = 'Acceso permitido';
+        badge.className = 'inline-block mt-3 px-2.5 py-0.5 rounded-full text-[11px] font-medium ko-badge-ok';
+      }
+    }
+
+    function toggleCupoMode() {
+      strictCupo = !strictCupo;
+      document.getElementById('sala-mode-label').textContent = strictCupo ? 'Cupo Estricto' : 'Ingreso Libre';
+      adjustOccupancy(0);
+    }
+
+    function filterSocios(status) {
+      document.querySelectorAll('#socios-tbody tr').forEach((row) => {
+        row.classList.toggle('hidden', status !== 'all' && row.dataset.status !== status);
+      });
+    }
+
+    function filterExercises(group) {
+      document.querySelectorAll('#ejercicios-grid > div').forEach((card) => {
+        card.classList.toggle('hidden', group !== 'all' && card.dataset.group !== group);
+      });
+    }
+
+    function adjustDemoWeight(delta) {
+      demoWeight = Math.max(0, demoWeight + delta);
+      document.getElementById('demo-weight').textContent = `${demoWeight} kg`;
+    }
+
+    function toggleDemoSeries(btn) {
+      const active = btn.classList.contains('bg-[#8B5CF6]');
+      if (active) {
+        btn.classList.remove('bg-[#8B5CF6]', 'text-white');
+        btn.classList.add('bg-[#13111C]', 'text-[#A78BFA]');
+        btn.textContent = btn.textContent.replace(' ✓', '');
+      } else {
+        btn.classList.remove('bg-[#13111C]', 'text-[#A78BFA]');
+        btn.classList.add('bg-[#8B5CF6]', 'text-white');
+        if (!btn.textContent.includes('✓')) btn.textContent += ' ✓';
+      }
+    }
+
+    function previewBrandColor(hex) {
+      document.getElementById('branding-preview-box').style.borderColor = hex;
     }
   </script>
 </body>
