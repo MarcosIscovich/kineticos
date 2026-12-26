@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KineticOS — Panel Base</title>
+  <meta name="theme-color" content="#8B5CF6">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="min-h-screen bg-[#13111C] text-[#F5F3FF] antialiased flex">
+
+  <!-- Sidebar Colapsable (sin badge PLATAFORMA SAAS) -->
+  <aside id="ko-sidebar" class="w-64 shrink-0 bg-[#1D192B] border-r border-[#2E2844] flex flex-col transition-all duration-200">
+    <div class="h-16 px-4 border-b border-[#2E2844] flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Isotipo "K" geométrico minimalista -->
+        <div class="w-9 h-9 rounded-xl bg-[#13111C] border border-[#2E2844] flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" aria-label="KineticOS">
+            <path d="M7 4V20" stroke="#F5F3FF" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M17 5L9.5 12L17 19" stroke="#8B5CF6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="9.5" cy="12" r="2.1" fill="#FB7185"/>
+          </svg>
+        </div>
+        <span id="ko-brand-wordmark" class="font-display font-bold text-base tracking-tight text-[#F5F3FF] truncate">
+          Kinetic<span class="text-[#8B5CF6]">OS</span>
+        </span>
+      </div>
+      <button
+        id="ko-collapse-btn"
+        type="button"
+        onclick="toggleSidebar()"
+        title="Colapsar o expandir barra lateral"
+        class="p-1.5 rounded-lg bg-[#13111C] hover:bg-[#241F36] border border-[#2E2844] text-[#A78BFA] hover:text-[#F5F3FF] transition cursor-pointer shrink-0"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+      </button>
+    </div>
+
+    <nav class="p-3 space-y-1 flex-1 text-sm">
+      <a href="#resumen" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-[#241F36] border border-[#2E2844] text-[#F5F3FF] font-medium">
+        <span class="w-2 h-2 rounded-full bg-[#8B5CF6] shrink-0"></span>
+        <span class="ko-nav-label truncate">Sala en Vivo</span>
+      </a>
+      <a href="#socios" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#241F36] text-[#A78BFA] hover:text-[#F5F3FF] transition">
+        <span class="w-2 h-2 rounded-full bg-[#2E2844] shrink-0"></span>
+        <span class="ko-nav-label truncate">Socios &amp; Cuotas</span>
+      </a>
+      <a href="#rutinas" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#241F36] text-[#A78BFA] hover:text-[#F5F3FF] transition">
+        <span class="w-2 h-2 rounded-full bg-[#2E2844] shrink-0"></span>
+        <span class="ko-nav-label truncate">Rutinas &amp; Plantillas</span>
+      </a>
+      <a href="#ejercicios" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#241F36] text-[#A78BFA] hover:text-[#F5F3FF] transition">
+        <span class="w-2 h-2 rounded-full bg-[#2E2844] shrink-0"></span>
+        <span class="ko-nav-label truncate">Banco de Ejercicios</span>
+      </a>
+    </nav>
+
+    <div class="p-3 border-t border-[#2E2844]">
+      <a href="/index.html" class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#241F36] text-xs text-[#A78BFA] hover:text-[#F5F3FF] transition">
+        <span class="w-2 h-2 rounded-full bg-[#FB7185] shrink-0"></span>
+        <span class="ko-nav-label truncate">Volver a Landing</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Área Principal -->
+  <div class="flex-1 min-w-0 flex flex-col">
+    <!-- Header Limpio -->
+    <header class="h-16 px-6 border-b border-[#2E2844] bg-[#13111C] flex items-center justify-between gap-4">
+      <div>
+        <h1 class="font-display font-bold text-lg text-[#F5F3FF]">Resumen Operativo</h1>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-xs text-[#A78BFA] hidden sm:inline">Turno 18:00 hs · <strong class="text-[#F5F3FF] tabular-nums">10/12</strong> cupos</span>
+        <button type="button" class="ko-btn-primary px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">
+          + Nuevo Alumno
+        </button>
+      </div>
+    </header>
+
+    <main class="p-6 space-y-6 max-w-6xl w-full mx-auto">
+      <!-- KPIs en tarjetas rounded-xl sin sombras pesadas -->
+      <section id="resumen" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="ko-card p-5">
+          <div class="text-xs font-medium text-[#A78BFA]">Ocupación en Sala</div>
+          <div class="font-display font-bold text-2xl text-[#F5F3FF] mt-2 tabular-nums">10 / 12</div>
+          <span class="inline-block mt-3 px-2.5 py-0.5 rounded-full text-[11px] font-medium ko-badge-ok">Acceso permitido</span>
+        </div>
+
+        <div class="ko-card p-5">
+          <div class="text-xs font-medium text-[#A78BFA]">Socios Activos</div>
+          <div class="font-display font-bold text-2xl text-[#F5F3FF] mt-2 tabular-nums">148</div>
+          <span class="inline-block mt-3 px-2.5 py-0.5 rounded-full text-[11px] font-medium ko-badge-ok tabular-nums">+12 este mes</span>
+        </div>
+
+        <div class="ko-card p-5">
+          <div class="text-xs font-medium text-[#A78BFA]">Por Vencer (7 días)</div>
+          <div class="font-display font-bold text-2xl text-[#F5F3FF] mt-2 tabular-nums">9</div>
+          <span class="inline-block mt-3 px-2.5 py-0.5 rounded-full text-[11px] font-medium ko-badge-warn">Próximo a vencer</span>
+        </div>
+
+        <div class="ko-card p-5">
+          <div class="text-xs font-medium text-[#A78BFA]">Recaudación Mensual</div>
+          <div class="font-display font-bold text-2xl text-[#F5F3FF] mt-2 tabular-nums">$ 4.850.000</div>
+          <span class="inline-block mt-3 px-2.5 py-0.5 rounded-full text-[11px] font-medium ko-badge-danger tabular-nums">3 cuotas vencidas</span>
+        </div>
+      </section>
+
+      <!-- Tabla con hover #241F36, divisores #2E2844 y tabular-nums -->
+      <section id="socios" class="ko-card overflow-hidden">
+        <div class="px-5 py-4 border-b border-[#2E2844] flex items-center justify-between">
+          <h2 class="font-display font-semibold text-base text-[#F5F3FF]">Control de Cuotas y Acceso</h2>
+          <span class="text-xs text-[#A78BFA] tabular-nums">Actualizado: 18:00 hs</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm ko-table">
+            <thead>
+              <tr class="text-xs font-medium text-[#A78BFA]">
+                <th class="px-5 py-3">Alumno</th>
+                <th class="px-5 py-3">Plan</th>
+                <th class="px-5 py-3">Cuota</th>
+                <th class="px-5 py-3">Último RPE</th>
+                <th class="px-5 py-3">Estado</th>
+              </tr>
+            </thead>
+            <tbody class="text-[#F5F3FF]">
+              <tr>
+                <td class="px-5 py-3.5 font-medium">Lucas Martínez</td>
+                <td class="px-5 py-3.5 text-[#A78BFA]">Pase Libre</td>
+                <td class="px-5 py-3.5 tabular-nums">$ 50.000</td>
+                <td class="px-5 py-3.5 tabular-nums">7 / 10</td>
+                <td class="px-5 py-3.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium ko-badge-ok">Al día</span></td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3.5 font-medium">Ana Suárez</td>
+                <td class="px-5 py-3.5 text-[#A78BFA]">3 Días / Semana</td>
+                <td class="px-5 py-3.5 tabular-nums">$ 35.000</td>
+                <td class="px-5 py-3.5 tabular-nums">6 / 10</td>
+                <td class="px-5 py-3.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium ko-badge-warn">Próximo a vencer</span></td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3.5 font-medium">Felipe Gómez</td>
+                <td class="px-5 py-3.5 text-[#A78BFA]">2 Días / Semana</td>
+                <td class="px-5 py-3.5 tabular-nums">$ 29.000</td>
+                <td class="px-5 py-3.5 tabular-nums">8 / 10</td>
+                <td class="px-5 py-3.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium ko-badge-danger">Vencido / Bloqueado</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let collapsed = false;
+    function toggleSidebar() {
+      collapsed = !collapsed;
+      const sidebar = document.getElementById('ko-sidebar');
+      const wordmark = document.getElementById('ko-brand-wordmark');
+      const labels = document.querySelectorAll('.ko-nav-label');
+      if (collapsed) {
+        sidebar.classList.remove('w-64');
+        sidebar.classList.add('w-20');
+        wordmark.classList.add('hidden');
+        labels.forEach((el) => el.classList.add('hidden'));
+      } else {
+        sidebar.classList.remove('w-20');
+        sidebar.classList.add('w-64');
+        wordmark.classList.remove('hidden');
+        labels.forEach((el) => el.classList.remove('hidden'));
+      }
+    }
+  </script>
+</body>
+</html>

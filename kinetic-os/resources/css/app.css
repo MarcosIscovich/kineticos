@@ -6,7 +6,8 @@
 @source '../views/**/*.blade.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
     --color-brand: #FF6B00;
     --color-brand-hover: #FF8833;
     --color-brand-dark: #CC5500;
@@ -14,7 +15,60 @@
     --color-brand-card: #1A1A1A;
     --color-brand-card-elevated: #242424;
     --color-brand-border: #2A2A2A;
+
+    /* KineticOS Design System Tokens (Midnight Violet & Coral) */
+    --color-ko-bg: #13111C;
+    --color-ko-surface: #1D192B;
+    --color-ko-surface-hover: #241F36;
+    --color-ko-border: #2E2844;
+    --color-ko-primary: #8B5CF6;
+    --color-ko-primary-hover: #7C3AED;
+    --color-ko-coral: #FB7185;
+    --color-ko-text: #F5F3FF;
+    --color-ko-text-secondary: #A78BFA;
 }
+
+:root {
+    --ko-bg: #13111C;
+    --ko-surface: #1D192B;
+    --ko-surface-hover: #241F36;
+    --ko-border: #2E2844;
+    --ko-primary: #8B5CF6;
+    --ko-primary-hover: #7C3AED;
+    --ko-coral: #FB7185;
+    --ko-text: #F5F3FF;
+    --ko-text-secondary: #A78BFA;
+    --ko-status-ok-text: #34D399;
+    --ko-status-ok-bg: rgba(16, 185, 129, 0.15);
+    --ko-status-warn-text: #FBBF24;
+    --ko-status-warn-bg: rgba(251, 191, 36, 0.15);
+    --ko-status-danger-text: #FB7185;
+    --ko-status-danger-bg: rgba(251, 113, 133, 0.15);
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+.ko-card {
+    background-color: var(--ko-surface);
+    border: 1px solid var(--ko-border);
+    border-radius: 0.75rem;
+}
+
+.ko-btn-primary {
+    background-color: var(--ko-primary);
+    color: #FFFFFF;
+}
+
+.ko-btn-primary:hover {
+    background-color: var(--ko-primary-hover);
+    box-shadow: 0 0 16px rgba(139, 92, 246, 0.35);
+}
+
+.ko-badge-ok { color: var(--ko-status-ok-text); background-color: var(--ko-status-ok-bg); }
+.ko-badge-warn { color: var(--ko-status-warn-text); background-color: var(--ko-status-warn-bg); }
+.ko-badge-danger { color: var(--ko-status-danger-text); background-color: var(--ko-status-danger-bg); }
 
 .neon-glow {
     box-shadow: 0 0 25px rgba(255, 107, 0, 0.45);

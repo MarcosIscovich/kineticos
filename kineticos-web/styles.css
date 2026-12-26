@@ -1,0 +1,77 @@
+:root {
+  --ko-bg: #13111C;
+  --ko-surface: #1D192B;
+  --ko-surface-hover: #241F36;
+  --ko-border: #2E2844;
+  --ko-primary: #8B5CF6;
+  --ko-primary-hover: #7C3AED;
+  --ko-primary-glow: 0 0 16px rgba(139, 92, 246, 0.35);
+  --ko-coral: #FB7185;
+  --ko-text: #F5F3FF;
+  --ko-text-secondary: #A78BFA;
+
+  --ko-status-ok-text: #34D399;
+  --ko-status-ok-bg: rgba(16, 185, 129, 0.15);
+  --ko-status-warn-text: #FBBF24;
+  --ko-status-warn-bg: rgba(251, 191, 36, 0.15);
+  --ko-status-danger-text: #FB7185;
+  --ko-status-danger-bg: rgba(251, 113, 133, 0.15);
+
+  --ko-font-display: 'Space Grotesk', system-ui, sans-serif;
+  --ko-font-sans: 'Inter', system-ui, sans-serif;
+}
+
+body {
+  font-family: var(--ko-font-sans);
+  background-color: var(--ko-bg);
+  color: var(--ko-text);
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--ko-font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.ko-card {
+  background-color: var(--ko-surface);
+  border: 1px solid var(--ko-border);
+  border-radius: 0.75rem;
+}
+
+.ko-btn-primary {
+  background-color: var(--ko-primary);
+  color: #FFFFFF;
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.ko-btn-primary:hover {
+  background-color: var(--ko-primary-hover);
+  box-shadow: var(--ko-primary-glow);
+}
+
+.ko-table tr {
+  border-bottom: 1px solid var(--ko-border);
+  transition: background-color 120ms ease;
+}
+
+.ko-table tbody tr:hover {
+  background-color: var(--ko-surface-hover);
+}
+
+.ko-badge-ok {
+  color: var(--ko-status-ok-text);
+  background-color: var(--ko-status-ok-bg);
+}
+
+.ko-badge-warn {
+  color: var(--ko-status-warn-text);
+  background-color: var(--ko-status-warn-bg);
+}
+
+.ko-badge-danger {
+  color: var(--ko-status-danger-text);
+  background-color: var(--ko-status-danger-bg);
+}
