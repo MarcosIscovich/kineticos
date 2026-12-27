@@ -17,10 +17,10 @@
 <body class="min-h-screen bg-[#13111C] text-[#F5F3FF] antialiased selection:bg-[#8B5CF6] selection:text-white">
 
   <!-- LANDING PÚBLICA DE KINETICOS -->
-  <div id="landing-view" class="relative ko-grid-bg">
+  <div id="landing-view" class="relative ko-grid-bg overflow-x-hidden">
     <!-- Glow ambiental superior -->
     <div class="pointer-events-none fixed inset-x-0 -top-32 flex justify-center overflow-hidden z-0">
-      <div class="w-[820px] h-[420px] rounded-full bg-gradient-to-tr from-[#8B5CF6]/35 via-[#FB7185]/20 to-transparent blur-3xl ko-aura"></div>
+      <div class="w-full max-w-[820px] h-[420px] rounded-full bg-gradient-to-tr from-[#8B5CF6]/35 via-[#FB7185]/20 to-transparent blur-3xl ko-aura"></div>
     </div>
 
     <header class="sticky top-0 z-40 bg-[#13111C]/80 backdrop-blur-xl border-b border-[#2E2844]">
@@ -40,11 +40,11 @@
           <a href="#instalar" class="hover:text-[#F5F3FF] transition">Instalar App</a>
         </nav>
 
-        <div class="flex items-center gap-2">
-          <a href="#demos" class="px-3.5 py-2 rounded-xl bg-[#1D192B] hover:bg-[#241F36] border border-[#2E2844] text-xs font-semibold text-[#F5F3FF] transition">
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="#demos" class="hidden sm:inline-flex px-3.5 py-2 rounded-xl bg-[#1D192B] hover:bg-[#241F36] border border-[#2E2844] text-xs font-semibold text-[#F5F3FF] transition whitespace-nowrap">
             Ver Demo
           </a>
-          <button onclick="triggerInstall()" class="ko-btn-primary px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">
+          <button onclick="triggerInstall()" class="ko-btn-primary px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap">
             ⬇ Instalar App
           </button>
         </div>
@@ -52,14 +52,14 @@
     </header>
 
     <!-- Hero -->
-    <section class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-14 pb-20 grid lg:grid-cols-12 gap-12 items-center">
-      <div class="lg:col-span-6 space-y-6" data-reveal>
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1D192B] border border-[#2E2844] text-xs font-medium text-[#F5F3FF]">
-          <span class="w-2 h-2 rounded-full bg-[#FB7185] animate-ping"></span>
-          <span>Cupos · Rutinas Anatómicas · Multi-Gimnasio</span>
+    <section class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-16 sm:pb-20 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      <div class="lg:col-span-6 min-w-0 space-y-5 sm:space-y-6" data-reveal>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1D192B] border border-[#2E2844] text-[11px] sm:text-xs font-medium text-[#F5F3FF] max-w-full">
+          <span class="w-2 h-2 rounded-full bg-[#FB7185] animate-ping shrink-0"></span>
+          <span class="truncate">Cupos · Rutinas Anatómicas · Multi-Gimnasio</span>
         </div>
 
-        <h1 class="font-display text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-tight leading-[1.06] text-[#F5F3FF]">
+        <h1 class="font-display text-3xl sm:text-5xl lg:text-[54px] font-bold tracking-tight leading-[1.08] text-[#F5F3FF] break-words">
           El sistema operativo para
           <span class="text-[#A78BFA]">gimnasios que crecen</span> <span class="text-[#FB7185]">en serio</span>
         </h1>
@@ -78,60 +78,60 @@
         </div>
 
         <!-- Métricas rápidas -->
-        <div class="grid grid-cols-3 gap-4 pt-4 border-t border-[#2E2844]/80 max-w-md">
-          <div>
-            <div class="flex items-center gap-2.5 h-8">
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 pt-4 border-t border-[#2E2844]/80 w-full max-w-md">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 h-8">
               <!-- Apple / iPhone -->
-              <svg class="w-5 h-5 text-[#F5F3FF]" viewBox="0 0 24 24" fill="currentColor" aria-label="iPhone"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3z"/></svg>
+              <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#F5F3FF] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-label="iPhone"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3z"/></svg>
               <!-- Android -->
-              <svg class="w-5 h-5 text-[#34D399]" viewBox="0 0 24 24" fill="currentColor" aria-label="Android"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.46 11.46 0 00-8.94 0L5.65 5.67c-.19-.29-.55-.38-.84-.22-.3.16-.42.54-.26.85l1.84 3.18C4.07 10.75 2.5 13.15 2.5 16h19c0-2.85-1.57-5.25-3.9-6.52zM8.5 13.5c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm7 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/></svg>
+              <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#34D399] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-label="Android"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.46 11.46 0 00-8.94 0L5.65 5.67c-.19-.29-.55-.38-.84-.22-.3.16-.42.54-.26.85l1.84 3.18C4.07 10.75 2.5 13.15 2.5 16h19c0-2.85-1.57-5.25-3.9-6.52zM8.5 13.5c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm7 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/></svg>
             </div>
             <div class="text-[11px] text-[#A78BFA]">App instalable</div>
           </div>
-          <div>
-            <div class="font-display text-2xl font-bold text-[#F5F3FF] tabular-nums" data-count="3">0</div>
+          <div class="min-w-0">
+            <div class="font-display text-xl sm:text-2xl font-bold text-[#F5F3FF] tabular-nums" data-count="3">0</div>
             <div class="text-[11px] text-[#A78BFA]">Roles integrados</div>
           </div>
-          <div>
-            <div class="font-display text-2xl font-bold text-[#34D399] tabular-nums">100%</div>
+          <div class="min-w-0">
+            <div class="font-display text-xl sm:text-2xl font-bold text-[#34D399] tabular-nums">100%</div>
             <div class="text-[11px] text-[#A78BFA]">Marca adaptable</div>
           </div>
         </div>
       </div>
 
       <!-- Mockup Interactivo Animado del Producto -->
-      <div class="lg:col-span-6 relative" data-reveal>
-        <div class="ko-card p-5 space-y-4 ko-float">
+      <div class="lg:col-span-6 min-w-0 relative" data-reveal>
+        <div class="ko-card p-4 sm:p-5 space-y-4 ko-float">
           <!-- Barra superior ventana -->
-          <div class="flex items-center justify-between border-b border-[#2E2844] pb-3">
-            <div class="flex items-center gap-2.5">
-              <img src="/logo-kineticos.png" alt="KineticOS" class="w-6 h-6 rounded-lg bg-[#13111C] border border-[#2E2844] p-0.5">
-              <span class="font-display text-xs font-bold text-[#F5F3FF]">Kinetic<span class="text-[#8B5CF6]">OS</span> · Sala en Vivo</span>
+          <div class="flex items-center justify-between gap-2 border-b border-[#2E2844] pb-3">
+            <div class="flex items-center gap-2 min-w-0">
+              <img src="/logo-kineticos.png" alt="KineticOS" class="w-6 h-6 rounded-lg bg-[#13111C] border border-[#2E2844] p-0.5 shrink-0">
+              <span class="font-display text-xs font-bold text-[#F5F3FF] truncate">Kinetic<span class="text-[#8B5CF6]">OS</span> · Sala en Vivo</span>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-medium ko-badge-ok tabular-nums">● En vivo · 18:00 hs</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-medium ko-badge-ok tabular-nums whitespace-nowrap">● En vivo · 18:00 hs</span>
             </div>
           </div>
 
           <!-- KPIs mini -->
-          <div class="grid grid-cols-3 gap-3 tabular-nums">
-            <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-3">
-              <div class="text-[10px] text-[#A78BFA]">Cupo actual</div>
-              <div class="font-display text-lg font-bold text-[#F5F3FF] mt-0.5">10 / 12</div>
+          <div class="grid grid-cols-3 gap-2 sm:gap-3 tabular-nums">
+            <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-2.5 sm:p-3 min-w-0">
+              <div class="text-[10px] text-[#A78BFA] truncate">Cupo actual</div>
+              <div class="font-display text-base sm:text-lg font-bold text-[#F5F3FF] mt-0.5">10 / 12</div>
             </div>
-            <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-3">
-              <div class="text-[10px] text-[#A78BFA]">Cuotas al día</div>
-              <div class="font-display text-lg font-bold text-[#34D399] mt-0.5">94%</div>
+            <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-2.5 sm:p-3 min-w-0">
+              <div class="text-[10px] text-[#A78BFA] truncate">Cuotas al día</div>
+              <div class="font-display text-base sm:text-lg font-bold text-[#34D399] mt-0.5">94%</div>
             </div>
-            <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-3">
-              <div class="text-[10px] text-[#A78BFA]">RPE promedio</div>
-              <div class="font-display text-lg font-bold text-[#FB7185] mt-0.5">7.4</div>
+            <div class="bg-[#13111C] border border-[#2E2844] rounded-xl p-2.5 sm:p-3 min-w-0">
+              <div class="text-[10px] text-[#A78BFA] truncate">RPE prom.</div>
+              <div class="font-display text-base sm:text-lg font-bold text-[#FB7185] mt-0.5">7.4</div>
             </div>
           </div>
 
           <!-- Filas vivas -->
-          <div class="bg-[#13111C] border border-[#2E2844] rounded-xl overflow-hidden">
-            <table class="w-full text-left text-xs ko-table">
+          <div class="bg-[#13111C] border border-[#2E2844] rounded-xl overflow-x-auto">
+            <table class="w-full text-left text-xs ko-table min-w-[300px]">
               <thead>
                 <tr class="text-[10px] uppercase text-[#A78BFA]">
                   <th class="px-3.5 py-2.5">Alumno</th>

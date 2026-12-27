@@ -25,11 +25,12 @@ html {
   scroll-behavior: smooth;
 }
 
-body {
+html, body {
   font-family: var(--ko-font-sans);
   background-color: var(--ko-bg);
   color: var(--ko-text);
   overflow-x: hidden;
+  max-width: 100%;
 }
 
 h1, h2, h3, .font-display {

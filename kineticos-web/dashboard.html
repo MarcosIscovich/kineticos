@@ -13,10 +13,13 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/styles.css">
 </head>
-<body class="min-h-screen bg-[#13111C] text-[#F5F3FF] antialiased flex">
+<body class="min-h-screen bg-[#13111C] text-[#F5F3FF] antialiased flex overflow-x-hidden">
 
-  <!-- Sidebar Colapsable (sin badge PLATAFORMA SAAS) -->
-  <aside id="ko-sidebar" class="w-64 shrink-0 bg-[#1D192B] border-r border-[#2E2844] flex flex-col transition-all duration-200">
+  <!-- Backdrop móvil para drawer -->
+  <div id="ko-mobile-backdrop" onclick="toggleMobileDrawer(false)" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 hidden md:hidden"></div>
+
+  <!-- Sidebar Colapsable en Desktop / Drawer en Móvil (sin badge PLATAFORMA SAAS) -->
+  <aside id="ko-sidebar" class="fixed inset-y-0 left-0 z-50 -translate-x-full md:translate-x-0 md:static w-64 shrink-0 bg-[#1D192B] border-r border-[#2E2844] flex flex-col transition-all duration-200">
     <div class="h-16 px-4 border-b border-[#2E2844] flex items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
         <img
@@ -77,21 +80,25 @@
   <!-- Área Principal -->
   <div class="flex-1 min-w-0 flex flex-col">
     <!-- Header Limpio -->
-    <header class="h-16 px-6 border-b border-[#2E2844] bg-[#13111C] flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3 min-w-0">
-        <h1 id="ko-header-title" class="font-display font-bold text-lg text-[#F5F3FF] truncate">Sala en Vivo &amp; Cupos</h1>
-        <span class="hidden md:inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#1D192B] border border-[#2E2844] text-[#A78BFA]">
+    <header class="h-16 px-4 sm:px-6 border-b border-[#2E2844] bg-[#13111C] flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" onclick="toggleMobileDrawer(true)" class="md:hidden p-2 rounded-xl bg-[#1D192B] border border-[#2E2844] text-[#F5F3FF] shrink-0 cursor-pointer" aria-label="Abrir menú">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+        </button>
+        <h1 id="ko-header-title" class="font-display font-bold text-base sm:text-lg text-[#F5F3FF] truncate">Sala en Vivo &amp; Cupos</h1>
+        <span class="hidden lg:inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#1D192B] border border-[#2E2844] text-[#A78BFA] shrink-0">
           Recorrido Interactivo
         </span>
       </div>
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="nextModule()" class="px-3.5 py-2 rounded-xl bg-[#1D192B] hover:bg-[#241F36] border border-[#2E2844] text-xs font-medium text-[#F5F3FF] cursor-pointer transition">
-          Siguiente módulo →
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="nextModule()" class="px-3 sm:px-3.5 py-2 rounded-xl bg-[#1D192B] hover:bg-[#241F36] border border-[#2E2844] text-xs font-medium text-[#F5F3FF] cursor-pointer transition whitespace-nowrap">
+          <span class="sm:hidden">Siguiente →</span>
+          <span class="hidden sm:inline">Siguiente módulo →</span>
         </button>
       </div>
     </header>
 
-    <main class="p-6 space-y-6 max-w-6xl w-full mx-auto">
+    <main class="p-4 sm:p-6 space-y-5 sm:space-y-6 max-w-6xl w-full mx-auto">
       <!-- Explicación contextual del módulo activo -->
       <div class="ko-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="space-y-1">
@@ -133,11 +140,12 @@
         </div>
 
         <div class="ko-card overflow-hidden">
-          <div class="px-5 py-4 border-b border-[#2E2844] flex items-center justify-between">
-            <h2 class="font-display font-semibold text-base text-[#F5F3FF]">Presentes en Sala (18:00 hs)</h2>
-            <span class="text-xs text-[#A78BFA] tabular-nums">Check-in en tiempo real</span>
+          <div class="px-4 sm:px-5 py-4 border-b border-[#2E2844] flex items-center justify-between gap-2">
+            <h2 class="font-display font-semibold text-sm sm:text-base text-[#F5F3FF]">Presentes en Sala (18:00 hs)</h2>
+            <span class="text-xs text-[#A78BFA] tabular-nums shrink-0">Check-in en tiempo real</span>
           </div>
-          <table class="w-full text-left text-sm ko-table">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm ko-table min-w-[420px]">
             <thead>
               <tr class="text-xs font-medium text-[#A78BFA]">
                 <th class="px-5 py-3">Alumno</th>
@@ -152,6 +160,7 @@
               <tr><td class="px-5 py-3 font-medium">Cintia Rodríguez</td><td class="px-5 py-3 text-[#A78BFA]">Full Body 3D</td><td class="px-5 py-3">18:07 hs</td><td class="px-5 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs ko-badge-ok">Al día</span></td></tr>
             </tbody>
           </table>
+          </div>
         </div>
       </section>
 
@@ -164,16 +173,17 @@
         </div>
 
         <div class="ko-card overflow-hidden">
-          <div class="px-5 py-4 border-b border-[#2E2844] flex flex-wrap items-center justify-between gap-3">
-            <h2 class="font-display font-semibold text-base">Padrón de Socios, Cuotas y Acuerdos</h2>
-            <div class="flex gap-2 text-xs">
+          <div class="px-4 sm:px-5 py-4 border-b border-[#2E2844] flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-display font-semibold text-sm sm:text-base">Padrón de Socios, Cuotas y Acuerdos</h2>
+            <div class="flex flex-wrap gap-2 text-xs">
               <button type="button" onclick="filterSocios('all')" class="px-3 py-1.5 rounded-lg bg-[#241F36] border border-[#2E2844] text-[#F5F3FF] cursor-pointer">Todos</button>
               <button type="button" onclick="filterSocios('ok')" class="px-3 py-1.5 rounded-lg bg-[#13111C] border border-[#2E2844] text-[#34D399] cursor-pointer">Al día</button>
               <button type="button" onclick="filterSocios('warn')" class="px-3 py-1.5 rounded-lg bg-[#13111C] border border-[#2E2844] text-[#FBBF24] cursor-pointer">Por vencer</button>
               <button type="button" onclick="filterSocios('danger')" class="px-3 py-1.5 rounded-lg bg-[#13111C] border border-[#2E2844] text-[#FB7185] cursor-pointer">Vencidos</button>
             </div>
           </div>
-          <table class="w-full text-left text-sm ko-table">
+          <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm ko-table min-w-[440px]">
             <thead>
               <tr class="text-xs font-medium text-[#A78BFA]">
                 <th class="px-5 py-3">Alumno</th><th class="px-5 py-3">Plan</th><th class="px-5 py-3">Arancel / Acuerdo</th><th class="px-5 py-3">Estado</th>
@@ -185,6 +195,7 @@
               <tr data-status="danger"><td class="px-5 py-3.5 font-medium">Felipe Gómez</td><td class="px-5 py-3.5 text-[#A78BFA]">2 Días / Semana</td><td class="px-5 py-3.5">$ 29.000</td><td class="px-5 py-3.5"><span class="px-2.5 py-0.5 rounded-full text-xs ko-badge-danger">Vencido / Bloqueado</span></td></tr>
             </tbody>
           </table>
+          </div>
         </div>
       </section>
 
@@ -427,6 +438,19 @@
       document.getElementById('ko-header-title').textContent = moduleMeta[key].title;
       document.getElementById('ko-module-help').textContent = moduleMeta[key].help;
       document.getElementById('ko-module-step').textContent = `Módulo ${currentIdx + 1} / ${moduleOrder.length}`;
+      toggleMobileDrawer(false);
+    }
+
+    function toggleMobileDrawer(open) {
+      const sidebar = document.getElementById('ko-sidebar');
+      const backdrop = document.getElementById('ko-mobile-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
     }
 
     function nextModule() {
